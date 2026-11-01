@@ -72,7 +72,7 @@ func _check(sim: Simulation) -> Array[Dictionary]:
 		_expect(node["id"] not in ["budget", "next_budget", "political", "political_capital", "annual_income"] and node["kind"] != "resource", "The diagram excludes budget, political points and fiscal transitions")
 		for id in [&"gdp", &"inflation", &"unemployment", &"confidence"]:
 			if node["id"] == "next_" + String(id):
-				var expected := "%s → %s" % [TextFormatter.fmt(sim.economy.value(sim.state, id)), TextFormatter.fmt(sim.economy.value(next, id))]
+				var expected := TextFormatter.fmt(sim.economy.value(next, id))
 				_expect(node["value"] == expected, "Simplifying the diagram preserves the actual economic forecast")
 	for edge: Dictionary in graph["edges"]:
 		_expect(ids.has(edge["from"]) and ids.has(edge["to"]), "Removing fiscal nodes leaves no dangling connections")
@@ -170,6 +170,64 @@ func _edge_exists(graph: Dictionary, from: String, to: String) -> bool:
 	return false
 
 
+func _check_layout(graph: Dictionary) -> void:
+	var ids := {}
+	var rects: Array[Rect2] = []
+	for node: Dictionary in graph["nodes"]:
+		ids[node["id"]] = true
+		_expect(Rect2(Vector2.ZERO, graph["size"]).encloses(node["rect"]), "Nodes fit the diagram's logical canvas")
+		for rect in rects:
+			_expect(not rect.intersects(node["rect"]), "Diagram nodes must not overlap")
+		rects.append(node["rect"])
+	for edge: Dictionary in graph["edges"]:
+		_expect(ids.has(edge["from"]) and ids.has(edge["to"]), "All diagram connections have endpoints")
+
+
+func _test_views() -> void:
+	var sim := _prepare()
+	var next := sim.forecast_next_turn()
+	var overview := EconomyDependencyGraph.build(sim, next)
+	_expect(overview["nodes"].size() <= 9, "Default overview has only the growth backbone and four results")
+	_expect(_find_graph_node(overview, "growth_next").is_empty() and _find_graph_node(overview, "drag").is_empty(), "Feedback and zero price drag are hidden by default")
+	_check_layout(overview)
+	for focus in ["growth", "gdp", "inflation", "unemployment", "confidence"]:
+		for all_terms in [true, false]:
+			var graph := EconomyDependencyGraph.build(sim, next, focus, all_terms)
+			_check_layout(graph)
+			_expect(_find_graph_node(graph, "potential").is_empty() and _find_graph_node(graph, "next_gdp").is_empty(), "Local view removes unrelated overview nodes rather than dimming them")
+			var total := _find_graph_node(graph, "total")
+			var branch := _find(EconomyCalculation.branches(sim, next), "growth_now" if focus == "growth" else focus)
+			var expected := TextFormatter.fmt(branch["value"]) + "%" if focus == "growth" else TextFormatter.signed(branch["value"])
+			_expect(total["value"] == expected, "Local contribution sum matches authoritative calculation")
+			var sum := 0.0
+			for node: Dictionary in graph["nodes"]:
+				sum += float(node.get("contribution", 0.0))
+			_expect(is_equal_approx(sum, float(branch["value"])), "Visible contribution values sum to the exact formula total")
+	var sparse := EconomyDependencyGraph.build(sim, next, "confidence")
+	var full := EconomyDependencyGraph.build(sim, next, "confidence", true)
+	_expect(full["nodes"].size() > sparse["nodes"].size(), "Show-all restores zero contribution formulas")
+	_expect(not _find_graph_node(full, "term_low").is_empty() and _find_graph_node(sparse, "term_low").is_empty(), "Inactive low-confidence spiral is hidden until requested")
+	var feedback := EconomyDependencyGraph.build(sim, next, "", false, true)
+	_expect(_edge_exists(feedback, "next_confidence", "growth_next") and _edge_exists(feedback, "next_inflation", "growth_next"), "Optional feedback has explicit next-round dependencies")
+	_check_layout(feedback)
+	sim.state.indicators[&"inflation"] = 10
+	next = sim.forecast_next_turn()
+	_expect(not _find_graph_node(EconomyDependencyGraph.build(sim, next), "drag").is_empty(), "Nonzero price drag becomes visible without toggling show-all")
+	sim.state.indicators[&"confidence"] = 30
+	sim.state.indicators[&"unemployment"] = 15
+	sim.state.budget = -10
+	sim._appoint_cabinet(&"arcadia_cab_labor")
+	next = sim.forecast_next_turn()
+	_check_layout(EconomyDependencyGraph.build(sim, next, "confidence", true))
+
+
+func _find_graph_node(graph: Dictionary, id: String) -> Dictionary:
+	for node: Dictionary in graph["nodes"]:
+		if node["id"] == id:
+			return node
+	return {}
+
+
 func _test_ui() -> void:
 	var ui := GameUI.new()
 	ui.theme = UiTheme.build()
@@ -183,29 +241,34 @@ func _test_ui() -> void:
 	_expect(not view.overlay.visible and not view.open_button.disabled, "Diagram starts as an entry, not a cramped sidebar table")
 	view.open_button.pressed.emit()
 	await _settle(ui)
-	_expect(view.overlay.visible and view._viewport.size.x > root.size.x * 0.85 and view._viewport.size.y > root.size.y * 0.7, "Dependency graph occupies a large dedicated canvas")
+	_expect(view.overlay.visible and view._viewport.size.x > root.size.x * 0.85 and view._viewport.size.y > root.size.y * 0.25, "Overview reserves the upper canvas for the dependency graph")
+	_expect(view._overview_charts.visible and view.mini_waterfalls.size() == 4 and view._overview_charts.global_position.y >= view._viewport.get_global_rect().end.y, "Four miniature waterfalls occupy the lower half of the overview")
 	var graph := view.canvas.graph
-	for source in ["potential", "confidence", "interest", "drag"]:
+	for source in ["potential", "confidence", "interest"]:
 		_expect(_edge_exists(graph, source, "growth"), "Shared growth dependencies are drawn as connected nodes: %s" % source)
 	for result in ["next_gdp", "next_inflation", "next_unemployment", "next_confidence"]:
 		_expect(_edge_exists(graph, "growth", result), "Growth branches to all dependent results: %s" % result)
-	_expect(_edge_exists(graph, "inflation", "drag") and _edge_exists(graph, "inflation", "next_confidence"), "Inflation's multiple dependency paths are explicit")
-	_expect(_edge_exists(graph, "next_confidence", "growth_next") and _edge_exists(graph, "next_inflation", "growth_next"), "Feedback into the following growth rate is a separate forward-only layer")
-	var forecast := controller.simulation.forecast_next_turn()
-	_expect(view.canvas.cards["growth_next"].tooltip_text.contains(TextFormatter.fmt(controller.simulation.economy.value(forecast, &"growth"))), "Graph's next-turn growth matches the forecast, not the current growth hub")
-	var rects: Array[Rect2] = []
-	for node: Dictionary in graph["nodes"]:
-		_expect(Rect2(Vector2.ZERO, EconomyDependencyGraph.SIZE).encloses(node["rect"]), "Nodes fit the diagram's logical canvas")
-		for rect in rects:
-			_expect(not rect.intersects(node["rect"]), "Diagram nodes must not overlap")
-		rects.append(node["rect"])
+	_check_layout(graph)
 	var builds := ui._forecast_build_count
 	var card: Button = view.canvas.cards["growth"]
 	ui._render()
 	_expect(builds == ui._forecast_build_count and card == view.canvas.cards["growth"], "Idle redraw reuses the graph")
-	view.canvas.focus_node("interest")
-	_expect(view.canvas._related.has("growth") and view.canvas._related.has("next_gdp") and not view.canvas._related.has("potential"), "Clicking an input highlights its dependent path, not unrelated sibling inputs")
-	view.canvas.focus_node("interest")
+	view.canvas.cards["interest"].pressed.emit()
+	_expect(view._detail_scroll.visible and view._detail.plain_text.contains("÷"), "Clicking an input opens its formula detail, not extra permanent nodes")
+	view.canvas.cards["next_confidence"].pressed.emit()
+	_expect(view.waterfall.visible and not view.canvas.visible, "Clicking an indicator opens the contribution waterfall by default")
+	view._graph_button.pressed.emit()
+	_expect(view._focus == "confidence" and view._back_button.visible and not view.canvas.cards.has("next_gdp"), "Clicking a result replaces overview with its local dependencies")
+	view.canvas.cards["term_growth"].pressed.emit()
+	_expect(view._detail_scroll.visible and view._detail.plain_text.contains("增长"), "Clicking a contribution reveals its numeric substitution")
+	view._show_all.button_pressed = true
+	_expect(view.canvas.cards.has("term_low"), "Show-all restores zero terms inside local view")
+	view._back_button.pressed.emit()
+	_expect(view._focus == "" and view.canvas.cards.has("growth") and not view._detail_scroll.visible, "Return to overview removes local nodes and details")
+	view._feedback.button_pressed = true
+	_expect(view.canvas.cards.has("growth_next"), "Feedback is explicitly opt-in")
+	view._feedback.button_pressed = false
+	view._show_all.button_pressed = false
 	var zoom := view._zoom
 	view._set_zoom(zoom * 1.2, view._viewport.size / 2)
 	_expect(view._zoom > zoom, "The large map can be zoomed for readable formulas")
@@ -225,7 +288,9 @@ func _test_ui() -> void:
 	if not capture_directory.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(capture_directory.path_join("fincard-dependency-map.png"))
-		view.canvas.focus_node("next_confidence")
+		view.canvas.cards["next_confidence"].pressed.emit()
+		view._graph_button.pressed.emit()
+		await _settle(ui)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(capture_directory.path_join("fincard-dependency-map-focused.png"))
 	var original_size := root.size
@@ -241,6 +306,17 @@ func _test_ui() -> void:
 	ui._dispatch(Command.resolve_event(1))
 	await _settle(ui)
 	_expect(not view.open_button.disabled and not view.canvas.graph["nodes"].is_empty(), "Resolving the event restores the live diagram")
+	view.open_map()
+	view.canvas.cards["next_gdp"].pressed.emit()
+	view._graph_button.pressed.emit()
+	view.canvas.cards["term_growth"].pressed.emit()
+	var detail_before := view._detail.plain_text
+	view.close_map()
+	sim.state.hand.append(&"starter_small_business")
+	sim.state.political_capital = 20
+	ui._dispatch(Command.play_card(&"starter_small_business"))
+	await _settle(ui)
+	_expect(view._focus == "gdp" and view._detail.plain_text != detail_before and not view.canvas.cards.has("next_confidence"), "Live updates preserve local navigation and refresh the selected formula detail")
 	ui.free()
 	await process_frame
 
@@ -252,6 +328,7 @@ func _run() -> void:
 	controller.rules["random_event_chance"] = 0
 	_test_arithmetic()
 	_test_later_stages()
+	_test_views()
 	await _test_ui()
 	controller.free()
 	await create_timer(0.35).timeout

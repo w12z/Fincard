@@ -7,7 +7,7 @@ static func text(sim: Simulation, labels: Dictionary, include_formulas: bool = t
 	return from_state(sim, labels, next, include_formulas)
 
 
-static func from_state(sim: Simulation, labels: Dictionary, next: GameState, include_formulas: bool = true) -> String:
+static func from_state(sim: Simulation, labels: Dictionary, next: GameState, include_formulas: bool = true, clickable: bool = false) -> String:
 	if next == null:
 		return "待完成当前选择" if sim.state.run_status == GameState.RunStatus.RUNNING else "本局已结束"
 	var parts := PackedStringArray(["[color=#667085]不含事件及新增奖励[/color]"])
@@ -16,7 +16,10 @@ static func from_state(sim: Simulation, labels: Dictionary, next: GameState, inc
 	for id in sim.economy.indicator_ids + sim.economy.derived_ids:
 		var current := sim.economy.value(sim.state, id)
 		var future := sim.economy.value(next, id)
-		parts.append("%s  %s → %s（%s）" % [TextFormatter.indicator(labels, id), TextFormatter.fmt(current), TextFormatter.fmt(future), colored_delta(sim, id, current, future)])
+		var row := "%s  %s → %s（%s）" % [TextFormatter.indicator(labels, id), TextFormatter.fmt(current), TextFormatter.fmt(future), colored_delta(sim, id, current, future)]
+		if clickable and String(id) in EconomyDependencyGraph.INDICATORS:
+			row = "[url=waterfall:%s]%s[/url]" % [id, row]
+		parts.append(row)
 	parts.append("预算  %d → %d（%s）" % [sim.state.budget, next.budget, colored_delta(sim, &"budget", sim.state.budget, next.budget)])
 	parts.append("政治点  %d → %d（%s）" % [sim.state.political_capital, next.political_capital, colored_delta(sim, &"political_capital", sim.state.political_capital, next.political_capital)])
 	if next.run_status != GameState.RunStatus.RUNNING:

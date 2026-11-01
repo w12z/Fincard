@@ -45,6 +45,8 @@ var _log: RichTextLabel
 var _sidebar: VBoxContainer
 var _sidebar_button: Button
 var _forecast: RichTextLabel
+var _forecast_change: ForecastChangePanel
+var _pending_forecast_change: Dictionary = {}
 var _calculation_map: CalculationMap
 var _parameters: RichTextLabel
 var _overlay_root: CenterContainer
@@ -114,6 +116,7 @@ func setup(p_controller: GameController, scenario_id: StringName) -> void:
 	_effect_icons = null
 	_indicator_rows.clear()
 	_forecast_build_count = 0
+	_pending_forecast_change.clear()
 	_build()
 	_reset_section_signatures()
 	_play_events(controller.start_run(scenario_id))
@@ -176,10 +179,14 @@ func _build() -> void:
 	_forecast.fit_content = true
 	_forecast.scroll_active = false
 	_forecast.custom_minimum_size.x = 230
+	_forecast.meta_underlined = false
+	_forecast.meta_clicked.connect(_forecast_indicator_clicked)
 	forecast_content.add_child(_forecast)
+	_forecast_change = ForecastChangePanel.new()
 	_calculation_map = CalculationMap.new()
 	forecast_content.add_child(_calculation_map)
 	_calculation_map.attach(self)
+	forecast_content.add_child(_forecast_change)
 	var formula_button := Button.new()
 	formula_button.text = "结算公式与规则"
 	formula_button.toggle_mode = true
@@ -564,6 +571,14 @@ func _add_indicator_row(id: StringName) -> void:
 	_indicator_rows.append({"id": id, "label": label})
 
 
+func _forecast_indicator_clicked(meta: Variant) -> void:
+	var link := String(meta)
+	if not _busy() and link.begins_with("waterfall:"):
+		var id := link.trim_prefix("waterfall:")
+		if id in EconomyDependencyGraph.INDICATORS:
+			_calculation_map.open_waterfall(id)
+
+
 func _render_statuses() -> void:
 	var entries := _modifier_recency.order(ModifierDisplay.entries(controller.simulation, _labels()), _state)
 	var signature := _statuses_signature(entries)
@@ -844,8 +859,9 @@ func _render_forecast() -> void:
 	if not _forecast_dirty and signature == _forecast_signature:
 		return
 	var next := controller.simulation.forecast_next_turn()
-	_forecast.text = EconomyForecast.from_state(controller.simulation, _labels(), next, false)
+	_forecast.text = EconomyForecast.from_state(controller.simulation, _labels(), next, false, true)
 	_calculation_map.render(controller.simulation, next)
+	_update_forecast_change(next)
 	ImpactText.configure(_parameters)
 	_parameters.text = ImpactText.highlight_bbcode("[b]结算公式[/b]\n%s\n\n%s" % [EconomyForecast.formulas(controller.simulation), EconomyForecast.parameters(controller.simulation, _labels())])
 	_forecast_signature = signature
@@ -1267,8 +1283,56 @@ func _dispatch(command: Command) -> void:
 	_apply_command_events(controller.dispatch(command), before, context)
 
 
+func _track_forecast_change(events: Array, context: Dictionary) -> void:
+	if events.is_empty():
+		return
+	for event: Event in events:
+		if event.kind in [Event.Kind.TURN_ENDED, Event.Kind.TURN_STARTED, Event.Kind.RUN_WON, Event.Kind.RUN_LOST]:
+			_clear_forecast_change()
+			return
+	if context.has("forecast_before"):
+		var id := StringName(context.get("card_id", &""))
+		for event: Event in events:
+			if event.kind == Event.Kind.CARD_PLAYED and not event.params.get("automatic", false) and StringName(event.params.get("card_id", &"")) == id:
+				_clear_forecast_change()
+				if not context["forecast_before"].is_empty():
+					_pending_forecast_change = {"before": context["forecast_before"], "card_id": id}
+				return
+	elif context.has("command_kind") and int(context["command_kind"]) != Command.Kind.CHOOSE_DISCARD_CARD:
+		# Aid, event and reward changes must not be attributed to the last card.
+		_clear_forecast_change()
+
+
+func _update_forecast_change(next: GameState) -> void:
+	if _pending_forecast_change.is_empty():
+		return
+	var sim := controller.simulation
+	var id := StringName(_pending_forecast_change["card_id"])
+	if int(_pending_forecast_change["before"]["turn"]) != sim.state.turn:
+		_clear_forecast_change()
+		return
+	if next == null:
+		var card: CardDef = sim.card_db.get(id)
+		_forecast_change.show_pending(card.display_name if card != null else String(id))
+		return
+	var change := ForecastChange.compare(sim, _pending_forecast_change["before"], next, id)
+	_forecast_change.render(change, sim, _labels())
+	_calculation_map.set_card_change(change)
+	_pending_forecast_change.clear()
+
+
+func _clear_forecast_change() -> void:
+	_pending_forecast_change.clear()
+	_forecast_change.clear()
+	_calculation_map.set_card_change({})
+
+
 func _capture_pile_context(command: Command) -> Dictionary:
 	var context := {"discards": [], "deck_count": controller.simulation.state.deck.size()}
+	context["command_kind"] = command.kind
+	if command.kind == Command.Kind.PLAY_CARD:
+		context["forecast_before"] = ForecastChange.capture(controller.simulation)
+		context["card_id"] = command.params.get("card_id", &"")
 	if command.kind == Command.Kind.CHOOSE_RETAINED_CARD:
 		context["retained_index"] = int(command.params.get("hand_index", -1))
 	if command.kind in [Command.Kind.CHOOSE_REVIEW_CARD, Command.Kind.CHOOSE_DISCARD_CARD]:
@@ -1364,6 +1428,7 @@ func _run_pile_batch() -> void:
 
 
 func _apply_command_events(events: Array, before: GameState = null, context: Dictionary = {}) -> void:
+	_track_forecast_change(events, context)
 	if before != null:
 		for event: Event in events:
 			if event.kind == Event.Kind.TURN_ENDED:

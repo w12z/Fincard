@@ -1,12 +1,17 @@
 class_name DependencyCanvas
 extends Control
 
-signal node_focused(title: String)
+signal node_activated(id: String)
 
 var graph := {"nodes": [], "edges": []}
 var cards: Dictionary = {}
 var selected := ""
-var _related: Dictionary = {}
+var _highlight: Dictionary = {}
+var _highlight_tween: Tween
+var highlight_strength := 0.0:
+	set(value):
+		highlight_strength = value
+		queue_redraw()
 
 
 func _init() -> void:
@@ -16,110 +21,85 @@ func _init() -> void:
 
 func render(data: Dictionary) -> void:
 	graph = data
+	size = graph.get("size", EconomyDependencyGraph.SIZE)
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
 	cards.clear()
 	for node: Dictionary in graph["nodes"]:
+		var compact := bool(graph.get("compact", false))
 		var button := Button.new()
 		button.name = node["id"]
 		button.position = node["rect"].position
 		button.size = node["rect"].size
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		button.mouse_filter = Control.MOUSE_FILTER_PASS
+		# Node clicks must not bubble into the blank-canvas pan gesture.
+		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		var color := _color(node["kind"])
 		for state in ["normal", "hover", "pressed", "focus"]:
 			button.add_theme_stylebox_override(state, UiTheme._panel_style(Color.WHITE.lerp(color, 0.07 if state == "normal" else 0.16), color, 12, 3 if node["kind"] == "hub" else 2, 12))
 		var margin := MarginContainer.new()
 		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		for edge in ["left", "right", "top", "bottom"]:
-			margin.add_theme_constant_override("margin_" + edge, 14)
+			margin.add_theme_constant_override("margin_" + edge, 9 if compact else 14)
 		button.add_child(margin)
 		var content := VBoxContainer.new()
-		content.add_theme_constant_override("separation", 6)
+		content.add_theme_constant_override("separation", 3 if compact else 6)
 		margin.add_child(content)
 		var title := Label.new()
 		title.text = node["title"]
-		title.add_theme_font_size_override("font_size", 19)
+		title.add_theme_font_size_override("font_size", 18 if compact else 19)
 		title.add_theme_color_override("font_color", color)
 		content.add_child(title)
 		var value := Label.new()
 		value.text = node["value"]
 		value.add_theme_font_override("font", ImpactText.NUMBER_FONT)
-		value.add_theme_font_size_override("font_size", 23 if node["kind"] == "output" else 26)
-		value.add_theme_color_override("font_color", ImpactText.GOLD)
+		value.add_theme_font_size_override("font_size", 22 if compact else (23 if node["kind"] == "output" else 26))
+		value.add_theme_color_override("font_color", node.get("value_color", ImpactText.GOLD))
 		content.add_child(value)
-		if node.has("delta"):
-			var delta := Label.new()
-			delta.text = "净变化  " + node["delta"]
-			delta.add_theme_font_size_override("font_size", 19)
-			delta.add_theme_color_override("font_color", node["color"])
-			content.add_child(delta)
-		var body := ImpactText.create(node["body"], UiTheme.MUTED, 16)
+		var body := Label.new()
+		body.text = node["body"]
+		body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		body.add_theme_font_size_override("font_size", 14 if compact else 16)
+		body.add_theme_color_override("font_color", node.get("body_color", UiTheme.MUTED))
 		content.add_child(body)
 		_ignore_mouse(margin)
 		button.tooltip_text = node["title"] + "\n" + node["value"] + "\n" + node["body"] + "\n" + node["tooltip"]
-		button.pressed.connect(focus_node.bind(String(node["id"])))
+		button.pressed.connect(func() -> void:
+			selected = node["id"]
+			node_activated.emit(selected)
+		)
 		add_child(button)
 		cards[node["id"]] = button
 	if not cards.has(selected):
 		selected = ""
-	_update_focus()
-
-
-func focus_node(id: String) -> void:
-	selected = "" if selected == id else id
-	_update_focus()
-	for node: Dictionary in graph["nodes"]:
-		if node["id"] == selected:
-			node_focused.emit(node["title"])
-			return
-	node_focused.emit("")
-
-
-func _update_focus() -> void:
-	_related.clear()
-	if selected != "":
-		_related[selected] = true
-		# Ancestors and descendants are walked separately: selecting an input
-		# must not accidentally include siblings merely sharing an output.
-		for upstream in [true, false]:
-			var visited := {selected: true}
-			var queue: Array[String] = [selected]
-			while not queue.is_empty():
-				var id: String = queue.pop_back()
-				for edge: Dictionary in graph["edges"]:
-					if edge["to" if upstream else "from"] != id:
-						continue
-					var other := String(edge["from" if upstream else "to"])
-					if not visited.has(other):
-						visited[other] = true
-						_related[other] = true
-						queue.append(other)
-	for id: String in cards:
-		cards[id].modulate.a = 1.0 if selected == "" or _related.has(id) else 0.22
 	queue_redraw()
+
+
+func highlight_changes(ids: Dictionary) -> void:
+	_highlight = ids.duplicate()
+	if _highlight_tween != null:
+		_highlight_tween.kill()
+	highlight_strength = 1.0 if not ids.is_empty() else 0.0
+	if not ids.is_empty() and is_inside_tree():
+		_highlight_tween = create_tween()
+		_highlight_tween.tween_interval(1.6)
+		_highlight_tween.tween_property(self, "highlight_strength", 0.0, 0.65)
 
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	draw_string(font, Vector2(40, 30), "01  当期数据与既有修正", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.MUTED)
-	draw_string(font, Vector2(40, 720), "03  完整预测结果（经济结算 + 边界／内阁／到期／自动出牌）", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiTheme.MUTED)
-	draw_string(font, Vector2(410, 290), "02  依赖运算", HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiTheme.MUTED)
-	draw_string(font, Vector2(40, 1180), "同一轮的公式均使用上方当期数据；下方预测值不会在本轮反向代入。预测不含未来事件及新增奖励。", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiTheme.MUTED)
+	draw_string(font, Vector2(70, 35), "贡献来源" if graph.get("focus", "") != "" else "影响增长的因素", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.MUTED)
+	draw_string(font, Vector2(1200, 35), "预测结果", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, UiTheme.MUTED)
 	for edge: Dictionary in graph["edges"]:
 		if not cards.has(edge["from"]) or not cards.has(edge["to"]):
 			continue
-		var active := selected == "" or (_related.has(edge["from"]) and _related.has(edge["to"]))
-		var highlighted := selected != "" and active
-		var color := Color("7354b3") if edge["primary"] else Color("7892ae")
-		color.a = 0.95 if highlighted else (0.8 if edge["primary"] else 0.4)
-		if not active:
-			color.a = 0.06
+		var changed := _highlight.has(edge["from"]) and _highlight.has(edge["to"])
+		var color := Color("9076ba").lerp(Color("0f9fba"), highlight_strength if changed else 0.0)
 		var a := _port(cards[edge["from"]].get_rect(), edge["from_port"])
 		var b := _port(cards[edge["to"]].get_rect(), edge["to_port"])
 		var curve := Curve2D.new()
-		var length := maxf(70, absf(b.y - a.y) * 0.45)
+		var length := maxf(70, absf(b.x - a.x) * 0.45)
 		curve.add_point(a, Vector2.ZERO, _direction(edge["from_port"]) * length)
 		curve.add_point(b, _direction(edge["to_port"]) * length, Vector2.ZERO)
 		var points := curve.get_baked_points()
@@ -127,17 +107,16 @@ func _draw() -> void:
 			points = PackedVector2Array([a])
 			points.append_array(edge["via"])
 			points.append(b)
-		draw_polyline(points, color, 3.5 if highlighted else (2.5 if edge["primary"] else 1.5), true)
+		draw_polyline(points, color, 2.5 + (2 * highlight_strength if changed else 0.0), true)
 		var direction := (b - points[maxi(0, points.size() - 2)]).normalized()
 		draw_colored_polygon(PackedVector2Array([b, b - direction.rotated(0.45) * 13, b - direction.rotated(-0.45) * 13]), color)
-		if highlighted or (selected == "" and edge["primary"] and not edge.get("label_on_focus", false)):
-			var point := curve.sample_baked(curve.get_baked_length() * 0.48)
-			if edge.has("via"):
-				point = points[1].lerp(points[2], 0.5)
-			var label_size := font.get_string_size(edge["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
-			var rect := Rect2(point - label_size / 2 - Vector2(5, 5), label_size + Vector2(10, 10))
-			draw_style_box(UiTheme._panel_style(Color("f4f7fc"), Color.TRANSPARENT, 4, 0, 0), rect)
-			draw_string(font, rect.position + Vector2(5, label_size.y - 1), edge["label"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+	if highlight_strength > 0:
+		for id in _highlight:
+			if cards.has(id):
+				var color := Color("0f9fba")
+				color.a = highlight_strength
+				var style := UiTheme._panel_style(Color.TRANSPARENT, color, 15, 4, 0)
+				draw_style_box(style, cards[id].get_rect().grow(5))
 
 
 static func _port(rect: Rect2, side: String) -> Vector2:
@@ -153,7 +132,7 @@ static func _direction(side: String) -> Vector2:
 
 
 static func _color(kind: String) -> Color:
-	return {"input": Color("356aaf"), "hub": Color("7850af"), "driver": Color("b07828"), "rule": Color("62758e"), "output": Color("16836b"), "resource": Color("527a8e")}.get(kind, UiTheme.TEXT)
+	return {"input": Color("356aaf"), "hub": Color("7850af"), "output": Color("16836b")}.get(kind, UiTheme.TEXT)
 
 
 static func _ignore_mouse(control: Control) -> void:

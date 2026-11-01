@@ -136,7 +136,10 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 		number.position = start.lerp(bend, t).lerp(bend.lerp(end, t), t)
 		number.scale = Vector2.ONE * (1.0 + sin(t * PI) * 0.65)
 	, 0.0, 1.0, TRAVEL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_callback(func() -> void: _pulse(target, cue["color"]))
+	# Rapid follow-up cards can rebuild the indicator/badge before arrival.
+	# Capture a weak reference so even invoking the callback is safe.
+	var destination: WeakRef = weakref(target)
+	tween.tween_callback(func() -> void: _pulse(destination.get_ref(), cue["color"]))
 	tween.tween_property(number, "modulate:a", 0.0, 0.12)
 	tween.tween_callback(number.queue_free)
 
