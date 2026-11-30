@@ -29,10 +29,8 @@ static func build(details: String, budget: String, political: String, card: Card
 		type_label.text = "援助" if aid else TextFormatter.card_type_name(labels, card.card_type)
 		type_label.add_theme_color_override("font_color", UiTheme.TEXT)
 		content.add_child(type_label)
-	var description := ImpactText.create(details.substr(details.find("\n") + 1) if card != null and "\n" in details else details)
-	description.name = "Description"
-	description.custom_minimum_size.x = 340
-	content.add_child(description)
+	var description := details.substr(details.find("\n") + 1) if card != null and "\n" in details else details
+	NarrativeText.add_mixed(content, description, card.description if card != null else "")
 	return panel
 
 

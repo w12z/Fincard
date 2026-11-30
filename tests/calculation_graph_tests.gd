@@ -72,7 +72,7 @@ func _check(sim: Simulation) -> Array[Dictionary]:
 		_expect(node["id"] not in ["budget", "next_budget", "political", "political_capital", "annual_income"] and node["kind"] != "resource", "The diagram excludes budget, political points and fiscal transitions")
 		for id in [&"gdp", &"inflation", &"unemployment", &"confidence"]:
 			if node["id"] == "next_" + String(id):
-				var expected := TextFormatter.fmt(sim.economy.value(next, id))
+				var expected := TextFormatter.fmt(sim.economy.value(next, id)) + ("%" if id in [&"inflation", &"unemployment"] else "")
 				_expect(node["value"] == expected, "Simplifying the diagram preserves the actual economic forecast")
 	for edge: Dictionary in graph["edges"]:
 		_expect(ids.has(edge["from"]) and ids.has(edge["to"]), "Removing fiscal nodes leaves no dangling connections")
@@ -181,6 +181,25 @@ func _check_layout(graph: Dictionary) -> void:
 		rects.append(node["rect"])
 	for edge: Dictionary in graph["edges"]:
 		_expect(ids.has(edge["from"]) and ids.has(edge["to"]), "All diagram connections have endpoints")
+		var source := _find_graph_node(graph, edge["from"])
+		var destination := _find_graph_node(graph, edge["to"])
+		var points := DependencyCanvas.connection_points(edge, source["rect"], destination["rect"])
+		for node: Dictionary in graph["nodes"]:
+			if node["id"] in [edge["from"], edge["to"]]:
+				continue
+			var rect: Rect2 = node["rect"]
+			for index in range(1, points.size()):
+				_expect(not _segment_hits_rect(points[index - 1], points[index], rect), "Connections avoid unrelated nodes: %s → %s / %s" % [edge["from"], edge["to"], node["id"]])
+			if edge.has("label_rect"):
+				_expect(not edge["label_rect"].intersects(rect), "Connection labels do not overlap nodes")
+
+
+func _segment_hits_rect(a: Vector2, b: Vector2, rect: Rect2) -> bool:
+	var corners := [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]
+	for index in 4:
+		if Geometry2D.segment_intersects_segment(a, b, corners[index], corners[(index + 1) % 4]) != null:
+			return true
+	return rect.has_point(a) or rect.has_point(b)
 
 
 func _test_views() -> void:
@@ -190,6 +209,17 @@ func _test_views() -> void:
 	_expect(overview["nodes"].size() <= 9, "Default overview has only the growth backbone and four results")
 	_expect(_find_graph_node(overview, "growth_next").is_empty() and _find_graph_node(overview, "drag").is_empty(), "Feedback and zero price drag are hidden by default")
 	_check_layout(overview)
+	var contribution_sum := 0.0
+	var labels: Array[Rect2] = []
+	for edge: Dictionary in overview["edges"]:
+		_expect(edge.has("label") and edge.has("effect") and edge.has("via"), "Overview connections carry actual contributions and explicit routes")
+		if edge["to"] == "growth":
+			contribution_sum += float(edge["effect"])
+		for rect in labels:
+			_expect(not rect.intersects(edge["label_rect"]), "Contribution labels are separated into non-overlapping lanes")
+		labels.append(edge["label_rect"])
+	_expect(is_equal_approx(contribution_sum, float(sim.economy.derived[&"growth"].call(sim.state, sim.economy))), "Input connection contributions sum to the authoritative growth rate")
+	_expect(DependencyCanvas.effect_color(1) != DependencyCanvas.effect_color(-1), "Increasing and decreasing values have distinguishable link colors")
 	for focus in ["growth", "gdp", "inflation", "unemployment", "confidence"]:
 		for all_terms in [true, false]:
 			var graph := EconomyDependencyGraph.build(sim, next, focus, all_terms)
@@ -213,12 +243,16 @@ func _test_views() -> void:
 	sim.state.indicators[&"inflation"] = 10
 	next = sim.forecast_next_turn()
 	_expect(not _find_graph_node(EconomyDependencyGraph.build(sim, next), "drag").is_empty(), "Nonzero price drag becomes visible without toggling show-all")
+	_check_layout(EconomyDependencyGraph.build(sim, next, "", true, true))
 	sim.state.indicators[&"confidence"] = 30
 	sim.state.indicators[&"unemployment"] = 15
 	sim.state.budget = -10
 	sim._appoint_cabinet(&"arcadia_cab_labor")
 	next = sim.forecast_next_turn()
 	_check_layout(EconomyDependencyGraph.build(sim, next, "confidence", true))
+	sim.state.modifiers.append(Modifier.new(&"gdp_auto", Modifier.Op.ADD, 100, -1, &"增长上限测试", Modifier.SCOPE_COEFFICIENT))
+	next = sim.forecast_next_turn()
+	_check_layout(EconomyDependencyGraph.build(sim, next, "", true, true))
 
 
 func _find_graph_node(graph: Dictionary, id: String) -> Dictionary:
@@ -237,7 +271,7 @@ func _test_ui() -> void:
 	ui._dispatch(Command.choose_reward([]))
 	await _settle(ui)
 	var view := ui._calculation_map
-	_expect(view.open_button.global_position.y >= ui._forecast.get_global_rect().end.y, "Large graph entry is below the forecast summary")
+	_expect(view.open_button.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x, "Live graph thumbnail is to the right of the played-card area")
 	_expect(not view.overlay.visible and not view.open_button.disabled, "Diagram starts as an entry, not a cramped sidebar table")
 	view.open_button.pressed.emit()
 	await _settle(ui)

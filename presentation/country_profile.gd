@@ -144,7 +144,7 @@ func _panel(parent: Control) -> VBoxContainer:
 
 func _section(parent: Control, title: String, body: String) -> void:
 	parent.add_child(_text(title, 20, UiTheme.TEXT))
-	parent.add_child(_text(body, 17, UiTheme.MUTED))
+	parent.add_child(NarrativeText.create(body, UiTheme.TEXT, 19))
 
 
 func _text(value: String, font_size: int, color: Color) -> Label:

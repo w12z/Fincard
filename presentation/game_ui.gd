@@ -183,9 +183,6 @@ func _build() -> void:
 	_forecast.meta_clicked.connect(_forecast_indicator_clicked)
 	forecast_content.add_child(_forecast)
 	_forecast_change = ForecastChangePanel.new()
-	_calculation_map = CalculationMap.new()
-	forecast_content.add_child(_calculation_map)
-	_calculation_map.attach(self)
 	forecast_content.add_child(_forecast_change)
 	var formula_button := Button.new()
 	formula_button.text = "结算公式与规则"
@@ -212,14 +209,27 @@ func _build() -> void:
 	split.add_child(center)
 	_table_section = _make_section(center, "本回合出牌", true)
 	_table_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var table_lane := HBoxContainer.new()
+	table_lane.name = "TableAndDependencyPreview"
+	table_lane.add_theme_constant_override("separation", 12)
+	table_lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	table_lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_table_section.add_child(table_lane)
 	var table_scroll := ScrollContainer.new()
+	table_scroll.custom_minimum_size.x = CardTable.CARD_SIZE.x
 	table_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	table_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_table_section.add_child(table_scroll)
+	table_lane.add_child(table_scroll)
 	_played_table = CardTable.new()
 	_played_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_played_table.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	table_scroll.add_child(_played_table)
+	_calculation_map = CalculationMap.new()
+	_calculation_map.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_calculation_map.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	table_lane.add_child(_calculation_map)
+	_calculation_map.attach(self)
+	table_lane.resized.connect(_layout_dependency_thumbnail)
 	var hand_section := _make_section(center, "手牌")
 	var hand_lane := HBoxContainer.new()
 	hand_lane.add_theme_constant_override("separation", 12)
@@ -293,6 +303,15 @@ func _build() -> void:
 	_pile_motion = CardPileMotion.new()
 	add_child(_pile_motion)
 	_built = true
+	_layout_dependency_thumbnail()
+
+
+func _layout_dependency_thumbnail() -> void:
+	if not is_instance_valid(_calculation_map):
+		return
+	var lane := _calculation_map.get_parent() as Control
+	var width := clampf(lane.size.x * 0.23, 210, 310)
+	_calculation_map.open_button.custom_minimum_size = Vector2(width, maxf(210, width * 0.82))
 
 
 func _build_header_contents() -> void:
@@ -604,6 +623,7 @@ func _render_statuses() -> void:
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
 		var badge := ModifierDisplay.Badge.new()
+		badge.flavor_text = str(entry.get("flavor_text", ""))
 		badge.theme_type_variation = "StatusBadge"
 		badge.custom_minimum_size = Vector2(24, 24)
 		badge.text = ""
@@ -1050,14 +1070,17 @@ func _show_event() -> void:
 	var definition: EconomyEventDef = controller.events.get(_state.pending_event)
 	var title := Label.new()
 	title.text = definition.title if definition != null else String(_state.pending_event)
-	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_font_override("font", NarrativeText.FONT)
+	title.add_theme_font_size_override("font_size", 22)
 	title.add_theme_color_override("font_color", UiTheme.EVENT_ACCENT)
 	_overlay_box.add_child(title)
 	var illustration := ArtAssets.event_picture(_state.pending_event)
 	if illustration != null:
 		_overlay_box.add_child(illustration)
 	if definition != null and definition.description != "":
-		_overlay_box.add_child(_wrapped(definition.description, UiTheme.TEXT, 460.0))
+		var story := NarrativeText.create(definition.description, UiTheme.TEXT, 18)
+		story.custom_minimum_size.x = 460
+		_overlay_box.add_child(story)
 	if _state.pending_event_choices.is_empty():
 		if definition != null and not definition.effects.is_empty():
 			_overlay_box.add_child(_colored("影响", UiTheme.EVENT_ACCENT))

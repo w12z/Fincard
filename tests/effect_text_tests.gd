@@ -47,6 +47,8 @@ func _run() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"arcadia")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active or ui._settlement_active:
+		await process_frame
 	controller.simulation.state.hand.assign([card.id])
 	controller.simulation.state.budget = 50
 	controller.simulation.state.political_capital = 20
@@ -55,13 +57,13 @@ func _run() -> void:
 		await process_frame
 	var button: CardButton = ui._hand_box.get_child(0)
 	var hand_effects := PackedStringArray()
-	for label in button.find_children("*", "Label", true, false):
-		if label.text.begins_with("• "):
-			hand_effects.append(label.text)
+	for label in button.find_children("*", "RichTextLabel", true, false):
+		if label.get_parsed_text().begins_with("• "):
+			hand_effects.append(label.get_parsed_text())
 			_expect(label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT, "Branch indentation must not be lost to centered text")
 	_expect("\n".join(hand_effects) == expected, "Hand and full hover preview share the same effect hierarchy")
 	var preview: Control = button._make_custom_tooltip(button.tooltip_text)
-	_expect(expected in preview.find_child("Description", true, false).text, "Tooltip retains branch indentation and unconditional effects")
+	_expect(expected in preview.find_child("Description", true, false).get_parsed_text(), "Tooltip retains branch indentation and unconditional effects separately from narrative")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture=") and DisplayServer.get_name() != "headless":
 			var popup := PopupPanel.new()
@@ -78,6 +80,6 @@ func _run() -> void:
 	preview.free()
 	ui.free()
 	controller.free()
-	await process_frame
+	await create_timer(0.35).timeout
 	print("EFFECT TEXT TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

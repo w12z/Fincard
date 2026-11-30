@@ -154,6 +154,21 @@ func _test_ui() -> void:
 	ui._dispatch(Command.choose_reward([]))
 	await _settle(ui)
 	_expect(ui._calculation_map.get_child_count() == 1, "No separate four-indicator shortcut row remains beneath the forecast")
+	var preview := ui._calculation_map.open_button
+	_expect(preview is DependencyThumbnail and preview.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x, "Live graph preview sits on the right side of the played-card area")
+	_expect(root.get_visible_rect().encloses(preview.get_global_rect()) and preview.size.x <= 310 and preview.node_rects.size() >= 5, "Thumbnail is compact, visible, and actually draws a small relationship graph")
+	var thumbnail_point := preview.get_global_rect().get_center()
+	for pressed in [true, false]:
+		var click := InputEventMouseButton.new()
+		click.position = thumbnail_point
+		click.global_position = thumbnail_point
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = pressed
+		root.push_input(click, true)
+	await _settle(ui)
+	_expect(ui._calculation_map.overlay.visible and ui._calculation_map._focus == "" and ui._calculation_map._overview_charts.visible, "Clicking anywhere on the real thumbnail opens the full overview popup")
+	ui._calculation_map.close_map()
+	var preview_snapshot: Dictionary = preview.graph.duplicate(true)
 	for id in ["gdp", "inflation", "unemployment", "confidence"]:
 		_expect(ui._forecast.text.contains("[url=waterfall:" + id + "]"), "Each forecast indicator row links to its waterfall: %s" % id)
 	for id in ["growth", "interest_rate", "budget", "political_capital"]:
@@ -183,12 +198,14 @@ func _test_ui() -> void:
 	ui._hand_box.get_child(0).pressed.emit()
 	await _settle(ui)
 	_expect(ui._forecast_change.visible and ui._forecast_change.data["card_id"] == &"starter_small_business", "Actual hand-button path displays a comparison after its animation")
+	_expect(preview.graph != preview_snapshot and preview._changed.has("growth"), "Thumbnail updates its values and changed-node highlights after a card play")
 	var row := _row(ui._forecast_change.data["rows"], &"gdp")
 	_expect(row["before"] == before["forecast"][&"gdp"], "Hand-button path captures forecast before dispatch, not after")
 	var first := ui._forecast_change.data.duplicate(true)
 	var builds := ui._forecast_build_count
 	ui._render()
-	_expect(builds == ui._forecast_build_count and ui._forecast_change.data == first, "Idle redraw never recomputes or resets the last card comparison")
+	var rendered_preview := preview.graph
+	_expect(builds == ui._forecast_build_count and ui._forecast_change.data == first and preview.graph == rendered_preview, "Idle redraw never recomputes the preview or resets the last card comparison")
 	await _capture("fincard-card-forecast-comparison.png")
 	ui._calculation_map.open_map()
 	await _settle(ui)
@@ -225,9 +242,11 @@ func _test_ui() -> void:
 	ui._dispatch(Command.play_card(&"policy_agenda_sorting"))
 	await _settle(ui)
 	_expect(not ui._pending_forecast_change.is_empty() and ui._forecast_change.visible and ui._forecast_change.data.is_empty(), "Discard-and-draw card waits for choice instead of showing a guessed forecast")
+	_expect(preview.disabled and preview.graph["nodes"].is_empty(), "Thumbnail clears stale predictions while a required choice is pending")
 	ui._dispatch(Command.choose_discard_card(0))
 	await _settle(ui)
 	_expect(ui._pending_forecast_change.is_empty() and ui._forecast_change.data["card_id"] == &"policy_agenda_sorting", "Finishing the card's choice completes its original before/after comparison")
+	_expect(not preview.disabled and not preview.graph["nodes"].is_empty(), "Thumbnail recovers after finishing a card's required choice")
 	sim._gain_aid(&"arcadia_aid_fireside")
 	ui._dispatch(Command.use_aid(&"arcadia_aid_fireside"))
 	await _settle(ui)
@@ -265,6 +284,12 @@ func _test_ui() -> void:
 	for mini: ContributionWaterfall in view.mini_waterfalls.values():
 		_expect(root.get_visible_rect().encloses(mini.get_global_rect()) and mini.size.x >= 250, "All four compact waterfalls remain visible in the 1280-wide overview")
 	await _capture("fincard-overview-four-waterfalls-compact.png")
+	view.close_map()
+	ui._sidebar_button.button_pressed = true
+	await _settle(ui)
+	_expect(root.get_visible_rect().encloses(preview.get_global_rect()) and ui._played_table.get_parent().size.x >= CardTable.CARD_SIZE.x, "Narrow layout with the log open keeps thumbnail and a playable card table visible")
+	_expect(preview.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x and not preview.get_global_rect().intersects(ui._hand_scroll.get_global_rect()), "Thumbnail stays to the right without covering the table or hand")
+	await _capture("fincard-thumbnail-compact.png")
 	root.size = original_size
 	ui.free()
 	await process_frame

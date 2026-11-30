@@ -1,7 +1,7 @@
 class_name CalculationMap
 extends VBoxContainer
 
-var open_button: Button
+var open_button: DependencyThumbnail
 var overlay: Control
 var canvas: DependencyCanvas
 var _viewport: Control
@@ -33,10 +33,7 @@ var mini_waterfalls: Dictionary = {}
 
 func _init() -> void:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	open_button = Button.new()
-	open_button.text = "经济依赖关系图  ↗"
-	open_button.custom_minimum_size.y = 46
-	open_button.tooltip_text = "打开大型节点关系图，查看每项数据的影响路径。"
+	open_button = DependencyThumbnail.new()
 	open_button.pressed.connect(open_overview)
 	add_child(open_button)
 
@@ -167,9 +164,10 @@ func render(sim: Simulation, next: GameState) -> void:
 	_sim = sim
 	_next = next
 	_has_data = next != null
-	open_button.disabled = not _has_data
-	open_button.text = "经济依赖关系图  ↗" if _has_data else "依赖图：待完成当前选择"
 	_rebuild(false)
+	# The thumbnail always shows the overview, independently of the modal's
+	# current local selection, and shares the existing forecast snapshot.
+	open_button.render(canvas.graph if _focus == "" else EconomyDependencyGraph.build(sim, next))
 	if not _has_data:
 		_focus = ""
 		_detail_scroll.hide()
@@ -178,6 +176,7 @@ func render(sim: Simulation, next: GameState) -> void:
 
 func set_card_change(value: Dictionary) -> void:
 	_card_change = value
+	open_button.highlight_changes(_card_change.get("highlight", {}))
 	_highlight_card_change()
 
 

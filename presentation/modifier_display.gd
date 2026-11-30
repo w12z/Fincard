@@ -3,6 +3,8 @@ extends RefCounted
 
 
 class Badge extends Button:
+	var flavor_text := ""
+
 	func _make_custom_tooltip(for_text: String) -> Object:
 		var panel := PanelContainer.new()
 		panel.add_theme_stylebox_override("panel", UiTheme._panel_style(Color.WHITE, Color("64748b"), 8, 1, 14))
@@ -16,9 +18,7 @@ class Badge extends Button:
 		title.add_theme_font_size_override("font_size", 16)
 		content.add_child(title)
 		if lines.size() > 1:
-			var body := ImpactText.create(lines[1])
-			body.custom_minimum_size.x = 340
-			content.add_child(body)
+			NarrativeText.add_mixed(content, lines[1], flavor_text)
 		return panel
 
 
@@ -99,7 +99,7 @@ static func _special_entry(sim: Simulation, labels: Dictionary, modifier: Modifi
 		var card: CardDef = sim.card_db.get(StringName(modifier.data["queued_card"]))
 		if card != null:
 			tooltip += "\n待重放：" + card.display_name
-	return {"key": "special:%s" % modifier.target, "name": name, "icon": icon_key, "counter": counter, "tooltip": tooltip}
+	return {"key": "special:%s" % modifier.target, "name": name, "icon": icon_key, "counter": counter, "tooltip": tooltip, "flavor_text": definition.flavor_text if definition != null else ""}
 
 
 static func _numeric_entry(sim: Simulation, labels: Dictionary, definition: Modifier, modifiers: Array) -> Dictionary:

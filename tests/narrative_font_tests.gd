@@ -1,0 +1,175 @@
+extends SceneTree
+
+var failures := 0
+var controller: GameController
+var capture_directory := ""
+
+
+func _initialize() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--capture="):
+			capture_directory = arg.trim_prefix("--capture=")
+	call_deferred("_run")
+
+
+func _expect(ok: bool, message: String) -> void:
+	if not ok:
+		failures += 1
+		push_error(message)
+
+
+func _all_text(node: Node) -> String:
+	var text := ""
+	if node is Label or node is RichTextLabel or node is BaseButton:
+		text += node.text + "\n"
+	for child in node.get_children():
+		text += _all_text(child)
+	return text
+
+
+func _stories(node: Node) -> Array[NarrativeText]:
+	var found: Array[NarrativeText] = []
+	if node is NarrativeText:
+		found.append(node)
+	for child in node.get_children():
+		found.append_array(_stories(child))
+	return found
+
+
+func _test_font_and_license() -> void:
+	_expect(NarrativeText.FONT is FontFile and NarrativeText.FONT.resource_path.begins_with("res://assets/fonts/"), "Story font is a bundled local resource")
+	var license_text := FileAccess.get_file_as_string("res://assets/fonts/SourceHanSerif-OFL.txt")
+	_expect(license_text.contains("SIL OPEN FONT LICENSE") and license_text.contains("Adobe"), "Official redistribution license and copyright are retained")
+	var texts: Array[String] = []
+	for scenario: ScenarioDef in controller.scenarios.values():
+		texts.append(scenario.description)
+	for event: EconomyEventDef in controller.events.values():
+		texts.append(event.title + event.description)
+	for card: CardDef in controller.cards.values():
+		texts.append(card.description)
+	for status: StatusDef in controller.statuses.values():
+		texts.append(status.flavor_text)
+	var seen := {}
+	for text in texts:
+		for index in text.length():
+			var code := text.unicode_at(index)
+			if code < 32 or seen.has(code):
+				continue
+			seen[code] = true
+			_expect(NarrativeText.FONT.has_char(code), "Bundled font covers story character: %s" % text[index])
+	var plain := NarrativeText.create("第16回合，信心+12——故事原文。")
+	_expect(plain.text == "第16回合，信心+12——故事原文。" and not plain.text.contains("[color"), "Numbers inside prose remain ordinary narrative text")
+	_expect(plain.get_theme_font("font") == NarrativeText.FONT, "Narrative uses the distinct font")
+	plain.free()
+	var normal := Label.new()
+	normal.theme = UiTheme.build()
+	_expect(normal.get_theme_font("font") != NarrativeText.FONT and ImpactText.NUMBER_FONT != NarrativeText.FONT, "Default interface and emphasized numeric fonts are unchanged")
+	normal.free()
+
+
+func _test_mixed_previews() -> void:
+	var card: CardDef = controller.cards[&"starter_infrastructure"]
+	var effects := TextFormatter.effects_text(controller.labels, card.effects)
+	for details in [card.display_name + "\n" + card.description + "\n" + effects + "\n★费用减免", "1. " + card.display_name + "\n" + card.description + "\n" + effects]:
+		var panel := CardPreview.build(details, "4", "2", card, controller.labels)
+		var stories := _stories(panel)
+		_expect(stories.size() == 1 and stories[0].text == card.description, "Hand and played-card previews isolate exact authored prose")
+		var text := _all_text(panel)
+		_expect(text.count(card.description) == 1 and text.contains("潜在回合增长率"), "Preview preserves both story and effects without duplication")
+		var rule := panel.find_child("Description", true, false) as ImpactText
+		_expect(rule != null and not rule.plain_text.contains(card.description) and rule.get_theme_font("bold_font") == ImpactText.NUMBER_FONT, "Effect rules retain numeric emphasis independently of prose")
+		panel.free()
+	var generic := CardPreview.build("只有功能性说明：预算+3", "0", "0")
+	_expect(_stories(generic).is_empty() and generic.find_child("Description", true, false) is ImpactText, "Effect-only and unknown-card tooltips are not styled as story")
+	generic.free()
+	controller.start_run(&"arcadia")
+	var sim := controller.simulation
+	sim.apply_command(Command.choose_reward([]))
+	for id in [&"stock_market_frenzy", &"market_worry", &"confidence_crash"]:
+		if StatusRules.find_modifier(sim.state, id) == null:
+			sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": id, "duration": -1}}), sim.state, sim.rng)
+	for entry in ModifierDisplay.entries(sim, controller.labels):
+		if not entry.has("flavor_text") or entry["flavor_text"] == "":
+			continue
+		var badge := ModifierDisplay.Badge.new()
+		badge.flavor_text = entry["flavor_text"]
+		var tooltip := badge._make_custom_tooltip(entry["tooltip"] + "\n本回合更新") as Control
+		var stories := _stories(tooltip)
+		_expect(stories.size() == 1 and stories[0].text == entry["flavor_text"], "Status story gets a separate narrative block")
+		_expect(_all_text(tooltip).contains("本回合更新") and tooltip.find_child("Description", true, false) is ImpactText, "Counters, dynamic crash strength and recency remain in ordinary rules text")
+		tooltip.free()
+		badge.free()
+
+
+func _settle(ui: GameUI = null) -> void:
+	if ui != null:
+		while ui._pile_motion_active or ui._settlement_active or ui._flight_active:
+			await process_frame
+	for frame in 6:
+		await process_frame
+
+
+func _capture(name: String) -> void:
+	if not capture_directory.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(capture_directory.path_join(name))
+
+
+func _test_screens() -> void:
+	var profile := CountryProfile.new()
+	profile.theme = UiTheme.build()
+	profile.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(profile)
+	profile.setup(controller, &"arcadia")
+	await _settle()
+	var stories := _stories(profile)
+	_expect(stories.size() == 1 and stories[0].text == controller.scenarios[&"arcadia"].description, "Country background uses narrative font without changing its text")
+	_expect(profile._confirm_button.get_theme_font("font") != NarrativeText.FONT, "Country confirmation remains a functional UI button")
+	await _capture("fincard-narrative-country.png")
+	profile.free()
+	var ui := GameUI.new()
+	ui.theme = UiTheme.build()
+	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(ui)
+	ui.setup(controller, &"arcadia")
+	ui._dispatch(Command.choose_reward([]))
+	await _settle(ui)
+	var sim := controller.simulation
+	for id in [&"arcadia_ev_black_thursday", &"arcadia_ev_recovery_direction", &"arcadia_ev_bank_panic"]:
+		sim.state.pending_event = &""
+		sim._fire_event(id)
+		ui._overlay_signature = GameUI.UNSET_SIGNATURE
+		ui._render()
+		await _settle(ui)
+		stories = _stories(ui._overlay_box)
+		var definition: EconomyEventDef = controller.events[id]
+		_expect(stories.size() == 1 and stories[0].text == definition.description, "Every event body has its authored prose in the story font")
+		var title := ui._overlay_box.get_child(0) as Label
+		_expect(title.get_theme_font("font") == NarrativeText.FONT, "Event title matches the narrative typography")
+		for button in ui._overlay_box.find_children("*", "Button", true, false):
+			_expect(button.get_theme_font("font") != NarrativeText.FONT, "Event choices retain the UI font")
+		_expect(ui._forecast.get_theme_font("normal_font") != NarrativeText.FONT, "Forecast and formulas never inherit the story font")
+		_expect(root.get_visible_rect().encloses(ui._overlay_panel.get_global_rect()), "Long story event still fits the default viewport")
+		if id == &"arcadia_ev_black_thursday":
+			await _capture("fincard-narrative-black-thursday.png")
+	var original_size := root.size
+	root.size = Vector2i(1280, 800)
+	await _settle(ui)
+	_expect(root.get_visible_rect().encloses(ui._overlay_root.get_child(0).get_global_rect()), "Story overlay remains inside a smaller viewport")
+	root.size = original_size
+	ui.free()
+	await process_frame
+
+
+func _run() -> void:
+	controller = GameController.new()
+	controller.seed_value = 7
+	root.add_child(controller)
+	controller.rules["random_event_chance"] = 0
+	_test_font_and_license()
+	_test_mixed_previews()
+	await _test_screens()
+	controller.free()
+	await create_timer(0.35).timeout
+	print("NARRATIVE FONT TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
+	quit(0 if failures == 0 else 1)
