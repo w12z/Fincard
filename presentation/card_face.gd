@@ -5,7 +5,7 @@ const WIDTH := 180.0
 const HEIGHT := 286.0
 
 
-static func style(button: Button, rarity: StringName, playable: bool = false) -> void:
+static func style(button: CardButton, rarity: StringName, playable: bool = false) -> void:
 	var styles := {}
 	for state in ["normal", "hover", "pressed", "disabled", "focus", "hover_pressed"]:
 		var box := StyleBoxFlat.new()
@@ -23,11 +23,7 @@ static func style(button: Button, rarity: StringName, playable: bool = false) ->
 		box.shadow_size = 4
 		box.shadow_offset = Vector2(1, 3)
 		styles[state] = box
-	if button is CardButton:
-		button.set_face_styles(styles)
-	else:
-		for state in styles:
-			button.add_theme_stylebox_override(state, styles[state])
+	button.set_face_styles(styles)
 
 
 static func fill(button: Button, card: CardDef, labels: Dictionary, budget: String, political: String, options: Dictionary = {}) -> Control:
@@ -83,7 +79,7 @@ static func fill(button: Button, card: CardDef, labels: Dictionary, budget: Stri
 			button.custom_minimum_size.x = maxf(WIDTH, content.get_combined_minimum_size().x + 20)
 			button.custom_minimum_size.y = maxf(HEIGHT, content.get_combined_minimum_size().y + 20)
 		)
-	_ignore_mouse(face)
+	UiTheme.ignore_mouse(face)
 	if button is CardButton:
 		button.attach_face(face)
 	return face
@@ -108,10 +104,3 @@ static func _label(text: String, color: Color, font_size: int, centered: bool = 
 	label.add_theme_font_size_override("font_size", font_size)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
 	return label
-
-
-static func _ignore_mouse(control: Control) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in control.get_children():
-		if child is Control:
-			_ignore_mouse(child)

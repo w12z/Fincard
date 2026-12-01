@@ -12,7 +12,7 @@ static func name_label(card: CardDef) -> Label:
 
 static func build(details: String, budget: String, political: String, card: CardDef = null, labels: Dictionary = {}, aid: bool = false) -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme._panel_style(UiTheme.PANEL_BG, UiTheme.rarity_color(card.rarity) if card != null else UiTheme.PANEL_BORDER, 10, 6 if card != null else 2, 12))
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.PANEL_BG, UiTheme.rarity_color(card.rarity) if card != null else UiTheme.PANEL_BORDER, 10, 6 if card != null else 2, 12))
 	var content := VBoxContainer.new()
 	panel.add_child(content)
 	content.add_theme_constant_override("separation", 8)
@@ -29,18 +29,14 @@ static func build(details: String, budget: String, political: String, card: Card
 		type_label.text = "援助" if aid else TextFormatter.card_type_name(labels, card.card_type)
 		type_label.add_theme_color_override("font_color", UiTheme.TEXT)
 		content.add_child(type_label)
-	var description := details.substr(details.find("\n") + 1) if card != null and "\n" in details else details
+	var lines := details.split("\n")
+	if card != null:
+		var cleaned := PackedStringArray()
+		for line in lines:
+			if line == card.display_name or line.ends_with(". " + card.display_name):
+				continue
+			cleaned.append(line)
+		lines = cleaned
+	var description := "\n".join(lines)
 	NarrativeText.add_mixed(content, description, card.description if card != null else "")
 	return panel
-
-
-class RewardChoice extends CheckBox:
-	var preview_budget := "0"
-	var preview_political := "0"
-	var is_card := false
-	var preview_card: CardDef
-	var preview_labels := {}
-
-
-	func _make_custom_tooltip(for_text: String) -> Object:
-		return CardPreview.build(for_text, preview_budget, preview_political, preview_card, preview_labels) if is_card else null

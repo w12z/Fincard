@@ -84,9 +84,9 @@ func _test_content() -> void:
 		for ids in scenario.groups.values():
 			for id in ids:
 				_expect(controller.groups.has(id), "Missing scenario group %s" % id)
-	_expect(controller.events.size() == 22, "All 22 events must load without duplicate IDs")
-	_expect(controller.cards.size() == 50, "All 50 cards must load")
-	_expect(controller.statuses.size() == 17, "All 17 special modifier definitions must load")
+	_expect(controller.events.size() == 26, "All 26 events must load without duplicate IDs")
+	_expect(controller.cards.size() == 79, "All 79 cards must load")
+	_expect(controller.statuses.size() == 30, "All 30 special modifier definitions must load")
 	for card: CardDef in controller.cards.values():
 		_expect(card.card_type != &"reform" or card.once_per_run, "Every reform is a one-time law: %s" % card.id)
 		_expect(CardDef.RARITIES.has(card.rarity), "Card must have a supported rarity: %s" % card.id)
@@ -96,7 +96,7 @@ func _test_content() -> void:
 			if effect.kind == Effect.Kind.APPLY_MODIFIER and effect.params.get("scope", "") == "special":
 				_expect(controller.statuses.has(StringName(effect.params.get("target", ""))), "Special modifier must reference an existing definition")
 	for status: StatusDef in controller.statuses.values():
-		_expect(status.rule in [&"first_card_political_free", &"first_investment_discount", &"third_card_draw", &"deficit_spending", &"second_card_free", &"retain_card", &"all_types_refund", &"next_turn_replay", &"start_turn_review", &"save_political", &"investment_draw", &"aid_card_repeat", &"repeat_next_card", &"growth_confidence_bonus", &"market_overheating", &"negative_growth_confidence", &"next_investment_discount", &"first_card_discount", &"last_card_next_turn"], "Special modifier must have an implemented rule")
+		_expect(status.rule in [&"first_card_political_free", &"first_investment_discount", &"third_card_draw", &"deficit_spending", &"second_card_free", &"retain_card", &"all_types_refund", &"next_turn_replay", &"start_turn_review", &"save_political", &"investment_draw", &"aid_card_repeat", &"repeat_next_card", &"growth_confidence_bonus", &"market_overheating", &"negative_growth_confidence", &"next_investment_discount", &"first_card_discount", &"last_card_next_turn", &"confidence_growth_start", &"first_confidence_employment", &"first_growth_extension", &"first_job_confidence", &"first_political_policy_discount", &"next_investment_political_discount", &"repeat_next_investment", &"second_investment_budget", &"second_investment_discount", &"second_policy_discount", &"third_card_budget"], "Special modifier must have an implemented rule")
 
 
 func _check_economic_data_dir(path: String) -> void:
@@ -154,8 +154,6 @@ func _card_effect_targets(effects: Array) -> Dictionary:
 				targets.merge(_card_effect_targets(TextFormatter.parse_effects(effect.params.get(branch, []))))
 		elif effect.kind in [Effect.Kind.ADJUST_INDICATOR, Effect.Kind.APPLY_MODIFIER, Effect.Kind.REMOVE_MODIFIER]:
 			targets["%s:%s" % [effect.params.get("scope", "indicator"), effect.params.get("target", "")]] = true
-		elif effect.kind == Effect.Kind.GRANT_STATUS:
-			targets["status:%s" % effect.params.get("status", "")] = true
 		else:
 			targets["kind:%d" % effect.kind] = true
 	return targets
@@ -314,8 +312,12 @@ func _test_ui() -> void:
 	_expect(not ui._sidebar.visible, "Log sidebar must start collapsed")
 	_expect(ui._meeting_page.visible and not ui._game_page.visible and not ui._overlay_root.visible, "Annual preparation is a separate page, not an overlay over the game")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	if controller.simulation.state.pending_event != &"":
 		ui._dispatch(Command.resolve_event(0))
+		while ui._pile_motion_active:
+			await process_frame
 	_expect(not ui._meeting_page.visible and ui._game_page.visible, "Finishing the meeting returns to the game page")
 	ui._sidebar_button.button_pressed = true
 	await process_frame
@@ -337,10 +339,19 @@ func _autoplay(scenario: StringName, seed_value: int, policy: String) -> Diction
 		steps += 1
 		var state := sim.state
 		if not state.pending_rewards.is_empty():
+			var handled_removal := false
+			for group_index in state.pending_rewards.size():
+				var pending_group: Dictionary = state.pending_rewards[group_index]
+				if pending_group.get("removal_pending", false):
+					sim.apply_command(Command.choose_removed_card(group_index, str(pending_group.get("token", ""))))
+					handled_removal = true
+					break
+			if handled_removal:
+				continue
 			var picks: Array = []
 			for group in state.pending_rewards:
 				var pick := -1
-				if policy != "passive":
+				if policy != "passive" and not group["options"].is_empty():
 					pick = bot_rng.next_int(group["options"].size())
 					if policy == "planned":
 						var best := -INF
@@ -412,7 +423,7 @@ func _autoplay(scenario: StringName, seed_value: int, policy: String) -> Diction
 			sim.apply_command(Command.end_turn())
 		for value in state.indicators.values():
 			_expect(is_finite(float(value)), "Non-finite economy value")
-		_expect(state.budget >= 0 or StatusRules.allows_deficit(state, sim.status_db), "Negative budget requires deficit reform")
+		_expect(state.budget >= 0 or StatusRules.allows_deficit(state), "Negative budget requires deficit reform")
 		for removed in REMOVED_FIELDS:
 			_expect(not state.indicators.has(StringName(removed)), "Removed field must not reappear during play: %s" % removed)
 	_expect(steps < 1000, "Run stalled: %s seed %d" % [scenario, seed_value])
@@ -448,10 +459,6 @@ func _effects_score(sim: Simulation, effects: Array) -> float:
 			score += float(p.get("amount", 0)) * (0.5 if sim.state.budget < 8 else 0.1)
 		elif effect.kind == Effect.Kind.GAIN_POLITICAL_CAPITAL:
 			score += float(p.get("amount", 0)) * (0.6 if sim.state.political_capital < 4 else 0.15)
-		elif effect.kind == Effect.Kind.GRANT_STATUS:
-			# This conservative one-card/turn bot cannot exploit full combo value.
-			var ability_scores := {"executive_mandate": 2.5, "earmarked_funds": 2.5, "policy_synergy": 0.5}
-			score += float(ability_scores.get(String(p.get("status", "")), 0))
 		elif effect.kind == Effect.Kind.ADJUST_INDICATOR or effect.kind == Effect.Kind.APPLY_MODIFIER:
 			var amount := float(p.get("amount", p.get("value", 0)))
 			var target := StringName(p.get("target", ""))

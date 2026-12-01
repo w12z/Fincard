@@ -11,7 +11,6 @@
   "innate_modifiers": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.1, "duration": -1, "source": "国家精神·创业活力" } }
   ],
-  "economy_overrides": {},
   "annual_income": 32,
   "groups": {
     "cards": ["example_card_group", "fiscal_reforms", "research_cards", "political_cards", "ability_reforms", "common_operations"], "cabinets": ["example_cabinet_group"],

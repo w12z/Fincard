@@ -3,12 +3,6 @@ extends RefCounted
 
 enum Type { CARD, CABINET, AID }
 
-const TYPE_NAMES := {
-	"card": Type.CARD,
-	"cabinet": Type.CABINET,
-	"aid": Type.AID,
-}
-
 var type: int
 var id: StringName
 var label: String

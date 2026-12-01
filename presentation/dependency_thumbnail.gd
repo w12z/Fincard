@@ -15,10 +15,10 @@ func _init() -> void:
 	name = "DependencyThumbnail"
 	custom_minimum_size = Vector2(280, 230)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "经济关系图（实时）\n点击放大：上方依赖关系，下方四个指标的贡献瀑布图。"
+	tooltip_text = "经济关系图（实时）\n点击查看指标关系与变动拆解。"
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var border := UiTheme.ACCENT if state in ["hover", "pressed", "focus"] else UiTheme.PANEL_BORDER
-		add_theme_stylebox_override(state, UiTheme._panel_style(Color("f7faff"), border, 10, 2 if state in ["hover", "pressed", "focus"] else 1, 0))
+		add_theme_stylebox_override(state, UiTheme.panel_style(Color("f7faff"), border, 10, 2 if state in ["hover", "pressed", "focus"] else 1, 0))
 	resized.connect(queue_redraw)
 
 
@@ -45,7 +45,7 @@ func _draw() -> void:
 	draw_string(font, Vector2(size.x - 42, 23), "实时", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiTheme.MUTED)
 	node_rects.clear()
 	if graph["nodes"].is_empty():
-		draw_string(font, Vector2(15, size.y / 2), "完成当前选择后显示", HORIZONTAL_ALIGNMENT_CENTER, size.x - 30, 13, UiTheme.MUTED)
+		draw_string(font, Vector2(15, size.y / 2), "完成选择后显示", HORIZONTAL_ALIGNMENT_CENTER, size.x - 30, 13, UiTheme.MUTED)
 		return
 	var inputs: Array[Dictionary] = []
 	var outputs: Array[Dictionary] = []
@@ -86,12 +86,12 @@ func _draw() -> void:
 	for node: Dictionary in inputs + outputs + ([hub] if not hub.is_empty() else []):
 		var rect: Rect2 = node_rects[node["id"]]
 		var color := UiTheme.ACCENT_DARK if node["kind"] == "input" else (Color("7850af") if node["kind"] == "hub" else Color("16836b"))
-		draw_style_box(UiTheme._panel_style(Color.WHITE, color, 4, 1, 0), rect)
+		draw_style_box(UiTheme.panel_style(Color.WHITE, color, 4, 1, 0), rect)
 		var title: String = {"growth": "增长率", "next_gdp": "GDP", "next_inflation": "通胀", "next_unemployment": "失业率", "next_confidence": "信心"}.get(node["id"], node["title"])
-		var value := String(node["value"]).replace("个百分点", "")
+		var value := String(node.get("short_value", node["value"]))
 		var tight := rect.size.y < 30
 		draw_string(font, rect.position + Vector2(4, 10 if tight else 12), title, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 8, 9 if tight else 10, color)
 		draw_string(ImpactText.NUMBER_FONT, rect.position + Vector2(4, 21 if tight else (26 if rect.size.y < 40 else 34)), value, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 8, 10 if tight else 11, ImpactText.GOLD)
 		if _changed.has(node["id"]) and _strength > 0:
-			draw_style_box(UiTheme._panel_style(Color.TRANSPARENT, Color(0.06, 0.62, 0.73, _strength), 6, 2, 0), rect.grow(2))
+			draw_style_box(UiTheme.panel_style(Color.TRANSPARENT, Color(0.06, 0.62, 0.73, _strength), 6, 2, 0), rect.grow(2))
 	draw_string(font, Vector2(12, size.y - 12), "点击放大查看  ↗", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiTheme.ACCENT_DARK)

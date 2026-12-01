@@ -170,7 +170,11 @@ func _test_ui() -> void:
 	_expect(icons.get_child_count() == ModifierDisplay.entries(sim, controller.labels).size(), "Base parameters, innate modifiers and all abilities share one badge bar")
 	_expect(is_equal_approx(icons.get_child(0).position.y, icons.get_child(3).position.y), "Modifier icons should fit in a compact row")
 	_expect(ui._log.get_global_rect().end.x <= root.get_visible_rect().end.x + 1, "Ability badges must not push the game UI outside the viewport")
-	_expect("行政授权" in icons.get_child(1).tooltip_text, "Badges must explain the ability on hover")
+	var mandate_badge: Button
+	for icon: Button in icons.get_children():
+		if icon.get_meta("effect_key") == "special:executive_mandate":
+			mandate_badge = icon
+	_expect(mandate_badge != null and "行政授权" in mandate_badge.tooltip_text, "Badges must explain the ability on hover")
 	var card: Button = ui._hand_box.get_child(0)
 	_expect(not card.disabled and card.find_child("PoliticalAmount", true, false).get_node("Amount").text == "0（原1）", "UI must allow the discounted card and show actual costs")
 	if not capture_directory.is_empty() and DisplayServer.get_name() != "headless":

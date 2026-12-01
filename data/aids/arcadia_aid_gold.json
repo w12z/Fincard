@@ -1,9 +1,21 @@
 {
-  "id": "arcadia_aid_gold", "display_name": "动用黄金储备",
-  "description": "出售黄金储备，获得 6 预算并恢复 3 信心。",
-  "uses": 1,
-  "effects": [
-    { "kind": "gain_budget", "params": { "amount": 6 } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } }
-  ]
+    "id":  "arcadia_aid_gold",
+    "display_name":  "动用黄金储备",
+    "description":  "出售黄金储备，财政预算 +6，市场信心 +3。",
+    "uses":  1,
+    "effects":  [
+                    {
+                        "kind":  "gain_budget",
+                        "params":  {
+                                       "amount":  6
+                                   }
+                    },
+                    {
+                        "kind":  "adjust_indicator",
+                        "params":  {
+                                       "target":  "confidence",
+                                       "amount":  3
+                                   }
+                    }
+                ]
 }

@@ -9,7 +9,7 @@ static func text(sim: Simulation, labels: Dictionary, include_formulas: bool = t
 
 static func from_state(sim: Simulation, labels: Dictionary, next: GameState, include_formulas: bool = true, clickable: bool = false) -> String:
 	if next == null:
-		return "待完成当前选择" if sim.state.run_status == GameState.RunStatus.RUNNING else "本局已结束"
+		return "请先完成当前选择" if sim.state.run_status == GameState.RunStatus.RUNNING else "本局已结束"
 	var parts := PackedStringArray(["[color=#667085]不含事件及新增奖励[/color]"])
 	if include_formulas:
 		parts.insert(0, "[b]下回合预测[/b]")
@@ -17,7 +17,7 @@ static func from_state(sim: Simulation, labels: Dictionary, next: GameState, inc
 		var current := sim.economy.value(sim.state, id)
 		var future := sim.economy.value(next, id)
 		var row := "%s  %s → %s（%s）" % [TextFormatter.indicator(labels, id), TextFormatter.fmt(current), TextFormatter.fmt(future), colored_delta(sim, id, current, future)]
-		if clickable and String(id) in EconomyDependencyGraph.INDICATORS:
+		if clickable and String(id) in EconomyCalculation.INDICATOR_IDS:
 			row = "[url=waterfall:%s]%s[/url]" % [id, row]
 		parts.append(row)
 	parts.append("预算  %d → %d（%s）" % [sim.state.budget, next.budget, colored_delta(sim, &"budget", sim.state.budget, next.budget)])
@@ -86,25 +86,21 @@ static func formulas(sim: Simulation) -> String:
 	for id in sim.economy.indicator_ids:
 		if sim.economy.equations.has(id):
 			var delta := float(sim.economy.equations[id].call(sim.state, sim.economy, sim.rng.snapshot()))
-			parts.append("Δ%s = %s" % [_indicator_name(id), TextFormatter.signed(delta)])
+			parts.append("Δ%s = %s" % [EconomyCalculation.short_name(id), TextFormatter.signed(delta)])
 	return "\n".join(parts)
-
-
-static func _indicator_name(id: StringName) -> String:
-	return {&"gdp": "GDP", &"inflation": "通胀", &"unemployment": "失业率", &"confidence": "信心"}.get(id, String(id))
 
 
 static func parameters(sim: Simulation, labels: Dictionary) -> String:
 	var parts := PackedStringArray(["[b]规则[/b]"])
 	var names := {
 		"draw_per_turn": "每回合抽牌", "turns_per_year": "每财年回合",
-		"reward_option_count": "每组奖励候选", "card_reward_groups": "卡牌奖励组数",
-		"political_capital_per_turn": "每回合政治点重置基础值", "random_event_chance": "随机事件概率",
-		"budget_retention": "基础预算结转系数",
+		"reward_option_count": "每次奖励可选数", "card_reward_groups": "财年卡牌奖励次数",
+		"political_capital_per_turn": "每回合基础政治点", "random_event_chance": "随机事件概率",
+		"budget_retention": "跨年预算结转比例",
 	}
 	for key in names:
 		parts.append("%s：%s" % [names[key], TextFormatter.fmt(float(sim.rules.get(key, 0)))])
-	parts.append("\n[b]数值边界[/b]")
+	parts.append("\n[b]指标上下限[/b]")
 	for id in sim.economy.bounds:
 		var pair: Array = sim.economy.bounds[id]
 		parts.append("%s：%s ～ %s" % [TextFormatter.indicator(labels, id), TextFormatter.fmt(pair[0]), TextFormatter.fmt(pair[1])])

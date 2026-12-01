@@ -1,6 +1,46 @@
 class_name EconomyCalculation
 extends RefCounted
 
+const INDICATOR_IDS := ["gdp", "inflation", "unemployment", "confidence"]
+const SHORT_NAMES := {
+	&"gdp": "GDP",
+	&"inflation": "通胀",
+	&"unemployment": "失业率",
+	&"confidence": "信心",
+	&"interest_rate": "利率",
+	&"growth": "增长率",
+}
+const UNITS := {
+	"gdp": "GDP",
+	"inflation": "个百分点",
+	"unemployment": "个百分点",
+	"confidence": "信心点",
+}
+
+
+static func short_name(id: StringName, fallback: String = "") -> String:
+	return SHORT_NAMES.get(id, fallback if fallback != "" else String(id))
+
+
+static func unit(id: String) -> String:
+	return UNITS.get(id, "个百分点")
+
+
+static func suffix(id: String) -> String:
+	return "%" if id in ["inflation", "unemployment", "interest_rate", "growth"] else ""
+
+
+static func flatten_terms(branch: Dictionary) -> Array[Dictionary]:
+	var parts: Array[Dictionary] = []
+	for child: Dictionary in branch.get("children", []):
+		if child["key"] == "equation":
+			for term: Dictionary in child.get("children", []):
+				parts.append(term)
+		else:
+			parts.append(child)
+	return parts
+
+
 # Read-only presentation breakdown. Equation totals and final predictions come
 # from the simulation; displayed terms never feed back into the game state.
 static func branches(sim: Simulation, next: GameState) -> Array[Dictionary]:
@@ -10,7 +50,7 @@ static func branches(sim: Simulation, next: GameState) -> Array[Dictionary]:
 	var model := sim.economy
 	var state := sim.state
 	var growth := float(model.derived[&"growth"].call(state, model))
-	result.append(_growth(sim, state, "growth_now", "本次结算增长"))
+	result.append(_growth(sim, state, "growth_now", "本回合增长率"))
 	var settled := state.snapshot()
 	model.tick(settled, sim.rng.snapshot())
 	for id in model.indicator_ids:
@@ -20,21 +60,21 @@ static func branches(sim: Simulation, next: GameState) -> Array[Dictionary]:
 		var future := model.value(next, id)
 		var raw := float(model.equations[id].call(state, model, sim.rng.snapshot()))
 		var economic := model.value(settled, id) - current
-		var node := _node(String(id), _name(id), future - current, "当前 %s → 预测 %s；净变化 %s" % [_fmt(current), _fmt(future), _signed(future - current)])
+		var node := _node(String(id), short_name(id), future - current, "当前 %s → 预测 %s；净变化 %s" % [_fmt(current), _fmt(future), _signed(future - current)])
 		node["indicator"] = id
 		node["current"] = current
 		node["future"] = future
-		var equation := _node("equation", "经济公式", raw, "各项均使用结算前的指标，同时计算，不将本次通胀或失业变化再次代入。")
+		var equation := _node("equation", "经济公式", raw, "按本回合当前数值同步结算，互不二次叠加。")
 		equation["children"] = _terms(sim, id, growth)
 		# Unknown future equations still display the authoritative total.
 		if equation["children"].is_empty():
 			equation["children"].append(_node("raw", "公式结果", raw))
 		node["children"].append(equation)
 		if not is_zero_approx(economic - raw):
-			node["children"].append(_node("bounds", "边界与有效值", economic - raw, "公式变化 %s；实际经济变化 %s。差额来自指标上下限及已有数值修正。" % [_signed(raw), _signed(economic)]))
+			node["children"].append(_node("bounds", "上下限修正", economic - raw, "公式算出 %s，受上下限与修正影响实际变动 %s。" % [_signed(raw), _signed(economic)]))
 		var remainder := future - current - economic
 		if not is_zero_approx(remainder):
-			var later := _node("later", "后续结算合计", remainder, "完整预测减去经济结算后的差额；包含内阁触发、修正到期、跨年及自动出牌等。这里不是额外的一条经济公式。")
+			var later := _node("later", "其他结算影响", remainder, "内阁效果、到期变化、跨年与自动出牌带来的额外变动。")
 			later["children"] = _later_sources(sim, next, id)
 			node["children"].append(later)
 		result.append(node)
@@ -63,8 +103,8 @@ static func _terms(sim: Simulation, id: StringName, growth: float) -> Array[Dict
 			terms.append(_term("growth", "增长推升物价", 1.5 * growth / 10.0, "1.5 × %s ÷ 10" % _fmt(growth)))
 			var anchor := model.coefficient(state, &"infl_anchor")
 			if not is_zero_approx(anchor):
-				var term := _term("anchor", "额外通胀回归", anchor * gap, "%s × (%s − %s)" % [_fmt(anchor), _fmt(target), _fmt(inflation)])
-				var input := _coefficient(sim, state, &"infl_anchor", "回归系数")
+				var term := _term("anchor", "通胀回归加速", anchor * gap, "%s × (%s − %s)" % [_fmt(anchor), _fmt(target), _fmt(inflation)])
+				var input := _coefficient(sim, state, &"infl_anchor", "回归速度")
 				input["context"] = true
 				term["children"].append(input)
 				terms.append(term)
@@ -74,8 +114,8 @@ static func _terms(sim: Simulation, id: StringName, growth: float) -> Array[Dict
 			terms.append(_term("growth", "增长影响就业", -growth / divisor, "−%s ÷ %s" % [_fmt(growth), _fmt(divisor)]))
 			var revert := model.coefficient(state, &"u_revert")
 			if not is_zero_approx(revert):
-				var term := _term("extra", "额外就业回归", -revert * maxf(unemployment - natural, 0.0), "−%s × max(%s − %s, 0)" % [_fmt(revert), _fmt(unemployment), _fmt(natural)])
-				var input := _coefficient(sim, state, &"u_revert", "回归系数")
+				var term := _term("extra", "就业恢复加速", -revert * maxf(unemployment - natural, 0.0), "−%s × max(%s − %s, 0)" % [_fmt(revert), _fmt(unemployment), _fmt(natural)])
+				var input := _coefficient(sim, state, &"u_revert", "恢复速度")
 				input["context"] = true
 				term["children"].append(input)
 				terms.append(term)
@@ -104,29 +144,27 @@ static func _terms(sim: Simulation, id: StringName, growth: float) -> Array[Dict
 static func _growth(sim: Simulation, state: GameState, key: String, title: String) -> Dictionary:
 	var model := sim.economy
 	var rate := float(model.derived[&"growth"].call(state, model))
-	var node := _node(key, title, rate, "潜在增长 + 信心÷100 − 利率÷10 − 物价拖累。所有数值均为百分点。")
-	node["suffix"] = "%"
-	node["expanded"] = key == "growth_now"
+	var node := _node(key, title, rate, "潜在增长 + 信心÷100 − 利率÷10 − 物价拖累（单位：百分点）。")
 	var potential := _coefficient(sim, state, &"gdp_auto", "潜在增长")
 	node["children"].append(potential)
 	var confidence := model.value(state, &"confidence")
 	node["children"].append(_term("confidence", "信心推动", confidence / 100.0, "%s ÷ 100" % _fmt(confidence)))
 	var interest := model.value(state, &"interest_rate")
 	var rate_term := _term("interest", "利率拖累", -interest / 10.0, "−%s ÷ 10" % _fmt(interest))
-	var rate_input := _sources(sim, state, Modifier.SCOPE_INDICATOR, &"interest_rate", "有效利率", float(state.indicators.get(&"interest_rate", 0)), interest)
+	var rate_input := _sources(sim, state, Modifier.SCOPE_INDICATOR, &"interest_rate", "当前利率", float(state.indicators.get(&"interest_rate", 0)), interest)
 	rate_input["context"] = true
 	rate_term["children"].append(rate_input)
 	node["children"].append(rate_term)
 	var inflation := model.value(state, &"inflation")
 	var target := model.coefficient(state, &"inflation_target")
 	var drag := EconomyBuilder.inflation_growth_drag(state, model)
-	var price := _node("prices", "物价拖累", -drag, "温和区间 %s%%～%s%%；超上限每点拖累0.15，低于下限每点拖累0.20。" % [_fmt(target - 2), _fmt(target + 2)])
+	var price := _node("prices", "物价拖累", -drag, "温和区间 %s%%～%s%%；高于上限每点拖累 0.15，低于下限每点拖累 0.20。" % [_fmt(target - 2), _fmt(target + 2)])
 	price["children"].append(_term("high", "高通胀部分", -maxf(inflation - target - 2, 0) * 0.15, "−max(%s − %s, 0) × 0.15" % [_fmt(inflation), _fmt(target + 2)]))
 	price["children"].append(_term("low", "通缩部分", -maxf(target - 2 - inflation, 0) * 0.20, "−max(%s − %s, 0) × 0.20" % [_fmt(target - 2), _fmt(inflation)]))
 	node["children"].append(price)
 	var raw := float(potential["value"]) + confidence / 100.0 - interest / 10.0 - drag
 	if not is_zero_approx(rate - raw):
-		node["children"].append(_node("bounds", "增长率边界", rate - raw, "将增长率限制在当前规则允许的区间内。"))
+		node["children"].append(_node("bounds", "增长率上下限", rate - raw, "增长率已触及当前允许的上下限。"))
 	return node
 
 
@@ -136,13 +174,12 @@ static func _coefficient(sim: Simulation, state: GameState, id: StringName, titl
 
 
 static func _sources(_sim: Simulation, state: GameState, scope: StringName, id: StringName, title: String, base: float, total: float) -> Dictionary:
-	var node := _node(String(id), title, total, "按修正列表的先后顺序依次运算；合计采用游戏当前有效值。")
-	node["signed"] = false
+	var node := _node(String(id), title, total, "按生效顺序叠加后的当前值。")
 	node["children"].append(_node("base", "基础值", base))
 	var running := base
 	for index in state.modifiers.size():
 		var modifier: Modifier = state.modifiers[index]
-		if modifier.scope != scope or modifier.target != id or modifier.is_expired():
+		if modifier.scope != scope or modifier.target != id or not modifier.is_active(state.turn):
 			continue
 		var previous := running
 		match modifier.op:
@@ -150,9 +187,9 @@ static func _sources(_sim: Simulation, state: GameState, scope: StringName, id: 
 			Modifier.Op.MUL: running *= modifier.effective_value()
 			Modifier.Op.OVERRIDE: running = modifier.effective_value()
 		var duration := "永久" if modifier.is_permanent() else "剩余%d回合" % modifier.remaining_turns
-		node["children"].append(_node("source_%d" % index, String(modifier.source) if modifier.source != &"" else "数值修正", running - previous, "%s；%s %s；%s → %s" % [duration, Modifier.op_label(modifier.op), _fmt(modifier.effective_value()), _fmt(previous), _fmt(running)]))
+		node["children"].append(_node("source_%d" % index, String(modifier.source) if modifier.source != &"" else "效果修正", running - previous, "%s；%s %s；%s → %s" % [duration, TextFormatter.modifier_op(modifier.op, modifier.effective_value()), _fmt(absf(modifier.effective_value()) if modifier.op == Modifier.Op.ADD else modifier.effective_value()), _fmt(previous), _fmt(running)]))
 	if not is_zero_approx(total - running):
-		node["children"].append(_node("bounds", "有效值边界", total - running))
+		node["children"].append(_node("bounds", "上下限修正", total - running))
 	return node
 
 
@@ -168,16 +205,16 @@ static func _resource(sim: Simulation, next: GameState, id: StringName) -> Dicti
 	if next.turn > sim.state.turn:
 		if budget and next.year > sim.state.year:
 			var carried := current if current < 0 else int(floor(current * sim.budget_retention()))
-			node["children"].append(_term("retention", "跨年结转损耗", carried - current, "%d → %d；保留系数 %s" % [current, carried, _fmt(sim.budget_retention())]))
+			node["children"].append(_term("retention", "跨年预算折损", carried - current, "%d → %d；结转比例 %d%%" % [current, carried, roundi(sim.budget_retention() * 100)]))
 			var income := _sources(sim, sim.state, Modifier.SCOPE_FISCAL, &"annual_income", "年度预算收入", sim.state.base_annual_income, sim.annual_income())
 			node["children"].append(income)
 			explained = carried - current + sim.annual_income()
 		elif not budget:
 			var reset := sim.political_capital_per_turn()
-			node["children"].append(_term("reset", "每回合重置", reset - current, "%d → %d；未花完的政治点不自动累积。" % [current, reset]))
+			node["children"].append(_term("reset", "每回合重置", reset - current, "每回合重置为 %d（结余不累计）" % reset))
 			explained = reset - current
 	if not is_zero_approx(future - current - explained):
-		var later := _node("later", "触发及其他变化", future - current - explained, "完整预测中除已列出的结转、收入或政治点重置以外的净变化，包含储备返还、内阁与自动出牌。")
+		var later := _node("later", "其他结算影响", future - current - explained, "储备返还、内阁与自动出牌等额外变动。")
 		later["children"] = _later_sources(sim, next, id)
 		node["children"].append(later)
 	return node
@@ -200,7 +237,7 @@ static func _later_sources(sim: Simulation, next: GameState, target: StringName)
 	for index in sim.state.modifiers.size():
 		var modifier: Modifier = sim.state.modifiers[index]
 		if modifier.remaining_turns == 1 and modifier.scope == Modifier.SCOPE_INDICATOR and modifier.target == target:
-			var node := _node("expiry_%d" % index, String(modifier.source), 0, "本次回合结束后，限期修正到期；不代表立即反向扣除其原有效果。")
+			var node := _node("expiry_%d" % index, String(modifier.source), 0, "本回合结束后到期，不再继续生效。")
 			node["context"] = true
 			node["text"] = "到期"
 			nodes.append(node)
@@ -210,7 +247,7 @@ static func _later_sources(sim: Simulation, next: GameState, target: StringName)
 				id = sim.state.played_cards_this_turn.back()
 			var card: CardDef = sim.card_db.get(id)
 			if card != null:
-				var node := _node("auto_%d" % index, card.display_name, 0, "本次预测中的自动出牌：效果及相关触发已计入完整预测，不作为一笔独立数值再次相加。")
+				var node := _node("auto_%d" % index, card.display_name, 0, "自动打出（效果已计入总预测）。")
 				node["context"] = true
 				node["text"] = "自动"
 				nodes.append(node)
@@ -236,11 +273,7 @@ static func _term(key: String, title: String, value: float, formula: String) -> 
 
 
 static func _node(key: String, title: String, value: float, tooltip: String = "") -> Dictionary:
-	return {"key": key, "title": title, "value": value, "tooltip": tooltip, "children": [], "signed": true, "expanded": false}
-
-
-static func _name(id: StringName) -> String:
-	return {&"gdp": "GDP", &"inflation": "通胀", &"unemployment": "失业率", &"confidence": "信心"}.get(id, String(id))
+	return {"key": key, "title": title, "value": value, "tooltip": tooltip, "children": []}
 
 
 static func _fmt(value: float) -> String:

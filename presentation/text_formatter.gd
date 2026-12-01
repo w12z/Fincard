@@ -30,6 +30,17 @@ static func modifier_target(labels: Dictionary, scope: StringName, id: StringNam
 	return indicator(labels, id)
 
 
+static func modifier_op(op: int, value: float = 0.0) -> String:
+	match op:
+		Modifier.Op.ADD:
+			return "增加" if value >= 0.0 else "减少"
+		Modifier.Op.MUL:
+			return "乘以"
+		Modifier.Op.OVERRIDE:
+			return "设为"
+	return "?"
+
+
 static func resource(labels: Dictionary, id: StringName) -> String:
 	return _lookup(labels, "resources", id)
 
@@ -82,7 +93,7 @@ static func _indent(text: String) -> String:
 
 
 static func trigger_text(labels: Dictionary, trigger: Trigger) -> String:
-	return "当「%s」时：\n%s" % [event_name(labels, _kind_name(trigger.on_kind)), _indent(effects_text(labels, trigger.effects))]
+	return "当「%s」时：\n%s" % [event_name(labels, Event.name_of(trigger.on_kind)), _indent(effects_text(labels, trigger.effects))]
 
 
 static func signed(value: float) -> String:
@@ -111,38 +122,37 @@ static func _effect_body(labels: Dictionary, effect: Effect) -> String:
 		Effect.Kind.APPLY_MODIFIER:
 			if params.get("scope", "indicator") == "special":
 				var id := StringName(params.get("target", ""))
+				var duration_special := int(params.get("duration", -1))
+				var stacks := int(params.get("stacks", 1))
 				if id == &"confidence_crash":
-					return "【危机修正】" + _lookup(labels, "statuses", id)
-				if id == &"next_investment_discount" and int(params.get("duration", 1)) == 1:
-					return "本回合" + _lookup(labels, "statuses", id).trim_prefix("专项核准：")
-				if id in [&"repeat_investment", &"investment_political_waiver"] and int(params.get("duration", 1)) == 1:
-					var description := _lookup(labels, "statuses", id)
-					return "本回合" + description.substr(description.find("：") + 1)
-				return "【永久修正】" + _lookup(labels, "statuses", id) if int(params.get("duration", -1)) < 0 else "%d 回合内 %s ×%d" % [int(params.get("duration", 1)), modifier_target(labels, Modifier.SCOPE_SPECIAL, id), int(params.get("stacks", 1))]
+					return "【危机效果】" + _lookup(labels, "statuses", id)
+				if duration_special == 1 and stacks == 1:
+					return "本回合" + _lookup(labels, "status_descriptions", id)
+				return "【永久效果】" + _lookup(labels, "statuses", id) if duration_special < 0 else "%d 回合内 %s ×%d" % [duration_special, modifier_target(labels, Modifier.SCOPE_SPECIAL, id), stacks]
 			var target := modifier_target(labels, StringName(params.get("scope", "indicator")), StringName(params.get("target", "")))
 			var duration := int(params.get("duration", 0))
 			var window := "永久" if duration < 0 else "%d 回合内" % duration
 			if duration >= 0 and params.get("scope", "indicator") == "fiscal":
-				window = "接下来 %d 次财年发放" % duration
+				window = "未来 %d 个财年" % duration
 			match Modifier.op_from(params.get("op", "add")):
 				Modifier.Op.MUL:
 					return "%s %s ×%s" % [window, target, fmt(float(params.get("value", 0.0)))]
 				Modifier.Op.OVERRIDE:
-					return "%s %s 设为 %s" % [window, target, fmt(float(params.get("value", 0.0)))]
+					return "%s将 %s 设为 %s" % [window, target, fmt(float(params.get("value", 0.0)))]
 				_:
 					return "%s %s %s" % [window, target, signed(float(params.get("value", 0.0)))]
 		Effect.Kind.REMOVE_MODIFIER:
 			if params.get("scope", "") == "coefficient" and params.get("target", "") == "gdp_auto" \
 				and params.get("temporary_only", false) and params.get("positive_only", false):
-				return "清除所有限期正向潜在增长修正（保留永久加成）"
-			return "移除修正：%s" % modifier_target(labels, StringName(params.get("scope", "indicator")), StringName(params.get("target", "")))
+				return "清除所有临时潜在增长加成（保留永久效果）"
+			return "清除「%s」效果" % modifier_target(labels, StringName(params.get("scope", "indicator")), StringName(params.get("target", "")))
 		Effect.Kind.DRAW_CARDS:
 			return "抽 %d 张牌" % int(params.get("count", 0))
 		Effect.Kind.CHOOSE_DISCARD_DRAW:
-			return "弃掉1张手牌，抽%d张牌" % int(params.get("draw_count", 2))
+			return "弃掉 1 张手牌，抽 %d 张牌" % int(params.get("draw_count", 2))
 		Effect.Kind.GAIN_BUDGET:
 			if params.has("per_investment_played"):
-				return "本回合每已打出一张投资与援助类卡牌，获得%d预算，最多%d预算" % [int(params["per_investment_played"]), int(params.get("cap", 4))]
+				return "本回合每打出 1 张投资与援助牌，预算 +%d（上限 +%d）" % [int(params["per_investment_played"]), int(params.get("cap", 4))]
 			return "财政预算 %s" % signed(float(params.get("amount", 0.0)))
 		Effect.Kind.GAIN_POLITICAL_CAPITAL:
 			return "政治行动点 %s" % signed(float(params.get("amount", 0.0)))
@@ -158,8 +168,6 @@ static func _effect_body(labels: Dictionary, effect: Effect) -> String:
 			if else_text == "":
 				return "若 %s：\n%s" % [branch_condition, _indent(then_text)]
 			return "若 %s：\n%s\n否则：\n%s" % [branch_condition, _indent(then_text), _indent(else_text)]
-		Effect.Kind.GRANT_STATUS:
-			return "【永久能力】" + _lookup(labels, "statuses", StringName(params.get("status", "")))
 		Effect.Kind.GAIN_CARD:
 			return "获得卡牌「%s」" % _lookup(labels, "cards", StringName(params.get("card", "")))
 	return "未知效果"
@@ -173,10 +181,6 @@ static func parse_effects(raw: Variant) -> Array[Effect]:
 		if entry is Dictionary:
 			effects.append(Effect.from_dict(entry))
 	return effects
-
-
-static func _kind_name(kind: int) -> StringName:
-	return Event.name_of(kind)
 
 
 static func _lookup(labels: Dictionary, section: String, id: StringName) -> String:

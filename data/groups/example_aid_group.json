@@ -1,6 +1,1 @@
-{
-  "id": "example_aid_group",
-  "type": "aids",
-  "display_name": "新港援助",
-  "members": ["example_aid"]
-}
+{"id":"example_aid_group","type":"aids","members":["example_aid"]}

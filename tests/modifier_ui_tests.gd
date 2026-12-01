@@ -57,7 +57,7 @@ func _run() -> void:
 	_expect(growth["counter"] == "+0.7", "Same target combines temporary and permanent values")
 	_expect("2 回合后：合计 +0.3" in growth["tooltip"] and "4 回合后：合计 +0.1" in growth["tooltip"], "Hover presents merged expiry results, never individual sources")
 	var income := _entry(entries, "fiscal:annual_income")
-	_expect(income["counter"] == "+10" and "2 次财年发放后：合计 +4" in income["tooltip"], "Fiscal expiry uses annual payments")
+	_expect(income["counter"] == "+10" and "2 财年后：合计 +4" in income["tooltip"], "Fiscal expiry uses annual payments")
 	_expect(_entry(entries, "indicator:interest_rate")["counter"] == "-3", "Display uses clamped effective result, not sum of raw values")
 	for entry in entries:
 		_expect(not "来源" in entry["tooltip"], "Merged tooltips must not list sources")

@@ -113,8 +113,8 @@ func _test_parameters() -> void:
 		_expect(seen.has(key), "Every economic coefficient must be visible: %s" % target)
 		if seen.has(key):
 			_expect(seen[key]["value_text"] == TextFormatter.fmt(sim.economy.coefficient(sim.state, target)), "Badge displays effective coefficient, including scenario overrides and modifiers")
-	_expect("基础值 3" in seen["coefficient:inflation_target"]["tooltip"], "Scenario overrides of base parameters remain inspectable")
-	_expect("有效值 0 → 0.04" in seen["coefficient:infl_anchor"]["tooltip"], "An acquired extra parameter has no hidden baseline")
+	_expect("基础 3" in seen["coefficient:inflation_target"]["tooltip"], "Scenario overrides of base parameters remain inspectable")
+	_expect("修正 +0.04 · 当前 0.04" in seen["coefficient:infl_anchor"]["tooltip"], "An acquired extra parameter has no hidden baseline")
 	for key in ["fiscal:annual_income", "fiscal:budget_retention", "reward:common", "reward:rare", "reward:legendary"]:
 		_expect(not seen.has(key), "Unmodified fiscal/reward parameters do not occupy baseline effect slots")
 	var formula := EconomyForecast.formulas(sim)
@@ -162,7 +162,7 @@ func _test_ui() -> void:
 	_expect(ui._forecast.text != before, "Aid effects immediately refresh the forecast")
 	sim._fire_event(&"arcadia_ev_inequality")
 	ui._render()
-	_expect("待完成" in ui._forecast.text, "Unresolved choices do not receive a misleading forecast")
+	_expect("请先完成当前选择" in ui._forecast.text, "Unresolved choices do not receive a misleading forecast")
 	ui._dispatch(Command.resolve_event(0))
 	_expect("下回合预测" in ui._forecast.text, "Resolving an event restores a current-state forecast")
 	var lines := ui._log_lines.duplicate()
@@ -183,7 +183,7 @@ func _test_ui() -> void:
 	await _settle()
 	forecast_scroll.scroll_vertical = int(forecast_scroll.get_v_scroll_bar().max_value)
 	await _settle()
-	_expect(ui._parameters.is_visible_in_tree() and "数值边界" in ui._parameters.text, "Rules and numeric bounds are accessible in the sidebar")
+	_expect(ui._parameters.is_visible_in_tree() and "指标上下限" in ui._parameters.text, "Rules and numeric bounds are accessible in the sidebar")
 	_expect(forecast_scroll.get_global_rect().intersects(ui._parameters.get_global_rect()), "Expanded parameter list is reachable by scrolling")
 	await _capture("fincard-forecast-parameters.png")
 	root.size = original_size

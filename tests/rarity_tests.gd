@@ -204,8 +204,10 @@ func _check_card_colors(control: Control, card: CardDef) -> void:
 		var expected := UiTheme.TEXT
 		if label.name == "CardName":
 			expected = UiTheme.card_type_color(card.card_type)
+		elif label.name == "Amount":
+			expected = ImpactText.GOLD
 		_expect(label.name != "Rarity", "Card faces must not contain a text rarity label")
-		_expect(label.get_theme_color("font_color") == expected, "Only card names use type colors; other card text stays black: %s" % label.text)
+		_expect(label.get_theme_color("font_color") == expected, "Only card names use type colors and costs use gold; other card text stays black: %s" % label.text)
 
 
 func _test_ui() -> void:
@@ -215,14 +217,14 @@ func _test_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
 	var text := ""
-	for child in ui._overlay_box.get_children():
-		if child is Label or child is CheckBox:
+	for child in ui._meeting_page.content.get_children():
+		if child is Label or child is RichTextLabel:
 			text += child.text
 	_expect("普通 5" in text and "稀有 2" in text and "传奇 1" in text, "Annual modal shows effective rarity weights")
 	ui._reward_group_index = 0
 	ui._overlay_signature = GameUI.UNSET_SIGNATURE
 	ui._render_overlay()
-	for choice in ui._overlay_box.get_child(1).get_children():
+	for choice in ui._meeting_page.content.get_child(1).get_children():
 		if choice is CardButton:
 			_check_card_colors(choice, choice.preview_card)
 			_expect(choice._styles["normal"].border_color == UiTheme.rarity_color(choice.preview_card.rarity), "Reward cards use rarity-colored edges")

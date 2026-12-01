@@ -46,7 +46,7 @@ static func style_modifier_badge(badge: Button, index: int) -> void:
 	var color := modifier_color(index)
 	for state in ["normal", "hover", "pressed", "focus"]:
 		var background := Color.WHITE.lerp(color, 0.10 if state == "normal" else 0.20)
-		badge.add_theme_stylebox_override(state, _button_style(background, Color.WHITE.lerp(color, 0.55), 9, 6, 6))
+		badge.add_theme_stylebox_override(state, button_style(background, Color.WHITE.lerp(color, 0.55), 9, 6, 6))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		badge.add_theme_color_override(state, color)
 
@@ -55,7 +55,7 @@ static func style_recent_modifier_badge(badge: Button, current_turn: bool) -> vo
 	var border := Color("0fb4c5") if current_turn else Color("dca52d")
 	var background := Color("d8faff") if current_turn else Color("fff3c4")
 	for state in ["normal", "hover", "pressed", "focus"]:
-		var style := _button_style(background if state == "normal" else background.darkened(0.035), border, 6, 3, 3)
+		var style := button_style(background if state == "normal" else background.darkened(0.035), border, 6, 3, 3)
 		style.set_border_width_all(2)
 		badge.add_theme_stylebox_override(state, style)
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -66,16 +66,16 @@ static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font_size = 14
 
-	theme.set_stylebox("panel", "PanelContainer", _panel_style(PANEL_BG, PANEL_BORDER, 12, 1, 10))
-	theme.set_stylebox("panel", "Panel", _panel_style(PANEL_BG, PANEL_BORDER, 12, 1, 10))
+	theme.set_stylebox("panel", "PanelContainer", panel_style(PANEL_BG, PANEL_BORDER, 12, 1, 10))
+	theme.set_stylebox("panel", "Panel", panel_style(PANEL_BG, PANEL_BORDER, 12, 1, 10))
 	theme.set_type_variation("EventPanel", "PanelContainer")
-	theme.set_stylebox("panel", "EventPanel", _panel_style(EVENT_BG, EVENT_BORDER, 12, 2, 10))
+	theme.set_stylebox("panel", "EventPanel", panel_style(EVENT_BG, EVENT_BORDER, 12, 2, 10))
 	theme.set_type_variation("EventChoice", "Button")
-	theme.set_stylebox("normal", "EventChoice", _button_style(Color("fffdf8"), EVENT_BORDER, 8, 12, 10))
-	theme.set_stylebox("hover", "EventChoice", _button_style(Color("fff0d6"), EVENT_ACCENT, 8, 12, 10))
-	theme.set_stylebox("pressed", "EventChoice", _button_style(Color("f4e3c5"), EVENT_ACCENT, 8, 12, 10))
-	theme.set_stylebox("focus", "EventChoice", _panel_style(Color.TRANSPARENT, EVENT_ACCENT, 8, 2, 0))
-	theme.set_stylebox("disabled", "EventChoice", _button_style(Color("f2eee7"), Color("ded5c7"), 8, 12, 10))
+	theme.set_stylebox("normal", "EventChoice", button_style(Color("fffdf8"), EVENT_BORDER, 8, 12, 10))
+	theme.set_stylebox("hover", "EventChoice", button_style(Color("fff0d6"), EVENT_ACCENT, 8, 12, 10))
+	theme.set_stylebox("pressed", "EventChoice", button_style(Color("f4e3c5"), EVENT_ACCENT, 8, 12, 10))
+	theme.set_stylebox("focus", "EventChoice", panel_style(Color.TRANSPARENT, EVENT_ACCENT, 8, 2, 0))
+	theme.set_stylebox("disabled", "EventChoice", button_style(Color("f2eee7"), Color("ded5c7"), 8, 12, 10))
 	theme.set_color("font_hover_color", "EventChoice", EVENT_ACCENT)
 	theme.set_color("font_pressed_color", "EventChoice", EVENT_ACCENT)
 	theme.set_color("font_focus_color", "EventChoice", EVENT_ACCENT)
@@ -84,67 +84,52 @@ static func build() -> Theme:
 	theme.set_color("default_color", "RichTextLabel", TEXT)
 	theme.set_constant("line_separation", "RichTextLabel", 3)
 
-	theme.set_stylebox("normal", "Button", _button_style(Color("ffffff"), Color("c7d7ea"), 8, 12, 6))
-	theme.set_stylebox("hover", "Button", _button_style(Color("eaf1fd"), ACCENT, 8, 12, 6))
-	theme.set_stylebox("pressed", "Button", _button_style(Color("d7e6fb"), ACCENT_DARK, 8, 12, 6))
-	theme.set_stylebox("disabled", "Button", _button_style(Color("f1f3f6"), Color("e2e8f0"), 8, 12, 6))
-	theme.set_stylebox("focus", "Button", _button_style(Color("eaf1fd"), ACCENT, 8, 12, 6))
+	theme.set_stylebox("normal", "Button", button_style(Color("ffffff"), Color("c7d7ea"), 8, 12, 6))
+	theme.set_stylebox("hover", "Button", button_style(Color("eaf1fd"), ACCENT, 8, 12, 6))
+	theme.set_stylebox("pressed", "Button", button_style(Color("d7e6fb"), ACCENT_DARK, 8, 12, 6))
+	theme.set_stylebox("disabled", "Button", button_style(Color("f1f3f6"), Color("e2e8f0"), 8, 12, 6))
+	theme.set_stylebox("focus", "Button", button_style(Color("eaf1fd"), ACCENT, 8, 12, 6))
 	theme.set_color("font_color", "Button", TEXT)
 	theme.set_color("font_hover_color", "Button", ACCENT_DARK)
 	theme.set_color("font_pressed_color", "Button", ACCENT_DARK)
 	theme.set_color("font_focus_color", "Button", ACCENT_DARK)
 	theme.set_color("font_disabled_color", "Button", MUTED)
-	theme.set_stylebox("panel", "TooltipPanel", _panel_style(Color.WHITE, Color("64748b"), 8, 1, 12))
+	theme.set_stylebox("panel", "TooltipPanel", panel_style(Color.WHITE, Color("64748b"), 8, 1, 12))
 	theme.set_color("font_color", "TooltipLabel", TEXT)
 	theme.set_color("font_shadow_color", "TooltipLabel", Color.TRANSPARENT)
 	theme.set_font_size("font_size", "TooltipLabel", 14)
 
 	theme.set_type_variation("PrimaryButton", "Button")
-	theme.set_stylebox("normal", "PrimaryButton", _button_style(ACCENT, ACCENT, 8, 16, 8))
-	theme.set_stylebox("hover", "PrimaryButton", _button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
-	theme.set_stylebox("pressed", "PrimaryButton", _button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
-	theme.set_stylebox("disabled", "PrimaryButton", _button_style(Color("b9c9e6"), Color("b9c9e6"), 8, 16, 8))
-	theme.set_stylebox("focus", "PrimaryButton", _button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
+	theme.set_stylebox("normal", "PrimaryButton", button_style(ACCENT, ACCENT, 8, 16, 8))
+	theme.set_stylebox("hover", "PrimaryButton", button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
+	theme.set_stylebox("pressed", "PrimaryButton", button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
+	theme.set_stylebox("disabled", "PrimaryButton", button_style(Color("b9c9e6"), Color("b9c9e6"), 8, 16, 8))
+	theme.set_stylebox("focus", "PrimaryButton", button_style(ACCENT_DARK, ACCENT_DARK, 8, 16, 8))
 	theme.set_color("font_color", "PrimaryButton", Color("ffffff"))
 	theme.set_color("font_hover_color", "PrimaryButton", Color("ffffff"))
 	theme.set_color("font_pressed_color", "PrimaryButton", Color("ffffff"))
 	theme.set_color("font_focus_color", "PrimaryButton", Color("ffffff"))
 	theme.set_color("font_disabled_color", "PrimaryButton", Color("eef3fb"))
 
-	theme.set_type_variation("CardButton", "Button")
-	theme.set_stylebox("normal", "CardButton", _button_style(Color("ffffff"), CARD_BORDER, 10, 10, 8))
-	theme.set_stylebox("hover", "CardButton", _button_style(Color("eaf1fd"), ACCENT, 10, 10, 8))
-	theme.set_stylebox("pressed", "CardButton", _button_style(Color("d7e6fb"), ACCENT_DARK, 10, 10, 8))
-	theme.set_stylebox("disabled", "CardButton", _button_style(Color("f1f3f6"), Color("dbe3ee"), 10, 10, 8))
-	theme.set_stylebox("focus", "CardButton", _button_style(Color("eaf1fd"), ACCENT, 10, 10, 8))
-	theme.set_color("font_color", "CardButton", TEXT)
-	theme.set_color("font_hover_color", "CardButton", ACCENT_DARK)
-	theme.set_color("font_disabled_color", "CardButton", MUTED)
-
 	theme.set_color("font_color", "CheckBox", TEXT)
 	theme.set_color("font_hover_color", "CheckBox", ACCENT_DARK)
 	theme.set_color("font_pressed_color", "CheckBox", ACCENT_DARK)
 
 	theme.set_type_variation("CountryButton", "Button")
-	theme.set_stylebox("normal", "CountryButton", _panel_style(PANEL_BG, PANEL_BORDER, 18, 1, 0))
-	theme.set_stylebox("hover", "CountryButton", _panel_style(Color("f5f9ff"), ACCENT, 18, 2, 0))
-	theme.set_stylebox("pressed", "CountryButton", _panel_style(Color("e8f0fc"), ACCENT_DARK, 18, 2, 0))
-	theme.set_stylebox("focus", "CountryButton", _panel_style(Color(0, 0, 0, 0), ACCENT, 18, 2, 0))
+	theme.set_stylebox("normal", "CountryButton", panel_style(PANEL_BG, PANEL_BORDER, 18, 1, 0))
+	theme.set_stylebox("hover", "CountryButton", panel_style(Color("f5f9ff"), ACCENT, 18, 2, 0))
+	theme.set_stylebox("pressed", "CountryButton", panel_style(Color("e8f0fc"), ACCENT_DARK, 18, 2, 0))
+	theme.set_stylebox("focus", "CountryButton", panel_style(Color(0, 0, 0, 0), ACCENT, 18, 2, 0))
 	theme.set_type_variation("CountryPanel", "PanelContainer")
-	theme.set_stylebox("panel", "CountryPanel", _panel_style(PANEL_BG, PANEL_BORDER, 18, 1, 24))
-	theme.set_type_variation("StatusBadge", "Button")
-	theme.set_stylebox("normal", "StatusBadge", _button_style(Color("f3ecfc"), Color("d1b8eb"), 10, 8, 10))
-	theme.set_stylebox("hover", "StatusBadge", _button_style(Color("eadcf8"), TYPE_REFORM, 10, 8, 10))
-	theme.set_stylebox("pressed", "StatusBadge", _button_style(Color("eadcf8"), TYPE_REFORM, 10, 8, 10))
-	theme.set_color("font_hover_color", "StatusBadge", TYPE_REFORM)
+	theme.set_stylebox("panel", "CountryPanel", panel_style(PANEL_BG, PANEL_BORDER, 18, 1, 24))
 	theme.set_type_variation("CabinetPortrait", "Button")
-	theme.set_stylebox("normal", "CabinetPortrait", _panel_style(Color("233348"), Color("bfa777"), 9, 2, 0))
-	theme.set_stylebox("hover", "CabinetPortrait", _panel_style(Color("304560"), Color("efcf8c"), 9, 3, 0))
-	theme.set_stylebox("pressed", "CabinetPortrait", _panel_style(Color("304560"), ACCENT, 9, 3, 0))
-	theme.set_stylebox("focus", "CabinetPortrait", _panel_style(Color(0, 0, 0, 0), ACCENT, 9, 3, 0))
+	theme.set_stylebox("normal", "CabinetPortrait", panel_style(Color("233348"), Color("bfa777"), 9, 2, 0))
+	theme.set_stylebox("hover", "CabinetPortrait", panel_style(Color("304560"), Color("efcf8c"), 9, 3, 0))
+	theme.set_stylebox("pressed", "CabinetPortrait", panel_style(Color("304560"), ACCENT, 9, 3, 0))
+	theme.set_stylebox("focus", "CabinetPortrait", panel_style(Color(0, 0, 0, 0), ACCENT, 9, 3, 0))
 	theme.set_type_variation("AidButton", "Button")
-	theme.set_stylebox("normal", "AidButton", _button_style(Color("fff4df"), Color("d6ad61"), 10, 8, 8))
-	theme.set_stylebox("hover", "AidButton", _button_style(Color("ffebc4"), WARNING, 10, 8, 8))
+	theme.set_stylebox("normal", "AidButton", button_style(Color("fff4df"), Color("d6ad61"), 10, 8, 8))
+	theme.set_stylebox("hover", "AidButton", button_style(Color("ffebc4"), WARNING, 10, 8, 8))
 
 	return theme
 
@@ -162,7 +147,7 @@ static func gradient_background() -> GradientTexture2D:
 	return texture
 
 
-static func _panel_style(bg: Color, border: Color, radius: int, border_width: int, margin: int) -> StyleBoxFlat:
+static func panel_style(bg: Color, border: Color, radius: int, border_width: int, margin: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
 	style.border_color = border
@@ -178,7 +163,7 @@ static func _panel_style(bg: Color, border: Color, radius: int, border_width: in
 	return style
 
 
-static func _button_style(bg: Color, border: Color, radius: int, pad_x: int, pad_y: int) -> StyleBoxFlat:
+static func button_style(bg: Color, border: Color, radius: int, pad_x: int, pad_y: int) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = bg
 	style.border_color = border
@@ -189,3 +174,16 @@ static func _button_style(bg: Color, border: Color, radius: int, pad_x: int, pad
 	style.content_margin_top = pad_y
 	style.content_margin_bottom = pad_y
 	return style
+
+
+static func ignore_mouse(control: Control) -> void:
+	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for child in control.get_children():
+		if child is Control:
+			ignore_mouse(child)
+
+
+static func clear_children(container: Node) -> void:
+	for child in container.get_children():
+		container.remove_child(child)
+		child.queue_free()

@@ -1,14 +1,44 @@
 {
-  "id": "arcadia_ev_inequality", "title": "分配失衡之问", "cooldown": 10,
-  "description": "繁荣的果实分配不均，工会要求临时增加累进税负。",
-  "choices": [
-    { "label": "征收临时累进税", "effects": [
-      { "kind": "gain_budget", "params": { "amount": 4 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } }
-    ] },
-    { "label": "维持现状", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -2 } },
-      { "kind": "gain_political_capital", "params": { "amount": 1 } }
-    ] }
-  ]
+    "id":  "arcadia_ev_inequality",
+    "title":  "分配失衡",
+    "cooldown":  10,
+    "description":  "扩张期的红利大多流向了少数大财团，工会强烈要求开征临时累进税。",
+    "choices":  [
+                    {
+                        "label":  "征收临时累进税",
+                        "effects":  [
+                                        {
+                                            "kind":  "gain_budget",
+                                            "params":  {
+                                                           "amount":  4
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  3
+                                                       }
+                                        }
+                                    ]
+                    },
+                    {
+                        "label":  "维持现状",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  -2
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "gain_political_capital",
+                                            "params":  {
+                                                           "amount":  1
+                                                       }
+                                        }
+                                    ]
+                    }
+                ]
 }

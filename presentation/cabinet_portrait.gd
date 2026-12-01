@@ -14,12 +14,15 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	theme_type_variation = "CabinetPortrait"
 	custom_minimum_size = Vector2(68, 68)
 	mouse_default_cursor_shape = Control.CURSOR_HELP
-	var portrait_theme := UiTheme.build()
-	for state in ["normal", "hover", "pressed", "focus"]:
-		var style: StyleBoxFlat = portrait_theme.get_stylebox(state, "CabinetPortrait").duplicate()
+	var backgrounds := {
+		"normal": Color("233348"),
+		"hover": Color("304560"),
+		"pressed": Color("304560"),
+		"focus": Color(0, 0, 0, 0),
+	}
+	for state in backgrounds:
 		var color := UiTheme.rarity_color(rarity).lightened(0.18 if state == "normal" else 0.35)
-		style.border_color = color
-		style.set_border_width_all(5 if state == "normal" else 6)
+		var style := UiTheme.panel_style(backgrounds[state], color, 9, 5 if state == "normal" else 6, 0)
 		style.shadow_color = Color(color, 0.4 if state == "normal" else 0.6)
 		style.shadow_size = 4 if state == "normal" else 6
 		style.shadow_offset = Vector2.ZERO
@@ -58,8 +61,7 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 
 func _make_custom_tooltip(for_text: String) -> Object:
 	var panel := PanelContainer.new()
-	panel.theme = UiTheme.build()
-	panel.theme_type_variation = "CountryPanel"
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.PANEL_BG, UiTheme.PANEL_BORDER, 18, 1, 24))
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
 	panel.add_child(content)

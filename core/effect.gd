@@ -10,7 +10,6 @@ enum Kind {
 	GAIN_POLITICAL_CAPITAL,
 	BRANCH,
 	CUSTOM,
-	GRANT_STATUS,
 	GAIN_CARD,
 	CHOOSE_DISCARD_DRAW,
 }
@@ -24,7 +23,6 @@ const KIND_NAMES := {
 	"gain_political_capital": Kind.GAIN_POLITICAL_CAPITAL,
 	"branch": Kind.BRANCH,
 	"custom": Kind.CUSTOM,
-	"grant_status": Kind.GRANT_STATUS,
 	"gain_card": Kind.GAIN_CARD,
 	"choose_discard_draw": Kind.CHOOSE_DISCARD_DRAW,
 }

@@ -1,8 +1,21 @@
 {
-  "rarity": "rare",
-  "id": "reform_earmarked_funds",
-  "display_name": "专项发展基金",
-  "description": "设立专门支持发展项目的拨款基金。",
-  "card_type": "reform", "cost": 4, "political_cost": 2, "once_per_run": true,
-  "effects": [ { "kind": "apply_modifier", "params": { "scope": "special", "target": "earmarked_funds", "stacks": 1, "duration": -1 } } ]
+    "rarity":  "rare",
+    "id":  "reform_earmarked_funds",
+    "display_name":  "专项发展基金",
+    "description":  "划出专款专用账户，确保每一项重点建设不再为钱发愁。",
+    "card_type":  "reform",
+    "cost":  4,
+    "political_cost":  2,
+    "once_per_run":  true,
+    "effects":  [
+                    {
+                        "kind":  "apply_modifier",
+                        "params":  {
+                                       "scope":  "special",
+                                       "target":  "earmarked_funds",
+                                       "stacks":  1,
+                                       "duration":  -1
+                                   }
+                    }
+                ]
 }

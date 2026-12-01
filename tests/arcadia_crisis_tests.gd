@@ -119,7 +119,7 @@ func _test_reward_gates() -> void:
 			_expect(not sim._reward_available(Reward.Type.CARD, id), "Crisis cards are excluded from earlier rewards: %s" % id)
 	_expect(sim.state.hand.count(&"arcadia_relief_dole") + sim.state.deck.count(&"arcadia_relief_dole") + sim.state.discard.count(&"arcadia_relief_dole") == 2, "Starter relief cards are preserved")
 	sim = _prepare(16)
-	sim.turns.enter(TurnStateMachine.Phase.TURN_END, sim.state)
+	sim.turns.enter(TurnStateMachine.Phase.TURN_END)
 	for id in POST_CRISIS:
 		_expect(sim._reward_available(Reward.Type.CARD, id), "Preparation for turn seventeen already unlocks crisis cards: %s" % id)
 	sim = _prepare(17)
@@ -127,7 +127,7 @@ func _test_reward_gates() -> void:
 	sim.state.flags["enacted:arcadia_recover_bank_holiday"] = true
 	controller.rules["random_event_chance"] = 1.0
 	sim._schedule_event()
-	_expect(sim.state.pending_event == &"arcadia_ev_market_stabilization" and sim.state.pending_event_choices.size() == 1 and sim.state.pending_event_choices[0]["label"] == "获得卡牌", "The exclusive event overrides random events and has one acquire-card option")
+	_expect(sim.state.pending_event == &"arcadia_ev_market_stabilization" and sim.state.pending_event_choices.size() == 1 and sim.state.pending_event_choices[0]["label"] == "拟定稳市方案", "The exclusive event overrides random events and has one acquire-card option")
 	sim.apply_command(Command.resolve_event(0))
 	_expect(sim.state.pending_rewards.size() == 1 and sim.state.pending_rewards[0]["options"].size() == 3, "Clicking the event option creates three distinct card choices")
 	var group: Dictionary = sim.state.pending_rewards[0]
@@ -187,7 +187,7 @@ func _test_reward_ui() -> void:
 	for child in ui._overlay_box.get_children():
 		if child is Button:
 			choices.append(child)
-	_expect(choices.size() == 1 and choices[0].text == "获得卡牌", "The initial popup presents exactly one acquire-card button")
+	_expect(choices.size() == 1 and choices[0].text == "拟定稳市方案", "The initial popup presents exactly one acquire-card button")
 	if choices.size() == 1:
 		choices[0].pressed.emit()
 		var row: HBoxContainer = ui._overlay_box.get_child(1)

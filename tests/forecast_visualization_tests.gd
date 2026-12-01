@@ -61,7 +61,7 @@ func _test_comparison() -> void:
 	_expect(sim.state.cards_played_this_turn == 2 and change["name"] == "直接救济金", "Two counted plays form one before/after comparison for the manual card")
 	var confidence_driver := false
 	for driver: Dictionary in change["drivers"]:
-		if driver["name"] == "即时信心":
+		if driver["name"] == "当前信心":
 			confidence_driver = is_equal_approx(driver["delta"], 10)
 	_expect(confidence_driver, "Immediate double-play effect is included without double-attributing follow-up changes")
 	sim = _prepare()

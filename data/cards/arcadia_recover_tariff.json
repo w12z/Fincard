@@ -1,10 +1,29 @@
 {
-  "rarity": "common",
-  "id": "arcadia_recover_tariff", "display_name": "临时保护关税",
-  "description": "对进口商品征收保护性关税。",
-  "card_type": "policy", "cost": 0, "political_cost": 1,
-  "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": -0.1, "duration": 2, "source": "临时保护关税" } }
-  ]
+    "rarity":  "common",
+    "id":  "arcadia_recover_tariff",
+    "display_name":  "临时保护关税",
+    "description":  "提高进口关税以护住本土工厂，海外贸易却因此降温。",
+    "card_type":  "policy",
+    "cost":  0,
+    "political_cost":  1,
+    "effects":  [
+                    {
+                        "kind":  "adjust_indicator",
+                        "params":  {
+                                       "target":  "confidence",
+                                       "amount":  2
+                                   }
+                    },
+                    {
+                        "kind":  "apply_modifier",
+                        "params":  {
+                                       "scope":  "coefficient",
+                                       "target":  "gdp_auto",
+                                       "op":  "add",
+                                       "value":  -0.1,
+                                       "duration":  2,
+                                       "source":  "临时保护关税"
+                                   }
+                    }
+                ]
 }

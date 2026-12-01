@@ -26,9 +26,7 @@ func render(history: Array[StringName], definitions: Dictionary, labels: Diction
 	_history_signature = signature
 	_signature_ready = true
 	var previous_count := _cards.size()
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
+	UiTheme.clear_children(self)
 	_cards.clear()
 	for index in history.size():
 		var card: CardDef = definitions.get(history[index])
@@ -80,31 +78,3 @@ func _layout_cards() -> void:
 	for index in _cards.size():
 		_cards[index].position = Vector2(start + index * step, 12 + (index % 3) * 3)
 		_cards[index].z_index = index + 1
-
-
-func _label(value: String, font_size: int, color: Color) -> Label:
-	var label := Label.new()
-	label.text = value
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
-	return label
-
-
-func _style(color: Color, hovered: bool) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("ffffff") if hovered else Color("f3f6fa")
-	style.border_color = color
-	style.set_border_width_all(2 if hovered else 1)
-	style.set_corner_radius_all(10)
-	style.shadow_color = Color(0.03, 0.08, 0.15, 0.22)
-	style.shadow_size = 7 if hovered else 4
-	style.shadow_offset = Vector2(2, 4)
-	return style
-
-
-func _ignore_mouse(control: Control) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in control.get_children():
-		if child is Control:
-			_ignore_mouse(child)

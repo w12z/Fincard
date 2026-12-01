@@ -80,28 +80,15 @@ func _check_incremental_sections(ui: GameUI) -> void:
 
 func _check_forecast_incremental(ui: GameUI, controller: GameController) -> void:
 	var sim := controller.simulation
-	_expect(not ui._sidebar.visible, "Forecast regression test starts with a collapsed sidebar")
-	var hidden_builds := ui._forecast_build_count
-	ui._render()
-	_expect(ui._forecast_build_count == hidden_builds, "Rendering with a collapsed sidebar must not build a forecast")
-	ui._dispatch(Command.play_card(&"hidden_forecast_probe"))
-	_expect(ui._forecast_build_count == hidden_builds, "Dispatching with a collapsed sidebar must not build a forecast")
-	ui._sidebar_button.button_pressed = true
-	_expect(ui._forecast_build_count == hidden_builds + 1, "Opening the sidebar must build exactly one forecast")
-	_expect(ui._forecast.text == EconomyForecast.text(sim, controller.labels), "Opening the sidebar must show the current forecast")
 	var visible_builds := ui._forecast_build_count
 	ui._render()
 	_expect(ui._forecast_build_count == visible_builds, "An unchanged visible forecast must be reused")
 	ui._dispatch(Command.play_card(&"visible_forecast_probe"))
-	_expect(ui._forecast_build_count == visible_builds + 1, "A dispatch must refresh a visible forecast")
-	ui._sidebar_button.button_pressed = false
-	var closed_builds := ui._forecast_build_count
+	_expect(ui._forecast_build_count == visible_builds, "A rejected dispatch must not rebuild the forecast")
 	sim.state.budget += 1
 	ui._render()
-	_expect(ui._forecast_build_count == closed_builds, "Hidden state changes must not build a forecast")
-	ui._sidebar_button.button_pressed = true
-	_expect(ui._forecast_build_count == closed_builds + 1, "Reopening the sidebar must rebuild one current forecast")
-	_expect(ui._forecast.text == EconomyForecast.text(sim, controller.labels), "Reopened sidebar must not display a stale forecast")
+	_expect(ui._forecast_build_count == visible_builds + 1, "State changes refresh the visible forecast")
+	_expect(ui._forecast.text == EconomyForecast.from_state(sim, controller.labels, sim.forecast_next_turn(), false, true), "Visible forecast must reflect the latest state")
 
 
 func _check_log_incremental(ui: GameUI) -> void:
@@ -144,6 +131,8 @@ func _run() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active or ui._settlement_active:
+		await process_frame
 	var sim := controller.simulation
 	for cabinet: CabinetDef in controller.cabinets.values():
 		sim._appoint_cabinet(cabinet.id)
@@ -275,6 +264,8 @@ func _run() -> void:
 	_expect(ui._log.get_global_rect().end.x <= root.get_visible_rect().end.x + 1, "Long card rows must not expand the whole UI")
 	await _capture("fincard-card-table-long.png")
 	ui._dispatch(Command.end_turn())
+	while ui._settlement_active or ui._pile_motion_active:
+		await process_frame
 	_expect(sim.state.played_cards_this_turn.is_empty() and ui._played_table._cards.is_empty(), "A new turn must clear the table")
 	# The top and bottom action areas must stay accessible at a smaller window size.
 	var original_size := root.size

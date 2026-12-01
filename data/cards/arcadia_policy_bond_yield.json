@@ -1,9 +1,21 @@
 {
-  "rarity": "common",
-  "id": "arcadia_policy_bond_yield", "display_name": "提高国债收益率",
-  "description": "以更具吸引力的国债回报收紧融资条件。",
-  "card_type": "policy", "cost": 1, "political_cost": 1,
-  "effects": [
-    { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": 1, "duration": 2, "source": "国债收益率" } }
-  ]
+    "rarity":  "common",
+    "id":  "arcadia_policy_bond_yield",
+    "display_name":  "提高国债收益率",
+    "description":  "提高国债票面利率以回笼市场资金，借贷成本随之走高。",
+    "card_type":  "policy",
+    "cost":  1,
+    "political_cost":  1,
+    "effects":  [
+                    {
+                        "kind":  "apply_modifier",
+                        "params":  {
+                                       "target":  "interest_rate",
+                                       "op":  "add",
+                                       "value":  1,
+                                       "duration":  2,
+                                       "source":  "国债收益率"
+                                   }
+                    }
+                ]
 }

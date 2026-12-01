@@ -2,7 +2,7 @@ class_name EconomyBuilder
 extends RefCounted
 
 
-static func build(economy: EconomyModel, config: Dictionary, rules: Dictionary) -> void:
+static func build(economy: EconomyModel, config: Dictionary) -> void:
 	var raw: Dictionary = config.get("coefficients", {})
 	var base: Dictionary = {}
 	for key in raw:

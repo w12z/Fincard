@@ -141,7 +141,7 @@ func _run() -> void:
 	_next_year(sim)
 	_expect(sim.state.budget == 21, "Deficit carries in full without retention or floor rounding before annual income")
 	sim = _prepare()
-	_expect(not StatusRules.allows_deficit(sim.state, sim.status_db) and sim.annual_income() == 32 and sim.budget_retention() == 0.5, "Restart clears fiscal reforms and temporary support")
+	_expect(not StatusRules.allows_deficit(sim.state) and sim.annual_income() == 32 and sim.budget_retention() == 0.5, "Restart clears fiscal reforms and temporary support")
 	# An opening cabinet grants its first budget at turn start, not as annual income.
 	sim.start_run(&"example_country")
 	sim._appoint_cabinet(&"example_cabinet")
@@ -167,6 +167,8 @@ func _test_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
 	_play(sim, &"reform_deficit_spending")
 	sim.state.budget = -5

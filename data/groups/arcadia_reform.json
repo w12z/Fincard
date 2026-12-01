@@ -1,15 +1,1 @@
-{
-  "id": "arcadia_reform",
-  "type": "cards",
-  "display_name": "阿卡迪亚·改革组",
-  "members": [
-    "arcadia_reform_social_security",
-    "arcadia_reform_tax_wealth",
-    "arcadia_reform_labor_rights",
-    "arcadia_reform_labor_education",
-    "arcadia_reform_austerity",
-    "reform_executive_mandate",
-    "reform_earmarked_funds",
-    "reform_policy_synergy"
-  ]
-}
+{"id":"arcadia_reform","type":"cards","members":["arcadia_reform_social_security","arcadia_reform_tax_wealth","arcadia_reform_labor_rights","arcadia_reform_labor_education","arcadia_reform_austerity","reform_executive_mandate","reform_earmarked_funds","reform_policy_synergy"]}

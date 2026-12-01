@@ -14,11 +14,6 @@ const OP_NAMES := {
 	"mul": Op.MUL,
 	"override": Op.OVERRIDE,
 }
-const OP_LABELS := {
-	Op.ADD: "增加",
-	Op.MUL: "乘以",
-	Op.OVERRIDE: "设为",
-}
 
 var scope: StringName
 var target: StringName
@@ -48,8 +43,19 @@ static func op_from(value) -> int:
 	return int(value)
 
 
-static func op_label(op: int) -> String:
-	return OP_LABELS.get(op, "?")
+static func apply_all(modifiers: Array[Modifier], p_scope: StringName, p_target: StringName, base: float, turn: int) -> float:
+	var result := base
+	for modifier in modifiers:
+		if modifier.scope != p_scope or modifier.target != p_target or not modifier.is_active(turn):
+			continue
+		match modifier.op:
+			Op.ADD:
+				result += modifier.effective_value()
+			Op.MUL:
+				result *= modifier.effective_value()
+			Op.OVERRIDE:
+				result = modifier.effective_value()
+	return result
 
 
 func is_permanent() -> bool:

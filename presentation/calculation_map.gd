@@ -55,7 +55,7 @@ func attach(host: Control) -> void:
 		margin.add_theme_constant_override("margin_" + edge, 24)
 	overlay.add_child(margin)
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme._panel_style(Color("f4f7fc"), Color("b6cbe3"), 14, 2, 16))
+	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(Color("f4f7fc"), Color("b6cbe3"), 14, 2, 16))
 	margin.add_child(panel)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 8)
@@ -63,7 +63,7 @@ func attach(host: Control) -> void:
 	var toolbar := HBoxContainer.new()
 	content.add_child(toolbar)
 	_title = Label.new()
-	_title.text = "经济主干总览"
+	_title.text = "经济关系总览"
 	_title.add_theme_font_size_override("font_size", 24)
 	_title.add_theme_color_override("font_color", UiTheme.ACCENT_DARK)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -74,7 +74,7 @@ func attach(host: Control) -> void:
 	_zoom_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	toolbar.add_child(_zoom_label)
 	_button(toolbar, "+", func() -> void: _set_zoom(_zoom * 1.2, _viewport.size / 2))
-	_button(toolbar, "全图", fit_map)
+	_button(toolbar, "适配画面", fit_map)
 	_button(toolbar, "关闭  Esc", close_map)
 	var options := HBoxContainer.new()
 	options.add_theme_constant_override("separation", 16)
@@ -84,7 +84,7 @@ func attach(host: Control) -> void:
 	_back_button.pressed.connect(show_overview)
 	options.add_child(_back_button)
 	_graph_button = Button.new()
-	_graph_button.text = "依赖图"
+	_graph_button.text = "关系图"
 	_graph_button.toggle_mode = true
 	_graph_button.pressed.connect(func() -> void:
 		_chart_mode = false
@@ -92,7 +92,7 @@ func attach(host: Control) -> void:
 	)
 	options.add_child(_graph_button)
 	_chart_button = Button.new()
-	_chart_button.text = "贡献瀑布图"
+	_chart_button.text = "变动拆解"
 	_chart_button.toggle_mode = true
 	_chart_button.pressed.connect(func() -> void:
 		_chart_mode = true
@@ -100,15 +100,15 @@ func attach(host: Control) -> void:
 	)
 	options.add_child(_chart_button)
 	_show_all = CheckBox.new()
-	_show_all.text = "显示零贡献项"
+	_show_all.text = "显示无变化项"
 	_show_all.toggled.connect(func(_value: bool) -> void: _rebuild(true))
 	options.add_child(_show_all)
 	_feedback = CheckBox.new()
-	_feedback.text = "显示下一轮反馈"
+	_feedback.text = "显示下回合联动"
 	_feedback.toggled.connect(func(_value: bool) -> void: _rebuild(true))
 	options.add_child(_feedback)
 	_message = Label.new()
-	_message.text = "总览仅展示增长主干 · 点击指标查看全部影响 · 滚轮缩放／拖动平移"
+	_message.text = "点击任意指标或下方拆解图查看详情 · 滚轮缩放，拖拽平移"
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message.add_theme_color_override("font_color", UiTheme.MUTED)
 	content.add_child(_message)
@@ -139,7 +139,7 @@ func attach(host: Control) -> void:
 	_overview_charts.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_overview_charts.size_flags_stretch_ratio = 1.0
 	content.add_child(_overview_charts)
-	for id: String in EconomyDependencyGraph.INDICATORS:
+	for id: String in EconomyCalculation.INDICATOR_IDS:
 		var chart := ContributionWaterfall.new()
 		chart.compact = true
 		chart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -203,19 +203,19 @@ func _rebuild(refit: bool) -> void:
 	if overview:
 		for id: String in mini_waterfalls:
 			mini_waterfalls[id].render(EconomyWaterfall.build(_sim, _next, id, _show_all.button_pressed))
-	var chart := _chart_mode and _focus in EconomyDependencyGraph.INDICATORS and _has_data
+	var chart := _chart_mode and _focus in EconomyCalculation.INDICATOR_IDS and _has_data
 	canvas.visible = not chart
 	waterfall.visible = chart
 	if chart:
 		waterfall.render(EconomyWaterfall.build(_sim, _next, _focus, _show_all.button_pressed))
-	_chart_button.visible = _focus in EconomyDependencyGraph.INDICATORS
+	_chart_button.visible = _focus in EconomyCalculation.INDICATOR_IDS
 	_graph_button.visible = _chart_button.visible
 	_chart_button.set_pressed_no_signal(chart)
 	_graph_button.set_pressed_no_signal(not chart)
-	_title.text = canvas.graph.get("title", "经济主干总览")
+	_title.text = canvas.graph.get("title", "经济关系总览")
 	if chart:
-		_title.text = String(waterfall.data.get("title", "")) + " · 贡献瀑布图"
-	_message.text = "上方：指标关系 · 下方：四项贡献瀑布图（点击放大） · 各图使用独立局部刻度" if overview else "悬停查看公式与来源 · 本轮使用结算前数值 · 预测不含未来事件及新增奖励"
+		_title.text = String(waterfall.data.get("title", "")) + " · 变动拆解"
+	_message.text = "点击任意指标或下方拆解图查看详情 · 滚轮缩放，拖拽平移" if overview else "悬停查看明细 · 未计入随机事件与新奖励"
 	_back_button.visible = _focus != ""
 	_feedback.visible = _focus == "" and _next != null and _next.turn > _sim.state.turn
 	if canvas.selected != "" and not chart:
@@ -262,7 +262,6 @@ func show_overview() -> void:
 func open_map() -> void:
 	if not _has_data:
 		return
-	overlay.get_parent().move_child(overlay, -1)
 	overlay.show()
 	_highlight_card_change()
 	fit_map.call_deferred()

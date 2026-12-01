@@ -14,10 +14,10 @@ func _expect(ok: bool, message: String) -> void:
 		push_error(message)
 
 
-func _prepare() -> Simulation:
+func _prepare(scenario: StringName = &"example_country") -> Simulation:
 	var sim := controller.simulation
 	sim.rng = Rng.new(7)
-	sim.start_run(&"example_country")
+	sim.start_run(scenario)
 	sim.apply_command(Command.choose_reward([]))
 	sim.state.budget = 100
 	sim.state.political_capital = 100
@@ -93,7 +93,7 @@ func _test_political_cards() -> void:
 			sim.apply_command(Command.end_turn())
 			_expect(sim.state.political_capital == 3 and forecast.political_capital == 3, "Political card rewards do not change the next turn's reset target")
 	var sim := _prepare()
-	sim.resolver.resolve(Effect.from_dict({"kind": "grant_status", "params": {"status": "executive_mandate"}}), sim.state, sim.rng)
+	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": "executive_mandate", "duration": -1}}), sim.state, sim.rng)
 	sim.state.political_capital = 0
 	_play(sim, &"policy_legislative_liaison")
 	_expect(sim.state.political_capital == 3, "First-card political discount applies normally to political resource cards")
@@ -181,8 +181,12 @@ func _test_rebalanced_cards() -> void:
 	sim.state.indicators[&"interest_rate"] = 2
 	_play(sim, &"arcadia_recover_gold")
 	_expect(sim.economy.value(sim.state, &"interest_rate") == 0, "The permanent rate modifier still respects the zero boundary")
-	var expected: Array[StringName] = [&"arcadia_relief_dole", &"arcadia_relief_dole", &"arcadia_reform_austerity", &"arcadia_policy_bond_yield", &"arcadia_recover_open_market", &"policy_emergency_cabinet_meeting", &"starter_infrastructure", &"starter_small_business"]
-	_expect(controller.scenarios[&"arcadia"].starting_deck == expected, "Arcadia starts with the requested eight cards")
+	var expected: Array[StringName] = [
+		&"policy_asset_disposal", &"investment_inventory_restock", &"arcadia_reform_austerity",
+		&"arcadia_policy_bond_yield", &"arcadia_recover_open_market", &"policy_emergency_cabinet_meeting",
+		&"starter_infrastructure", &"starter_small_business", &"investment_capacity_update", &"policy_procedural_motion",
+	]
+	_expect(controller.scenarios[&"arcadia"].starting_deck == expected, "Arcadia starts with the configured ten cards")
 	_expect(controller.cards[&"arcadia_recover_open_market"].display_name == "官方认购国债", "Official bond purchases retains its internal ID with the new display name")
 
 
@@ -252,7 +256,7 @@ func _test_event_budget() -> void:
 		_expect(sim.state.budget == 0 and sim.state.pending_event == &"", "Rescue must deduct the branch-specific budget cost")
 	# At zero budget every event must still offer a way forward.
 	for id in controller.events:
-		var sim := _prepare()
+		var sim := _prepare(&"arcadia" if String(id).begins_with("arcadia_") else &"example_country")
 		sim.state.budget = 0
 		sim._fire_event(id)
 		var definition: EconomyEventDef = controller.events[id]
@@ -350,6 +354,8 @@ func _test_event_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
 	sim.state.budget = 0
 	sim._fire_event(&"starter_supply")

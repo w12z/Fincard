@@ -42,11 +42,15 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	button.theme_type_variation = "CountryButton"
 	button.name = "ArcadiaEntry"
 	button.set_meta("scenario_id", scenario.id)
-	for state in ["normal", "hover", "pressed", "focus"]:
-		var style: StyleBoxFlat = UiTheme.build().get_stylebox(state, "CountryButton").duplicate()
-		style.border_color = UiTheme.ACCENT if state != "normal" else UiTheme.CARD_BORDER
-		style.set_border_width_all(2)
-		button.add_theme_stylebox_override(state, style)
+	var states := {
+		"normal": [UiTheme.PANEL_BG, UiTheme.CARD_BORDER],
+		"hover": [Color("f5f9ff"), UiTheme.ACCENT],
+		"pressed": [Color("e8f0fc"), UiTheme.ACCENT_DARK],
+		"focus": [Color(0, 0, 0, 0), UiTheme.ACCENT],
+	}
+	for state in states:
+		var colors: Array = states[state]
+		button.add_theme_stylebox_override(state, UiTheme.panel_style(colors[0], colors[1], 18, 2, 0))
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left", "right", "top", "bottom"]:
@@ -74,7 +78,7 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	var enter := _label("查看国家档案  →", 18, UiTheme.ACCENT_DARK)
 	enter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(enter)
-	_ignore_mouse(margin)
+	UiTheme.ignore_mouse(margin)
 	button.pressed.connect(func() -> void: country_selected.emit(scenario.id))
 	return button
 
@@ -105,7 +109,7 @@ func _tutorial_card(scenario: ScenarioDef) -> Button:
 	content.add_child(_label("新手体验关卡", 16, UiTheme.ACCENT_DARK))
 	content.add_child(_label(scenario.display_name.split(" · ")[0], 22, UiTheme.TEXT))
 	content.add_child(_label("查看档案  →", 14, UiTheme.MUTED))
-	_ignore_mouse(margin)
+	UiTheme.ignore_mouse(margin)
 	button.pressed.connect(func() -> void: country_selected.emit(scenario.id))
 	return button
 
@@ -122,13 +126,6 @@ func _update_layout() -> void:
 			_primary_button.position.y = _tutorial_button.position.y - 24 - _primary_button.size.y
 		_primary_flag.custom_minimum_size.y = clampf(size.y - 640, 48, 140)
 		_primary_goal.visible = size.y >= 760
-
-
-func _ignore_mouse(node: Control) -> void:
-	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in node.get_children():
-		if child is Control:
-			_ignore_mouse(child)
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:

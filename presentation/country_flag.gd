@@ -2,14 +2,12 @@ class_name CountryFlag
 extends Control
 
 # Local, deterministic heraldry: no image downloads or gameplay RNG consumption.
-var country_id: StringName = &""
 var _colors: Array[Color] = []
 var _pattern: int = 0
 var _emblem: int = 0
 
 
 func setup(id: StringName) -> void:
-	country_id = id
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var random := RandomNumberGenerator.new()
 	random.seed = String(id).hash()

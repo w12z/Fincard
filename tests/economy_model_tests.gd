@@ -50,9 +50,9 @@ func _test_equations() -> void:
 	var forecast := sim.forecast_next_turn()
 	sim.economy.tick(sim.state, sim.rng)
 	_expect(is_equal_approx(sim.state.indicators[&"gdp"], 128 * 1.004), "GDP uses potential growth + confidence/100 - interest/10")
-	_expect(is_equal_approx(sim.state.indicators[&"inflation"], 2.04), "Inflation follows its target and current growth")
-	_expect(is_equal_approx(sim.state.indicators[&"unemployment"], 4.9), "Unemployment follows its natural level and growth")
-	_expect(is_equal_approx(sim.state.indicators[&"confidence"], 74.4), "Arcadia's growth also grants the opening stock-market confidence bonus")
+	_expect(is_equal_approx(sim.state.indicators[&"inflation"], 2.06), "Inflation follows its target and current growth")
+	_expect(is_equal_approx(sim.state.indicators[&"unemployment"], 5.05), "Unemployment follows its natural level and growth")
+	_expect(is_equal_approx(sim.state.indicators[&"confidence"], 74.2), "Arcadia's growth also grants the opening stock-market confidence bonus")
 	for id in sim.economy.indicator_ids:
 		_expect(is_equal_approx(sim.economy.value(sim.state, id), sim.economy.value(forecast, id)), "Prediction still matches simplified economic settlement")
 	var formula := EconomyForecast.formulas(sim)
@@ -66,7 +66,7 @@ func _test_extensions() -> void:
 	sim.state.indicators[&"inflation"] = 5
 	var g := float(sim.economy.derived[&"growth"].call(sim.state, sim.economy))
 	var delta := float(sim.economy.equations[&"inflation"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, (2 - 5 + g) / 10 + 0.04 * (2 - 5)), "Agriculture adds recovery on top of the short baseline rule")
+	_expect(is_equal_approx(delta, (2 - 5 + 1.5 * g) / 10 + 0.04 * (2 - 5)), "Agriculture adds recovery on top of the short baseline rule")
 	_expect("0.04 ×" in EconomyForecast.formulas(sim), "Acquired recovery is included in the visible substituted formula")
 	sim.state.hand.assign([&"arcadia_reform_labor_rights"])
 	sim.state.budget = 100
@@ -75,10 +75,10 @@ func _test_extensions() -> void:
 	_expect(_entry_count(sim, "coefficient:u_revert") == 1, "A reform can add another economic extension")
 	g = float(sim.economy.derived[&"growth"].call(sim.state, sim.economy))
 	delta = float(sim.economy.equations[&"unemployment"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, (6 - 5) / 10.0 - g / 2), "Extra employment recovery must not raise unemployment below the natural target")
+	_expect(is_equal_approx(delta, (6 - 5) / 10.0 - (g / 8.0 if g > 0.0 else g / 2.0)), "Extra employment recovery must not raise unemployment below the natural target")
 	sim.state.indicators[&"unemployment"] = 8
 	delta = float(sim.economy.equations[&"unemployment"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, (6 - 8) / 10.0 - g / 2 - 0.02 * (8 - 6)), "Extra recovery lowers unemployment only above the natural target")
+	_expect(is_equal_approx(delta, (6 - 8) / 10.0 - (g / 8.0 if g > 0.0 else g / 2.0) - 0.02 * (8 - 6)), "Extra recovery lowers unemployment only above the natural target")
 	_expect("0.02 ×" in EconomyForecast.formulas(sim), "Reform extension is visible in the formula")
 	# Financial/reward extensions remain allowed, but only after being earned.
 	sim._appoint_cabinet(&"arcadia_cab_braintrust")

@@ -1,18 +1,17 @@
 {
-  "id": "market_worry",
-  "display_name": "隐约的市场担忧",
-  "icon": "review",
-  "flavor_text": "小部分经济学家开始担忧，我国的经济并不是繁荣，而是泡沫。这简直是无稽之谈，不是吗？",
-  "description": "第9～16回合结束时，信心达到90增加1层，GDP增长率达到1%增加1层；同时满足增加2层，最多12层。每层使黑色星期四额外损失3%的GDP和3信心，满层额外损失36%的GDP和36信心。股灾结算后移除。",
-  "rule": "market_overheating",
-  "parameters": {
-    "allow_zero_stacks": true,
-    "first_turn": 9,
-    "last_turn": 16,
-    "confidence_threshold": 90,
-    "growth_threshold": 1.0,
-    "max_stacks": 12,
-    "gdp_loss_per_stack": 3,
-    "confidence_loss_per_stack": 3
-  }
+    "id":  "market_worry",
+    "display_name":  "隐约的市场担忧",
+    "flavor_text":  "少数经济学家警告眼前的繁荣不过是泡沫，却立刻被狂热的市场当作无稽之谈。",
+    "description":  "第 9～16 回合结束时，信心 ≥ 90 或增长率 ≥ 1% 各加 1 层（上限 12 层）。每层使黑色星期四额外损失 3% GDP 与 3 信心；股灾后移除。",
+    "rule":  "market_overheating",
+    "parameters":  {
+                       "allow_zero_stacks":  true,
+                       "first_turn":  9,
+                       "last_turn":  16,
+                       "confidence_threshold":  90,
+                       "growth_threshold":  1.0,
+                       "max_stacks":  12,
+                       "gdp_loss_per_stack":  3,
+                       "confidence_loss_per_stack":  3
+                   }
 }

@@ -1,15 +1,52 @@
 {
-  "id": "arcadia_ev_bonus_army", "title": "退伍军人请愿", "min_turn": 17, "cooldown": 10,
-  "description": "退伍军人要求提前发放补偿金。",
-  "choices": [
-    { "label": "提前发放补偿金", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } },
-      { "kind": "gain_budget", "params": { "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.5 } }
-    ] },
-    { "label": "维持原有发放日期", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } },
-      { "kind": "gain_political_capital", "params": { "amount": 1 } }
-    ] }
-  ]
+    "id":  "arcadia_ev_bonus_army",
+    "title":  "退伍军人请愿",
+    "min_turn":  17,
+    "cooldown":  10,
+    "description":  "大批退伍军人集结在首都广场，要求提前兑现战时补偿金。",
+    "choices":  [
+                    {
+                        "label":  "提前发放补偿金",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  4
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "gain_budget",
+                                            "params":  {
+                                                           "amount":  -3
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "inflation",
+                                                           "amount":  0.5
+                                                       }
+                                        }
+                                    ]
+                    },
+                    {
+                        "label":  "维持原有发放日期",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  -4
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "gain_political_capital",
+                                            "params":  {
+                                                           "amount":  1
+                                                       }
+                                        }
+                                    ]
+                    }
+                ]
 }

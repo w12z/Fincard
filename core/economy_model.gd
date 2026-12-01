@@ -16,20 +16,8 @@ func set_scenario_coefficients(overrides: Dictionary) -> void:
 
 
 func coefficient(state: GameState, key: StringName) -> float:
-	var value := float(base_coefficients.get(key, 0.0))
-	if scenario_coefficients.has(key):
-		value = float(scenario_coefficients[key])
-	for modifier in state.modifiers:
-		if modifier.scope != Modifier.SCOPE_COEFFICIENT or modifier.target != key:
-			continue
-		match modifier.op:
-			Modifier.Op.ADD:
-				value += modifier.effective_value()
-			Modifier.Op.MUL:
-				value *= modifier.effective_value()
-			Modifier.Op.OVERRIDE:
-				value = modifier.effective_value()
-	return value
+	var base := float(scenario_coefficients[key]) if scenario_coefficients.has(key) else float(base_coefficients.get(key, 0.0))
+	return Modifier.apply_all(state.modifiers, Modifier.SCOPE_COEFFICIENT, key, base, state.turn)
 
 
 func set_active_indicators(ids: Array) -> void:
@@ -84,7 +72,6 @@ func clamp_indicator(state: GameState, id: StringName) -> void:
 
 func tick(state: GameState, rng: Rng) -> Array[Event]:
 	var events: Array[Event] = []
-	state.prev_indicators = state.indicators.duplicate()
 	var deltas: Dictionary = {}
 	for id in indicator_ids:
 		if not equations.has(id):
@@ -117,17 +104,7 @@ func refresh_derived(state: GameState) -> void:
 
 
 func value(state: GameState, id: StringName) -> float:
-	var result := float(state.indicators.get(id, 0.0))
-	for modifier in state.modifiers:
-		if modifier.scope != Modifier.SCOPE_INDICATOR or modifier.target != id:
-			continue
-		match modifier.op:
-			Modifier.Op.ADD:
-				result += modifier.effective_value()
-			Modifier.Op.MUL:
-				result *= modifier.effective_value()
-			Modifier.Op.OVERRIDE:
-				result = modifier.effective_value()
+	var result := Modifier.apply_all(state.modifiers, Modifier.SCOPE_INDICATOR, id, float(state.indicators.get(id, 0.0)), state.turn)
 	var pair: Array = bounds.get(id, [])
 	if pair.size() == 2:
 		result = clampf(result, float(pair[0]), float(pair[1]))

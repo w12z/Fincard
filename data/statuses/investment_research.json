@@ -1,5 +1,8 @@
 {
-  "id": "investment_research", "display_name": "证券监管", "icon": "研",
-  "description": "每累计打出3张投资与援助类卡牌，抽1张牌。",
-  "rule": "investment_draw", "amount": 3, "start_next_turn": true
+    "id":  "investment_research",
+    "display_name":  "证券监管",
+    "description":  "每累计打出 3 张投资与援助类卡牌，抽 1 张牌。",
+    "rule":  "investment_draw",
+    "amount":  3,
+    "start_next_turn":  true
 }

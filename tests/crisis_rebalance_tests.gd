@@ -48,7 +48,7 @@ func _test_crash_clears_only_temporary_growth() -> void:
 	sim._fire_event(&"arcadia_ev_black_thursday")
 	var definition: EconomyEventDef = controller.events[&"arcadia_ev_black_thursday"]
 	var text := TextFormatter.effects_text(controller.labels, sim.event_effects(definition.effects))
-	_expect(text.contains("限期正向潜在增长修正") and text.contains("保留永久加成"), "Crisis text describes the selective growth purge")
+	_expect(text.contains("临时潜在增长加成") and text.contains("保留永久效果"), "Crisis text describes the selective growth purge")
 	_expect(sim.event_choice_available(-1) and sim.state.modifiers.has(temporary), "Affordability preview cannot clear live growth buffs")
 	sim.apply_command(Command.resolve_event(-1))
 	_expect(not sim.state.modifiers.has(temporary) and not sim.state.modifiers.has(multiplier), "The actual crash clears positive temporary growth")

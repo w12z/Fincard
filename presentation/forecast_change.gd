@@ -4,7 +4,7 @@ extends RefCounted
 const INDICATORS: Array[StringName] = [&"gdp", &"inflation", &"unemployment", &"confidence", &"interest_rate", &"growth"]
 const DRIVERS := {
 	&"gdp_auto": "潜在增长", &"inflation_target": "通胀目标", &"natural_unemployment": "自然失业率",
-	&"infl_anchor": "额外通胀回归", &"u_revert": "额外就业回归",
+	&"infl_anchor": "通胀回归速度", &"u_revert": "就业恢复速度",
 }
 
 
@@ -23,12 +23,8 @@ static func capture(sim: Simulation, predicted: GameState = null) -> Dictionary:
 		if branch["key"] not in ["gdp", "inflation", "unemployment", "confidence", "growth_now"]:
 			continue
 		var terms := {}
-		for child: Dictionary in branch["children"]:
-			if child["key"] == "equation":
-				for term: Dictionary in child["children"]:
-					terms[term["key"]] = float(term["value"])
-			else:
-				terms[child["key"]] = float(child["value"])
+		for term: Dictionary in EconomyCalculation.flatten_terms(branch):
+			terms[term["key"]] = float(term["value"])
 		data["terms"][branch["key"]] = terms
 	return data
 
@@ -57,7 +53,7 @@ static func compare(sim: Simulation, before: Dictionary, predicted: GameState, c
 		var old := float(before["current"][id])
 		var current := float(after["current"][id])
 		if not is_equal_approx(old, current):
-			result["drivers"].append({"name": {&"confidence": "即时信心", &"interest_rate": "有效利率", &"inflation": "即时通胀", &"unemployment": "即时失业率", &"gdp": "即时GDP"}[id], "before": old, "after": current, "delta": current - old})
+			result["drivers"].append({"name": "当前" + EconomyCalculation.short_name(id), "before": old, "after": current, "delta": current - old})
 			if id == &"confidence":
 				result["highlight"]["confidence"] = true
 			elif id == &"interest_rate":

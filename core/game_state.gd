@@ -4,7 +4,6 @@ extends RefCounted
 enum RunStatus { RUNNING, WON, LOST }
 
 var indicators: Dictionary = {}
-var prev_indicators: Dictionary = {}
 var modifiers: Array[Modifier] = []
 var deck: Array[StringName] = []
 var hand: Array[StringName] = []
@@ -16,7 +15,6 @@ var political_capital: int = 0
 var turn: int = 0
 var turn_in_year: int = 0
 var year: int = 0
-var phase: int = 0
 var run_status: int = RunStatus.RUNNING
 var seed_value: int = 0
 var scenario_id: StringName = &""
@@ -60,3 +58,7 @@ func reshuffle(rng: Rng) -> void:
 	deck.append_array(discard)
 	discard.clear()
 	rng.shuffle(deck)
+
+
+func owns_or_enacted(id: StringName) -> bool:
+	return bool(flags.get("enacted:" + String(id), false)) or deck.has(id) or hand.has(id) or discard.has(id)

@@ -72,6 +72,8 @@ func _test_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"arcadia")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
 	sim._gain_aid(&"arcadia_aid_fireside")
 	ui._render()

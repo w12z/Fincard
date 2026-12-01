@@ -149,7 +149,6 @@ func _can_act() -> bool:
 
 func _reset_state() -> void:
 	state.indicators.clear()
-	state.prev_indicators.clear()
 	state.modifiers.clear()
 	state.deck.clear()
 	state.hand.clear()
@@ -178,7 +177,7 @@ func _reset_state() -> void:
 
 func _start_turn(year_started: bool = false) -> Array[Event]:
 	var events: Array[Event] = []
-	turns.enter(TurnStateMachine.Phase.TURN_START, state)
+	turns.enter(TurnStateMachine.Phase.TURN_START)
 	state.turn += 1
 	state.turn_in_year += 1
 	events.append_array(_update_crisis_modifiers())
@@ -211,7 +210,6 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 		modifier.data.erase("queued_turn")
 		if replay_id == &"":
 			continue
-		modifier.data.erase("queued_duration_bonus")
 		var automatic_events := _resolve_played_card(replay_id, true)
 		events.append_array(trigger_engine.process(automatic_events, state, resolver, rng, _iteration_limit()))
 		economy.refresh_derived(state)
@@ -219,7 +217,7 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 		if state.run_status != GameState.RunStatus.RUNNING:
 			return events
 	events.append_array(_enter_main())
-	if not _skip_card_choices and not state.hand.is_empty() and StatusRules.has_rule(state, status_db, &"start_turn_review"):
+	if not _skip_card_choices and not state.hand.is_empty() and StatusRules.has_rule(state, &"start_turn_review"):
 		state.flags["pending_review"] = true
 	else:
 		events.append_array(_schedule_event())
@@ -229,10 +227,10 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 
 func _enter_main() -> Array[Event]:
 	var events: Array[Event] = []
-	turns.enter(TurnStateMachine.Phase.DRAW, state)
+	turns.enter(TurnStateMachine.Phase.DRAW)
 	var draw_count := maxi(0, int(rules.get("draw_per_turn", 0)) + int(economy.value(state, &"turn_draw_bonus")))
 	events.append_array(_draw(draw_count))
-	turns.enter(TurnStateMachine.Phase.MAIN, state)
+	turns.enter(TurnStateMachine.Phase.MAIN)
 	return events
 
 
@@ -324,12 +322,8 @@ func _resolve_event(params: Dictionary) -> Array[Event]:
 	var card_reward: Dictionary = {}
 	if definition.has_choices():
 		var index := int(params.get("choice_index", -1))
-		if index < 0 or index >= definition.choices.size():
-			return events
 		var route := definition.choices[index].recovery_route
 		if route != &"":
-			if _scenario == null or not _scenario.recovery_routes.has(String(route)) or state.flags.has("recovery_route"):
-				return events
 			state.flags["recovery_route"] = route
 		for effect in event_effects(definition.choices[index].effects):
 			events.append_array(resolver.resolve(effect, state, rng))
@@ -352,7 +346,7 @@ func _resolve_event(params: Dictionary) -> Array[Event]:
 		if state.run_status == GameState.RunStatus.RUNNING:
 			events.append_array(_continue_after_turn())
 	else:
-		turns.enter(TurnStateMachine.Phase.MAIN, state)
+		turns.enter(TurnStateMachine.Phase.MAIN)
 	return events
 
 
@@ -405,7 +399,7 @@ func _event_card_available(id: StringName) -> bool:
 		return _reward_available(Reward.Type.CARD, id)
 	if card.rarity != &"special" or card.recovery_route != StringName(state.flags.get("recovery_route", "")) or state.turn < card.reward_min_turn:
 		return false
-	return not card.once_per_run or not (state.flags.get("enacted:" + String(id), false) or state.deck.has(id) or state.hand.has(id) or state.discard.has(id))
+	return not card.once_per_run or not state.owns_or_enacted(id)
 
 
 func reward_option_available(group: Dictionary, reward: Reward) -> bool:
@@ -422,6 +416,9 @@ func event_choice_available(choice_index: int) -> bool:
 		return _effects_affordable(event_effects(definition.effects))
 	if choice_index < 0 or choice_index >= definition.choices.size():
 		return false
+	var route := definition.choices[choice_index].recovery_route
+	if route != &"" and (_scenario == null or not _scenario.recovery_routes.has(String(route)) or state.flags.has("recovery_route")):
+		return false
 	return _effects_affordable(event_effects(definition.choices[choice_index].effects))
 
 
@@ -430,7 +427,7 @@ func can_spend_budget(amount: int) -> bool:
 
 
 func budget_floor() -> int:
-	return -annual_income() if StatusRules.allows_deficit(state, status_db) else 0
+	return -annual_income() if StatusRules.allows_deficit(state) else 0
 
 
 func _effects_affordable(effects: Array) -> bool:
@@ -449,7 +446,7 @@ func _end_turn() -> Array[Event]:
 		return []
 	if turns.phase != TurnStateMachine.Phase.MAIN:
 		return []
-	if not _skip_card_choices and not state.hand.is_empty() and StatusRules.has_rule(state, status_db, &"retain_card"):
+	if not _skip_card_choices and not state.hand.is_empty() and StatusRules.has_rule(state, &"retain_card"):
 		state.flags["pending_retain"] = true
 		return []
 	return _finish_turn()
@@ -503,7 +500,7 @@ func _choose_discard_card(params: Dictionary) -> Array[Event]:
 
 func _finish_turn(retained: StringName = &"") -> Array[Event]:
 	var events: Array[Event] = []
-	turns.enter(TurnStateMachine.Phase.TURN_END, state)
+	turns.enter(TurnStateMachine.Phase.TURN_END)
 	for card_id in state.hand:
 		state.discard.append(card_id)
 	state.hand.clear()
@@ -536,13 +533,13 @@ func _finish_turn(retained: StringName = &"") -> Array[Event]:
 
 func _continue_after_turn() -> Array[Event]:
 	# A final-year settlement ends the run before offering any further rewards.
-	if state.turn_in_year >= int(rules.get("turns_per_year", 0)) and _scenario.goal != null \
+	if state.turn_in_year >= int(rules.get("turns_per_year", 8)) and _scenario.goal != null \
 		and _scenario.goal.deadline_years > 0 and state.year >= _scenario.goal.deadline_years:
 		return _end_year()
 	var events := _offer_turn_reward()
 	if not state.pending_rewards.is_empty():
 		return events
-	if state.turn_in_year >= int(rules.get("turns_per_year", 0)):
+	if state.turn_in_year >= int(rules.get("turns_per_year", 8)):
 		events.append_array(_end_year())
 	else:
 		events.append_array(_start_turn())
@@ -593,10 +590,10 @@ func _start_turn_recovery_modifiers() -> Array[Event]:
 	for modifier in StatusRules.active_modifiers(state):
 		if modifier.rule == &"confidence_growth_start" and economy.value(state, &"confidence") >= float(modifier.data.get("threshold", 60)):
 			events.append(StatusRules.mark_triggered(modifier, state))
-			events.append_array(resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {
+			events.append_array(resolver.resolve(Effect.new(Effect.Kind.APPLY_MODIFIER, {
 				"scope": "coefficient", "target": "gdp_auto", "value": float(modifier.data.get("growth", 0.3)) * modifier.stacks,
 				"duration": 1, "source": String(modifier.source),
-			}}), state, rng))
+			}), state, rng))
 	return events
 
 
@@ -607,9 +604,9 @@ func _activate_market_worry() -> Array[Event]:
 		var first := int(modifier.data.get("worry_start_turn", 9))
 		var last := int(modifier.data.get("last_turn", 16))
 		if state.turn >= first and state.turn <= last and StatusRules.find_modifier(state, &"market_worry") == null:
-			return resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {
+			return resolver.resolve(Effect.new(Effect.Kind.APPLY_MODIFIER, {
 				"scope": "special", "target": "market_worry", "duration": -1, "stacks": 0,
-			}}), state, rng)
+			}), state, rng)
 	return []
 
 
@@ -638,7 +635,7 @@ func card_costs(card_id: StringName) -> Dictionary:
 	var card: CardDef = card_db.get(card_id)
 	if card == null:
 		return {}
-	var costs := StatusRules.card_costs(card, state, status_db, economy)
+	var costs := StatusRules.card_costs(card, state, economy)
 	costs["hand_requirement_met"] = true
 	for effect in card.effects:
 		if effect.kind == Effect.Kind.CHOOSE_DISCARD_DRAW and state.hand.size() < 2:
@@ -648,10 +645,6 @@ func card_costs(card_id: StringName) -> Dictionary:
 
 func _play_card(params: Dictionary) -> Array[Event]:
 	var events: Array[Event] = []
-	if state.run_status != GameState.RunStatus.RUNNING:
-		return events
-	if turns.phase != TurnStateMachine.Phase.MAIN:
-		return events
 	var card_id: StringName = params.get("card_id", &"")
 	if not state.hand.has(card_id):
 		return events
@@ -725,7 +718,7 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false) -> Array
 		_remove_all_copies(card_id)
 	elif not automatic:
 		state.discard.append(card_id)
-	var repeat_card := false
+	var repeat_count := 0
 	for modifier in active_before:
 		match modifier.rule:
 			&"next_investment_discount", &"next_investment_political_discount":
@@ -734,13 +727,13 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false) -> Array
 					if int(modifier.data.get("triggered_turn", -1)) != state.turn:
 						events.append(StatusRules.mark_triggered(modifier, state))
 			&"repeat_next_card":
-				if not automatic:
-					repeat_card = true
-					modifier.stacks = 0
+				if not automatic and modifier.stacks > 0:
+					repeat_count += 1
+					modifier.stacks -= 1
 			&"repeat_next_investment":
-				if not automatic and card.card_type == &"investment":
-					repeat_card = true
-					modifier.stacks = 0
+				if not automatic and card.card_type == &"investment" and modifier.stacks > 0:
+					repeat_count += 1
+					modifier.stacks -= 1
 			&"third_card_draw":
 				if state.cards_played_this_turn == 3:
 					events.append_array(_trigger_draw_modifier(modifier, modifier.amount * modifier.stacks))
@@ -754,7 +747,7 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false) -> Array
 			&"all_types_refund":
 				if types.has(&"investment") and types.has(&"policy") and int(modifier.data.get("triggered_turn", -1)) != state.turn:
 					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.from_dict({"kind": "gain_political_capital", "params": {"amount": modifier.amount * modifier.stacks}}), state, rng))
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_POLITICAL_CAPITAL, {"amount": modifier.amount * modifier.stacks}), state, rng))
 			&"next_turn_replay":
 				# Only the first hand play is recorded; automatic plays never queue themselves.
 				if not automatic and int(state.flags.get("hand_cards_played_this_turn", 0)) == 1:
@@ -764,20 +757,20 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false) -> Array
 			&"second_investment_budget":
 				if card.card_type == &"investment" and state.investments_played_this_turn == 2:
 					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.from_dict({"kind": "gain_budget", "params": {"amount": modifier.amount * modifier.stacks}}), state, rng))
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_BUDGET, {"amount": modifier.amount * modifier.stacks}), state, rng))
 			&"third_card_budget":
 				if state.cards_played_this_turn == 3:
 					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.from_dict({"kind": "gain_budget", "params": {"amount": modifier.amount * modifier.stacks}}), state, rng))
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_BUDGET, {"amount": modifier.amount * modifier.stacks}), state, rng))
 			&"first_job_confidence":
 				if lowered_unemployment and int(modifier.data.get("triggered_turn", -1)) != state.turn:
 					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.from_dict({"kind": "adjust_indicator", "params": {"target": "confidence", "amount": modifier.amount * modifier.stacks}}), state, rng))
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.ADJUST_INDICATOR, {"target": "confidence", "amount": modifier.amount * modifier.stacks}), state, rng))
 			&"first_confidence_employment":
 				if raised_confidence and int(modifier.data.get("triggered_turn", -1)) != state.turn:
 					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.from_dict({"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -float(modifier.data.get("reduction", 0.5)) * modifier.stacks}}), state, rng))
-	if repeat_card:
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.ADJUST_INDICATOR, {"target": "unemployment", "amount": -float(modifier.data.get("reduction", 0.5)) * modifier.stacks}), state, rng))
+	for i in repeat_count:
 		events.append_array(_resolve_played_card(card_id, true))
 	for modifier in state.modifiers.duplicate():
 		if modifier.is_expired():
@@ -791,11 +784,15 @@ func _trigger_draw_modifier(modifier: Modifier, count: int) -> Array[Event]:
 	return events
 
 
+func _is_limited_growth_effect(effect: Effect) -> bool:
+	return effect.kind == Effect.Kind.APPLY_MODIFIER and effect.params.get("scope", "") == "coefficient" \
+		and effect.params.get("target", "") == "gdp_auto" and float(effect.params.get("value", 0)) > 0 \
+		and int(effect.params.get("duration", -1)) > 0
+
+
 func _card_has_limited_growth(card: CardDef) -> bool:
 	for effect in card.effects:
-		if effect.kind == Effect.Kind.APPLY_MODIFIER and effect.params.get("scope", "") == "coefficient" \
-			and effect.params.get("target", "") == "gdp_auto" and float(effect.params.get("value", 0)) > 0 \
-			and int(effect.params.get("duration", -1)) > 0:
+		if _is_limited_growth_effect(effect):
 			return true
 	return false
 
@@ -804,9 +801,7 @@ func _resolve_card_effects(card: CardDef, duration_bonus: int = 0) -> Array[Even
 	var events: Array[Event] = []
 	for effect in card.effects:
 		var actual := effect
-		if duration_bonus > 0 and effect.kind == Effect.Kind.APPLY_MODIFIER \
-			and effect.params.get("scope", "") == "coefficient" and effect.params.get("target", "") == "gdp_auto" \
-			and float(effect.params.get("value", 0)) > 0 and int(effect.params.get("duration", -1)) > 0:
+		if duration_bonus > 0 and _is_limited_growth_effect(effect):
 			var params := effect.params.duplicate(true)
 			params["duration"] = int(params["duration"]) + duration_bonus
 			actual = Effect.new(effect.kind, params)
@@ -848,9 +843,9 @@ func _use_aid(params: Dictionary) -> Array[Event]:
 		for modifier in StatusRules.active_modifiers(state):
 			if modifier.rule == &"aid_card_repeat" and int(modifier.data.get("used_turn", -1)) != state.turn:
 				modifier.data["used_turn"] = state.turn
-				events.append_array(resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {
+				events.append_array(resolver.resolve(Effect.new(Effect.Kind.APPLY_MODIFIER, {
 					"scope": "special", "target": "replay", "stacks": modifier.stacks, "duration": 1, "source": String(modifier.source),
-				}}), state, rng))
+				}), state, rng))
 		break
 	return events
 
@@ -893,15 +888,7 @@ func fiscal_value(target: StringName, base: float) -> float:
 
 
 func modified_value(scope: StringName, target: StringName, base: float) -> float:
-	var value := base
-	for modifier in state.modifiers:
-		if modifier.scope != scope or modifier.target != target or modifier.is_expired():
-			continue
-		match modifier.op:
-			Modifier.Op.ADD: value += modifier.effective_value()
-			Modifier.Op.MUL: value *= modifier.effective_value()
-			Modifier.Op.OVERRIDE: value = modifier.effective_value()
-	return value
+	return Modifier.apply_all(state.modifiers, scope, target, base, state.turn)
 
 
 func annual_income() -> int:
@@ -1047,7 +1034,7 @@ func _finish_reward_group(group_index: int, option_index: int, prior_events: Arr
 			if group.get("resume_after_turn", false):
 				events.append_array(_continue_after_turn())
 			else:
-				turns.enter(TurnStateMachine.Phase.MAIN, state)
+				turns.enter(TurnStateMachine.Phase.MAIN)
 		else:
 			events.append_array(_finish_year_setup())
 	return events
@@ -1096,18 +1083,18 @@ func _appoint_cabinet(cabinet_id: StringName) -> Array[Event]:
 		events.append_array(resolver.resolve(effect, state, rng))
 	for index in definition.triggers.size():
 		var trigger: Trigger = definition.triggers[index]
-		events.append_array(resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {
+		events.append_array(resolver.resolve(Effect.new(Effect.Kind.APPLY_MODIFIER, {
 			"scope": "special", "target": "%s_trigger_%d" % [definition.id, index], "rule": "event_effects",
 			"duration": -1, "source": definition.display_name,
 			"data": {"on_kind": trigger.on_kind, "effects": trigger.effects},
-		}}), state, rng))
-	var legendary_ids: Array[StringName] = []
+		}), state, rng))
+	var legendary_count := 0
 	for cabinet in state.cabinets:
-		if cabinet.rarity == &"legendary" and not legendary_ids.has(cabinet.id):
-			legendary_ids.append(cabinet.id)
-	if legendary_ids.size() >= 2 and card_db.has(&"special_national_strategy"):
-		events.append_array(resolver.resolve(Effect.from_dict({
-			"kind": "gain_card", "params": {"card": "special_national_strategy"},
+		if cabinet.rarity == &"legendary":
+			legendary_count += 1
+	if legendary_count >= 2 and card_db.has(&"special_national_strategy"):
+		events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_CARD, {
+			"card": "special_national_strategy",
 		}), state, rng))
 	return events
 
@@ -1180,16 +1167,6 @@ func _member_allowed(type: String, id: StringName) -> bool:
 		if group.type == type_name and group.contains(id):
 			return true
 	return false
-
-
-func groups_of(type: String, id: StringName) -> Array[StringName]:
-	var result: Array[StringName] = []
-	var type_name := StringName(type)
-	for group_id in group_db:
-		var group: GroupDef = group_db[group_id]
-		if group.type == type_name and group.contains(id):
-			result.append(group_id)
-	return result
 
 
 func _build_year_end_rewards() -> Array[Dictionary]:
@@ -1284,9 +1261,8 @@ func _reward_available(type: int, id: StringName) -> bool:
 		Reward.Type.CARD:
 			if card_db.has(id) and _reward_turn() < card_db[id].reward_min_turn:
 				return false
-			if card_db.has(id) and card_db[id].once_per_run:
-				if state.flags.get("enacted:" + String(id), false) or state.deck.has(id) or state.hand.has(id) or state.discard.has(id):
-					return false
+			if card_db.has(id) and card_db[id].once_per_run and state.owns_or_enacted(id):
+				return false
 			return card_db.has(id) and CardDef.REWARD_RARITIES.has(card_db[id].rarity) and _member_allowed("cards", id)
 		Reward.Type.CABINET:
 			for cabinet in state.cabinets:
@@ -1313,13 +1289,7 @@ func _reward_label(type: int, id: StringName) -> String:
 
 
 func _draw(count: int) -> Array[Event]:
-	var events: Array[Event] = []
-	var drawn := 0
-	while drawn < count and state.draw_card(rng):
-		drawn += 1
-	if drawn > 0:
-		events.append(Event.new(Event.Kind.CARDS_DRAWN, {"count": drawn}))
-	return events
+	return EffectResolver.draw_cards(state, rng, count)
 
 
 func _advance_modifiers() -> Array[Event]:

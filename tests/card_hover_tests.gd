@@ -26,8 +26,10 @@ func _check_preview(button: Control, budget: String, political: String) -> void:
 	var preview: Control = button._make_custom_tooltip(button.tooltip_text)
 	_expect(preview.find_child("BudgetAmount", true, false).get_node("Amount").text == budget, "Hover preview includes budget and original cost when discounted")
 	_expect(preview.find_child("PoliticalAmount", true, false).get_node("Amount").text == political, "Hover preview includes political cost, even when zero")
-	var description: Label = preview.find_child("Description", true, false)
-	_expect(description.text == button.tooltip_text.substr(button.tooltip_text.find("\n") + 1), "Cost preview retains full card details and effects after its structured heading")
+	var narrative := preview.find_child("Narrative", true, false) as Label
+	var description := preview.find_child("Description", true, false) as ImpactText
+	_expect(narrative != null and narrative.text == button.preview_card.description, "Cost preview displays card narrative")
+	_expect(description != null and TextFormatter.effects_text(button.preview_labels, button.preview_card.effects) in description.plain_text, "Cost preview retains full card effects")
 	_expect(preview.find_child("CardName", true, false).text == button.preview_card.display_name, "Preview heading retains the card name")
 	preview.free()
 
@@ -47,15 +49,17 @@ func _run() -> void:
 	ui._overlay_signature = GameUI.UNSET_SIGNATURE
 	ui._render_overlay()
 	var rewards_checked := 0
-	for choice in ui._overlay_box.get_child(1).get_children():
+	for choice in ui._meeting_page.content.get_child(1).get_children():
 		if choice is CardButton:
 			_expect(choice.tooltip_text.is_empty() and choice._make_custom_tooltip("") == null, "Reward cards must not repeat their visible details in a hover preview")
 			rewards_checked += 1
 	_expect(rewards_checked > 0, "Annual card choices expose full card faces without hover previews")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
-	sim.resolver.resolve(Effect.from_dict({"kind": "grant_status", "params": {"status": "earmarked_funds"}}), sim.state, sim.rng)
-	sim.resolver.resolve(Effect.from_dict({"kind": "grant_status", "params": {"status": "executive_mandate"}}), sim.state, sim.rng)
+	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": "earmarked_funds", "duration": -1}}), sim.state, sim.rng)
+	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": "executive_mandate", "duration": -1}}), sim.state, sim.rng)
 	sim.state.budget = 50
 	sim.state.political_capital = 20
 	sim.state.hand.assign([&"starter_small_business", &"starter_infrastructure"])

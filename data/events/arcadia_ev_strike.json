@@ -1,15 +1,53 @@
 {
-  "id": "arcadia_ev_strike", "title": "罢工潮", "cooldown": 8,
-  "description": "工人要求加薪并缩短工时。",
-  "choices": [
-    { "label": "出面调停", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.6 } },
-      { "kind": "gain_political_capital", "params": { "amount": -1 } }
-    ] },
-    { "label": "强制复工", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } },
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 0.6, "percent": true } }
-    ] }
-  ]
+    "id":  "arcadia_ev_strike",
+    "title":  "罢工潮",
+    "cooldown":  8,
+    "description":  "多家骨干工厂同时爆发罢工，工人要求提高薪资并缩短工时。",
+    "choices":  [
+                    {
+                        "label":  "出面调停",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  2
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "inflation",
+                                                           "amount":  0.6
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "gain_political_capital",
+                                            "params":  {
+                                                           "amount":  -1
+                                                       }
+                                        }
+                                    ]
+                    },
+                    {
+                        "label":  "强制复工",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  -4
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "gdp",
+                                                           "amount":  0.6,
+                                                           "percent":  true
+                                                       }
+                                        }
+                                    ]
+                    }
+                ]
 }

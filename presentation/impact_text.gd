@@ -7,6 +7,9 @@ const NUMBER_FONT := preload("res://assets/fonts/ImpactNumbers.tres")
 const NUMBER_PATTERN := "[+\\-−×]?\\d+(?:\\.\\d+)?(?:/\\d+)?[%％]?|[零一二三四五六七八九十百两]+(?=[张次层点回])"
 var plain_text := ""
 
+static var _number_regex: RegEx
+static var _tags_regex: RegEx
+
 
 static func create(value: String, color: Color = UiTheme.TEXT, font_size: int = 14) -> ImpactText:
 	var label := ImpactText.new()
@@ -31,9 +34,17 @@ static func configure(label: RichTextLabel, font_size: int = 14) -> void:
 
 
 static func _regex() -> RegEx:
-	var regex := RegEx.new()
-	regex.compile(NUMBER_PATTERN)
-	return regex
+	if _number_regex == null:
+		_number_regex = RegEx.new()
+		_number_regex.compile(NUMBER_PATTERN)
+	return _number_regex
+
+
+static func _tag_regex() -> RegEx:
+	if _tags_regex == null:
+		_tags_regex = RegEx.new()
+		_tags_regex.compile("\\[[^\\]]*\\]")
+	return _tags_regex
 
 
 static func highlight(value: String) -> String:
@@ -49,11 +60,9 @@ static func highlight(value: String) -> String:
 
 static func highlight_bbcode(value: String) -> String:
 	# Internal log/formula markup: never style digits inside a tag/color code.
-	var tags := RegEx.new()
-	tags.compile("\\[[^\\]]*\\]")
 	var result := ""
 	var offset := 0
-	for tag in tags.search_all(value):
+	for tag in _tag_regex().search_all(value):
 		result += highlight(value.substr(offset, tag.get_start() - offset)) + tag.get_string()
 		offset = tag.get_end()
 	return result + highlight(value.substr(offset))

@@ -22,6 +22,16 @@ func render(value: Dictionary) -> void:
 	queue_redraw()
 
 
+func _value_range() -> Vector2:
+	var low := float(data["current"])
+	var high := low
+	for row: Dictionary in data["rows"]:
+		low = minf(low, minf(row["from"], row["to"]))
+		high = maxf(high, maxf(row["from"], row["to"]))
+	var padding := maxf((high - low) * 0.12, 0.1)
+	return Vector2(low - padding, high + padding)
+
+
 func _draw() -> void:
 	if data.is_empty():
 		return
@@ -31,18 +41,13 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var numbers := ImpactText.NUMBER_FONT
 	var suffix := String(data["level_suffix"])
-	draw_string(font, Vector2(35, 40), String(data["title"]) + " · 贡献瀑布图", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiTheme.ACCENT_DARK)
+	draw_string(font, Vector2(35, 40), String(data["title"]) + " · 变动拆解", HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiTheme.ACCENT_DARK)
 	draw_string(numbers, Vector2(35, 82), "%s%s → %s%s" % [TextFormatter.fmt(data["current"]), suffix, TextFormatter.fmt(data["future"]), suffix], HORIZONTAL_ALIGNMENT_LEFT, -1, 27, ImpactText.GOLD)
 	draw_string(font, Vector2(550, 78), "净变化 %s %s" % [TextFormatter.signed(data["delta"]), data["unit"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, data["color"])
 	draw_string(font, Vector2(35, 118), "绿色有利 · 红色不利 · 悬停查看公式与来源", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UiTheme.MUTED)
-	var low := float(data["current"])
-	var high := low
-	for row: Dictionary in data["rows"]:
-		low = minf(low, minf(row["from"], row["to"]))
-		high = maxf(high, maxf(row["from"], row["to"]))
-	var padding := maxf((high - low) * 0.12, 0.1)
-	low -= padding
-	high += padding
+	var bounds := _value_range()
+	var low := bounds.x
+	var high := bounds.y
 	var left := 285.0
 	var width := 760.0
 	var top := 176.0
@@ -63,7 +68,7 @@ func _draw() -> void:
 				draw_circle(Vector2(b, y), 4, UiTheme.MUTED)
 			else:
 				var bar := Rect2(minf(a, b), y - 14, maxf(3, absf(b - a)), 28)
-				draw_style_box(UiTheme._panel_style(row["color"], row["color"], 5, 0, 0), bar)
+				draw_style_box(UiTheme.panel_style(row["color"], row["color"], 5, 0, 0), bar)
 			draw_string(numbers, Vector2(1090, y + 7), "%s %s" % [TextFormatter.signed(row["value"]), data["unit"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, row["color"])
 		else:
 			draw_line(Vector2(left, y), Vector2(b, y), row["color"], 3, true)
@@ -72,26 +77,21 @@ func _draw() -> void:
 		if index < data["rows"].size() - 1:
 			draw_dashed_line(Vector2(b, y + 17), Vector2(b, y + 47), Color("a8b7c9"), 1, 4, true)
 		_rects.append(Rect2(25, y - 25, 1330, 50))
-	draw_string(font, Vector2(35, extent.y - 65), "横轴为局部刻度，非零起点；条形长度表示贡献大小。", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UiTheme.MUTED)
-	draw_string(font, Vector2(35, extent.y - 35), "逐项相加仅用于解释：各经济公式仍使用同一轮的结算前数值。后续触发为净合计，不重复拆算。", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.MUTED)
+	draw_string(font, Vector2(35, extent.y - 65), "条形越长，影响越大（按当前区间缩放）。", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UiTheme.MUTED)
+	draw_string(font, Vector2(35, extent.y - 35), "各项按当前值同步结算；内阁、到期与自动出牌合并计入「其他结算影响」。", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, UiTheme.MUTED)
 
 
 func _draw_compact() -> void:
 	var font := ThemeDB.fallback_font
 	var numbers := ImpactText.NUMBER_FONT
 	var suffix := String(data["level_suffix"])
-	draw_style_box(UiTheme._panel_style(Color.WHITE, Color("c7d7e9"), 10, 1, 10), Rect2(Vector2.ZERO, size))
+	draw_style_box(UiTheme.panel_style(Color.WHITE, Color("c7d7e9"), 10, 1, 10), Rect2(Vector2.ZERO, size))
 	draw_string(font, Vector2(12, 26), String(data["title"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 18, UiTheme.ACCENT_DARK)
 	draw_string(numbers, Vector2(12, 52), "%s%s → %s%s" % [TextFormatter.fmt(data["current"]), suffix, TextFormatter.fmt(data["future"]), suffix], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, ImpactText.GOLD)
 	draw_string(font, Vector2(12, 74), "%s %s" % [TextFormatter.signed(data["delta"]), data["unit"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, data["color"])
-	var low := float(data["current"])
-	var high := low
-	for row: Dictionary in data["rows"]:
-		low = minf(low, minf(row["from"], row["to"]))
-		high = maxf(high, maxf(row["from"], row["to"]))
-	var padding := maxf((high - low) * 0.12, 0.1)
-	low -= padding
-	high += padding
+	var bounds := _value_range()
+	var low := bounds.x
+	var high := bounds.y
 	var left := minf(125, size.x * 0.30)
 	var right := size.x - 75
 	var width := maxf(20, right - left)
@@ -121,7 +121,7 @@ func _draw_compact() -> void:
 		if index < data["rows"].size() - 1:
 			draw_dashed_line(Vector2(b, y + 6), Vector2(b, y + step - 6), Color("a8b7c9"), 1, 3, true)
 		_rects.append(Rect2(5, y - step / 2, size.x - 10, step))
-	draw_string(font, Vector2(12, size.y - 8), "独立局部刻度 · 点击放大", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiTheme.MUTED)
+	draw_string(font, Vector2(12, size.y - 8), "点击放大查看", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiTheme.MUTED)
 
 
 func _get_tooltip(at_position: Vector2) -> String:

@@ -203,7 +203,7 @@ static func controls(context: Node) -> HBoxContainer:
 	box.add_theme_constant_override("separation", 6)
 	var mute := Button.new()
 	mute.toggle_mode = true
-	mute.tooltip_text = "开关音效；不影响游戏进度"
+	mute.tooltip_text = "开关音效"
 	box.add_child(mute)
 	var slider := HSlider.new()
 	slider.custom_minimum_size.x = 76

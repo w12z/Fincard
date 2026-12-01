@@ -1,5 +1,7 @@
 {
-  "id": "project_continuity", "display_name": "重放", "icon": "repeat",
-  "description": "每回合首张从手牌打出的牌，下回合开始时免费自动打出一次，计入出牌次数并触发相关能力。",
-  "rule": "next_turn_replay", "start_next_turn": true
+    "id":  "project_continuity",
+    "display_name":  "项目接续",
+    "description":  "每回合首张从手牌打出的卡牌，下回合开始时免费自动打出一次（正常触发相关效果）。",
+    "rule":  "next_turn_replay",
+    "start_next_turn":  true
 }

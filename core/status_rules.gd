@@ -17,15 +17,15 @@ static func find_modifier(state: GameState, id: StringName) -> Modifier:
 	return null
 
 
-static func has_rule(state: GameState, _definitions: Dictionary, rule: StringName) -> bool:
+static func has_rule(state: GameState, rule: StringName) -> bool:
 	for modifier in active_modifiers(state):
 		if modifier.rule == rule:
 			return true
 	return false
 
 
-static func allows_deficit(state: GameState, definitions: Dictionary) -> bool:
-	return has_rule(state, definitions, &"deficit_spending")
+static func allows_deficit(state: GameState) -> bool:
+	return has_rule(state, &"deficit_spending")
 
 
 static func confidence_crash_rate(modifier: Modifier, turn: int) -> float:
@@ -64,7 +64,7 @@ static func _provides_political(effects: Array, state: GameState, economy: Econo
 	return false
 
 
-static func card_costs(card: CardDef, state: GameState, _definitions: Dictionary, economy: EconomyModel = null) -> Dictionary:
+static func card_costs(card: CardDef, state: GameState, economy: EconomyModel = null) -> Dictionary:
 	var budget := card.cost
 	var political := card.political_cost
 	var sources: Array[StringName] = []
@@ -119,18 +119,18 @@ static func counter(status: StatusDef, state: GameState) -> String:
 		return "下回合生效"
 	match modifier.rule:
 		&"first_card_discount": return "1/1" if state.cards_played_this_turn == 0 else "0/1"
-		&"last_card_next_turn": return "已记录" if modifier.data.has("queued_card") else "回合结束时记录"
+		&"last_card_next_turn": return "下回合自动打出" if modifier.data.has("queued_card") else "待回合结束生效"
 		&"second_card_free": return "1/1" if state.cards_played_this_turn < 2 else "0/1"
 		&"all_types_refund":
 			var types: Array = state.flags.get("types_played_this_turn", [])
 			return "%d/2" % (int(types.has(&"investment")) + int(types.has(&"policy")))
 		&"investment_draw": return "%d/%d" % [int(modifier.data.get("progress", 0)), modifier.amount]
 		&"aid_card_repeat": return "0/1" if int(modifier.data.get("used_turn", -1)) == state.turn else "1/1"
-		&"repeat_next_card": return "%d次" % modifier.stacks
-		&"next_turn_replay": return "已记录" if modifier.data.has("queued_card") else "1/1"
+		&"repeat_next_card", &"repeat_next_investment": return "%d次" % modifier.stacks
+		&"next_turn_replay": return "下回合自动打出" if modifier.data.has("queued_card") else "1/1"
 		&"retain_card": return "保留1张"
 		&"start_turn_review": return "弃1张，抽2张"
-		&"save_political": return "最多保留%d点" % (modifier.amount * modifier.stacks)
+		&"save_political": return "最多留%d政治点" % (modifier.amount * modifier.stacks)
 		&"first_card_political_free": return "1/1" if state.cards_played_this_turn == 0 else "0/1"
 		&"first_investment_discount": return "1/1" if state.investments_played_this_turn == 0 else "0/1"
 		&"next_investment_discount": return "预算成本 -%d" % (modifier.amount * modifier.stacks)
@@ -138,16 +138,8 @@ static func counter(status: StatusDef, state: GameState) -> String:
 		&"second_investment_discount", &"second_investment_budget": return "%d/2" % mini(state.investments_played_this_turn, 2)
 		&"second_policy_discount": return "%d/2" % mini(int(state.flags.get("policies_played_this_turn", 0)), 2)
 		&"third_card_budget": return "%d/3" % mini(state.cards_played_this_turn, 3)
-		&"first_growth_extension", &"first_job_confidence", &"first_confidence_employment", &"first_political_policy_discount":
+		&"first_political_policy_discount": return "0/1" if int(state.flags.get("political_policies_played_this_turn", 0)) > 0 else "1/1"
+		&"first_growth_extension", &"first_job_confidence", &"first_confidence_employment":
 			return "0/1" if int(modifier.data.get("triggered_turn", -1)) == state.turn else "1/1"
 		&"third_card_draw": return "%d/3" % mini(state.cards_played_this_turn, 3)
 	return "%d层" % modifier.stacks
-
-
-static func progress(status: StatusDef, state: GameState) -> String:
-	return counter(status, state)
-
-
-static func ready(status: StatusDef, state: GameState) -> bool:
-	var modifier := find_modifier(state, status.id)
-	return modifier != null and modifier.is_active(state.turn)

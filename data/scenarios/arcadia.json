@@ -1,7 +1,7 @@
 {
   "id": "arcadia",
   "display_name": "阿卡迪亚联邦 · 危机",
-  "description": "阿卡迪亚联邦正处于前所未有的繁荣：工厂满负荷开工，股市节节攀升，失业率降至历史低位。在繁荣中，无数家庭都加入了这场盛宴，无数人将自己的存款投入到不断高涨的股市，这场繁荣已经持续十年，或许还会有十年，或许永远不会结束。",
+  "description": "阿卡迪亚联邦正处在前所未有的经济扩张中：工厂满负荷运转，股市节节攀升，失业率降至历史低位。成千上万的家庭将积蓄投入股市，所有人都相信这场繁荣还会持续下去。",
   "starting_deck": [
     "policy_asset_disposal",
     "investment_inventory_restock",
@@ -56,7 +56,6 @@
   "innate_modifiers": [
     { "kind": "apply_modifier", "params": { "scope": "special", "target": "stock_market_frenzy", "duration": -1, "stacks": 1 } }
   ],
-  "economy_overrides": {},
   "annual_income": 30,
   "groups": {
     "cards": ["arcadia_relief", "arcadia_recovery", "arcadia_reform", "fiscal_reforms", "research_cards", "political_cards", "ability_reforms", "common_operations"],

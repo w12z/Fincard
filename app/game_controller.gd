@@ -23,7 +23,6 @@ var cabinets: Dictionary = {}
 var aids: Dictionary = {}
 var groups: Dictionary = {}
 var rules: Dictionary = {}
-var economy_config: Dictionary = {}
 var labels: Dictionary = {}
 var statuses: Dictionary = {}
 
@@ -37,8 +36,9 @@ func _ready() -> void:
 	groups = DataLoader.load_dir(GROUP_DIR, func(d): return GroupDef.from_dict(d))
 	statuses = DataLoader.load_dir(STATUS_DIR, func(d): return StatusDef.from_dict(d))
 	rules = ConfigLoader.load_json(RULES_PATH)
-	economy_config = ConfigLoader.load_json(ECONOMY_PATH)
+	var economy_config: Dictionary = ConfigLoader.load_json(ECONOMY_PATH)
 	labels = ConfigLoader.load_json(LABELS_PATH)
+	_populate_status_labels()
 	# Zero means a fresh run; nonzero seeds remain reproducible for tests.
 	simulation = Simulation.new(seed_value if seed_value != 0 else int(Time.get_unix_time_from_system() * 1000))
 	simulation.card_db = cards
@@ -51,12 +51,24 @@ func _ready() -> void:
 	simulation.status_db = statuses
 	simulation.resolver.status_db = statuses
 	simulation.rules = rules
-	EconomyBuilder.build(simulation.economy, economy_config, rules)
+	EconomyBuilder.build(simulation.economy, economy_config)
 	_load_pools()
 
 
-func available_scenarios() -> Array:
-	return scenarios.values()
+func _populate_status_labels() -> void:
+	var special_names: Dictionary = labels.get("special_modifiers", {})
+	var status_descriptions: Dictionary = labels.get("status_descriptions", {})
+	var status_labels: Dictionary = labels.get("statuses", {})
+	for id in statuses:
+		var definition: StatusDef = statuses[id]
+		var key := String(id)
+		var description := definition.description.trim_suffix("。")
+		special_names[key] = definition.display_name
+		status_descriptions[key] = description
+		status_labels[key] = "%s：%s" % [definition.display_name, description]
+	labels["special_modifiers"] = special_names
+	labels["status_descriptions"] = status_descriptions
+	labels["statuses"] = status_labels
 
 
 func start_run(scenario_id: StringName) -> Array[Event]:

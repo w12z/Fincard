@@ -38,7 +38,6 @@ var _pile_motion_active := false
 var _pending_pile_batch: Dictionary = {}
 var _manual_play_orders: Array[int] = []
 var _played_table: CardTable
-var _table_section: VBoxContainer
 var _deck_label: Label
 var _end_turn_button: Button
 var _log: RichTextLabel
@@ -193,28 +192,30 @@ func _build() -> void:
 	_parameters.fit_content = true
 	_parameters.scroll_active = false
 	_parameters.visible = false
+	ImpactText.configure(_parameters)
 	forecast_content.add_child(_parameters)
 	formula_button.toggled.connect(func(pressed: bool) -> void: _parameters.visible = pressed)
 	_goal_button = Button.new()
 	_goal_button.text = "最终目标"
 	_goal_button.toggle_mode = true
 	left.add_child(_goal_button)
-	_goal_box = _make_section(left, "最终目标")
-	_goal_section = _goal_box.get_parent().get_parent().get_parent()
+	var goal_parts := _make_section_parts(left, "最终目标")
+	_goal_box = goal_parts["content"]
+	_goal_section = goal_parts["panel"]
 	_goal_section.visible = false
 	_goal_button.toggled.connect(func(pressed: bool) -> void: _goal_section.visible = pressed)
 
 	var center := VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	split.add_child(center)
-	_table_section = _make_section(center, "本回合出牌", true)
-	_table_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var table_section := _make_section(center, "本回合出牌", true)
+	table_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var table_lane := HBoxContainer.new()
 	table_lane.name = "TableAndDependencyPreview"
 	table_lane.add_theme_constant_override("separation", 12)
 	table_lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	table_lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_table_section.add_child(table_lane)
+	table_section.add_child(table_lane)
 	var table_scroll := ScrollContainer.new()
 	table_scroll.custom_minimum_size.x = CardTable.CARD_SIZE.x
 	table_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -368,9 +369,10 @@ func _build_cabinet_bar(parent: VBoxContainer) -> void:
 	_cabinets_box = HBoxContainer.new()
 	_cabinets_box.add_theme_constant_override("separation", 10)
 	scroll.add_child(_cabinets_box)
-	_statuses_box = _make_section(top, "生效修正", false, 300)
-	var aid_section := _make_section(top, "外部援助", false, 260)
-	_aids_title = aid_section.get_parent().get_child(0)
+	_statuses_box = _make_section(top, "当前效果", false, 300)
+	var aid_parts := _make_section_parts(top, "外部援助", false, 260)
+	var aid_section: VBoxContainer = aid_parts["content"]
+	_aids_title = aid_parts["title"]
 	var aid_scroll := ScrollContainer.new()
 	aid_scroll.custom_minimum_size = Vector2(230, 84)
 	aid_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -411,6 +413,10 @@ func _build_overlay() -> void:
 
 
 func _make_section(parent: Control, title: String, expand: bool = false, minimum_width: float = 0) -> VBoxContainer:
+	return _make_section_parts(parent, title, expand, minimum_width)["content"]
+
+
+func _make_section_parts(parent: Control, title: String, expand: bool = false, minimum_width: float = 0) -> Dictionary:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = minimum_width
 	if expand:
@@ -433,7 +439,7 @@ func _make_section(parent: Control, title: String, expand: bool = false, minimum
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 4)
 	box.add_child(content)
-	return content
+	return {"panel": panel, "title": label, "content": content}
 
 
 func _render() -> void:
@@ -486,7 +492,7 @@ func _render_header() -> void:
 	if _turn_label.text != turn_text:
 		_turn_label.text = turn_text
 	_set_resource_amount(_budget_amount, "%d · 年入 %d" % [_state.budget, income], UiTheme.NEGATIVE if _state.budget < 0 else UiTheme.ACCENT_DARK)
-	var budget_tooltip := "预算\n年度收入 %d\n余额结转 %d%%\n%s" % [income, retention, "最低预算 %d" % controller.simulation.budget_floor() if StatusRules.allows_deficit(_state, controller.statuses) else "不可透支"]
+	var budget_tooltip := "预算\n年度收入 %d\n余额结转 %d%%\n%s" % [income, retention, "最低预算 %d" % controller.simulation.budget_floor() if StatusRules.allows_deficit(_state) else "不可透支"]
 	if _budget_amount.tooltip_text != budget_tooltip:
 		_budget_amount.tooltip_text = budget_tooltip
 	_set_resource_amount(_political_amount, str(_state.political_capital), UiTheme.POSITIVE)
@@ -528,7 +534,7 @@ func _render_goal() -> void:
 		if goal.deadline_years > 0:
 			rows.append({"text": "期限：第 %d 财年" % goal.deadline_years, "color": UiTheme.WARNING})
 		if goal.after_turn > 0:
-			rows.append({"text": "胜利判定：自第 %d 回合起" % (goal.after_turn + 1), "color": UiTheme.WARNING})
+			rows.append({"text": "第 %d 回合起可达成胜利" % (goal.after_turn + 1), "color": UiTheme.WARNING})
 	var signature := _rows_signature(rows)
 	if signature == _goal_signature:
 		return
@@ -594,7 +600,7 @@ func _forecast_indicator_clicked(meta: Variant) -> void:
 	var link := String(meta)
 	if not _busy() and link.begins_with("waterfall:"):
 		var id := link.trim_prefix("waterfall:")
-		if id in EconomyDependencyGraph.INDICATORS:
+		if id in EconomyCalculation.INDICATOR_IDS:
 			_calculation_map.open_waterfall(id)
 
 
@@ -615,7 +621,6 @@ func _render_statuses() -> void:
 	_statuses_box.add_child(scroll)
 	_effect_icons = GridContainer.new()
 	_effect_icons.columns = 9
-	_effect_icons.add_theme_constant_override("separation", 4)
 	_effect_icons.add_theme_constant_override("h_separation", 4)
 	_effect_icons.add_theme_constant_override("v_separation", 4)
 	scroll.add_child(_effect_icons)
@@ -624,7 +629,6 @@ func _render_statuses() -> void:
 		var entry: Dictionary = entries[index]
 		var badge := ModifierDisplay.Badge.new()
 		badge.flavor_text = str(entry.get("flavor_text", ""))
-		badge.theme_type_variation = "StatusBadge"
 		badge.custom_minimum_size = Vector2(24, 24)
 		badge.text = ""
 		badge.tooltip_text = entry["tooltip"]
@@ -634,9 +638,10 @@ func _render_statuses() -> void:
 		badge.set_meta("recent_change", entry["recent_change"])
 		badge.set_meta("changed_turn", entry["changed_turn"])
 		badge.set_meta("change_order", entry["change_order"])
-		UiTheme.style_modifier_badge(badge, index)
 		if entry["recent_change"]:
 			UiTheme.style_recent_modifier_badge(badge, entry["current_change"])
+		else:
+			UiTheme.style_modifier_badge(badge, index)
 		_effect_icons.add_child(badge)
 		var icon := TextureRect.new()
 		icon.texture = ArtAssets.modifier_icon(str(entry["icon"]))
@@ -754,7 +759,6 @@ func _render_hand() -> void:
 		for id in costs["sources"]:
 			sources.append(controller.statuses[id].display_name)
 		var button := CardButton.new()
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.preview_card = card
 		button.preview_labels = _labels()
 		button.tooltip_text = "%s\n%s" % [card.display_name, _detail_text(card.description, card.effects)]
@@ -763,8 +767,6 @@ func _render_hand() -> void:
 		for id in costs["sources"]:
 			button.tooltip_text += "\n★ " + controller.statuses[id].display_name + "减免"
 		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
-		button.add_theme_font_size_override("font_size", 13)
-		button.theme_type_variation = "CardButton"
 		button.disabled = _hand_card_disabled(costs)
 		CardFace.style(button, card.rarity, not button.disabled)
 		button.pressed.connect(func() -> void: _play_card_from_hand(card_id, button))
@@ -816,13 +818,6 @@ func _hand_card_disabled(costs: Dictionary) -> bool:
 		or not costs.get("hand_requirement_met", true) \
 		or not controller.simulation.can_spend_budget(int(costs["budget"])) \
 		or (int(costs["political"]) > 0 and _state.political_capital < int(costs["political"]))
-
-
-func _ignore_card_mouse(control: Control) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in control.get_children():
-		if child is Control:
-			_ignore_card_mouse(child)
 
 
 func _render_log() -> void:
@@ -882,7 +877,6 @@ func _render_forecast() -> void:
 	_forecast.text = EconomyForecast.from_state(controller.simulation, _labels(), next, false, true)
 	_calculation_map.render(controller.simulation, next)
 	_update_forecast_change(next)
-	ImpactText.configure(_parameters)
 	_parameters.text = ImpactText.highlight_bbcode("[b]结算公式[/b]\n%s\n\n%s" % [EconomyForecast.formulas(controller.simulation), EconomyForecast.parameters(controller.simulation, _labels())])
 	_forecast_signature = signature
 	_forecast_dirty = false
@@ -897,14 +891,12 @@ func _forecast_state_signature() -> String:
 			_state.political_capital, _state.run_status, _state.cards_played_this_turn,
 			_state.investments_played_this_turn, str(_state.base_budget_retention),
 		],
-		str(_state.phase),
 		str(_state.base_annual_income),
 		String(_state.scenario_id),
 		str(_state.seed_value),
 		String(_state.pending_event),
 		var_to_str(_state.pending_event_choices),
 		var_to_str(_state.indicators),
-		var_to_str(_state.prev_indicators),
 		var_to_str(_state.deck),
 		var_to_str(_state.hand),
 		var_to_str(_state.discard),
@@ -1127,7 +1119,7 @@ func _show_rewards() -> void:
 		_show_reward_options(_reward_group_index)
 		return
 	var box := _reward_container()
-	var odds := _wrapped("卡牌／内阁出现权重  普通 %s · 稀有 %s · 传奇 %s" % [TextFormatter.fmt(controller.simulation.rarity_weight(&"common")), TextFormatter.fmt(controller.simulation.rarity_weight(&"rare")), TextFormatter.fmt(controller.simulation.rarity_weight(&"legendary"))], UiTheme.MUTED, 460.0)
+	var odds := _wrapped("稀有度权重  普通 %s · 稀有 %s · 传奇 %s" % [TextFormatter.fmt(controller.simulation.rarity_weight(&"common")), TextFormatter.fmt(controller.simulation.rarity_weight(&"rare")), TextFormatter.fmt(controller.simulation.rarity_weight(&"legendary"))], UiTheme.MUTED, 460.0)
 	box.add_child(odds)
 	var card_number := 0
 	for group_index in range(_state.pending_rewards.size()):
@@ -1183,7 +1175,6 @@ func _show_card_removal(group_index: int) -> void:
 		var card: CardDef = controller.cards[card_id]
 		var button := CardButton.new()
 		button.preview_card = card
-		button.preview_labels = _labels()
 		button.preview_enabled = false
 		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
 		CardFace.style(button, card.rarity)
@@ -1213,7 +1204,7 @@ func _show_reward_options(group_index: int) -> void:
 	box.add_child(row)
 	var options: Array = group.get("options", [])
 	if options.is_empty() and group.get("turn_reward", false):
-		box.add_child(_wrapped("援助容量已满" if int(group.get("type", -1)) == Reward.Type.AID and controller.simulation.aid_count() >= controller.simulation.aid_capacity() else "暂无可领取的奖励", UiTheme.MUTED, 460.0))
+		box.add_child(_wrapped("援助栏位已满" if int(group.get("type", -1)) == Reward.Type.AID and controller.simulation.aid_count() >= controller.simulation.aid_capacity() else "暂无可领取的奖励", UiTheme.MUTED, 460.0))
 	for option_index in options.size():
 		var reward: Reward = options[option_index]
 		var pick := option_index
@@ -1238,10 +1229,6 @@ func _show_reward_options(group_index: int) -> void:
 			continue
 		var button := CardButton.new()
 		button.preview_card = card
-		button.preview_labels = _labels()
-		button.preview_budget = str(card.cost)
-		button.preview_political = str(card.political_cost)
-		button.preview_aid = reward.type == Reward.Type.AID
 		button.preview_enabled = false
 		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
 		button.disabled = not controller.simulation.reward_option_available(group, reward)
@@ -1378,8 +1365,7 @@ func _pile_batch(events: Array, before: GameState, context: Dictionary) -> Dicti
 	if draws == 0 and discards.is_empty():
 		return {}
 	return {"draw_count": mini(draws, controller.simulation.state.hand.size()), "discards": discards,
-		"reshuffle": draws > int(context.get("deck_count", before.deck.size() if before != null else draws)),
-		"turn": controller.simulation.state.turn}
+		"reshuffle": draws > int(context.get("deck_count", before.deck.size() if before != null else draws))}
 
 
 func _prepare_pile_batch(batch: Dictionary) -> void:
@@ -1544,7 +1530,7 @@ func _animate_turn_settlement(events: Array, before: GameState, context: Diction
 	_end_turn_button.text = "结束回合"
 	# All draws in a newly started turn are appended after a retained card. Do not
 	# rediscard the old hand when presenting the post-settlement event batch.
-	_apply_command_events(events, null, {"post_settlement": true, "deck_count": before.deck.size()})
+	_apply_command_events(events, null, {"deck_count": before.deck.size()})
 
 
 func _flush_effect_feedback(origin: Dictionary = {}, source_id: StringName = &"") -> void:
@@ -1802,9 +1788,9 @@ func _describe(event: Event) -> String:
 			return "%s %d" % [name, int(params.get("turn_in_year", 0))]
 		Event.Kind.TURN_ENDED:
 			return name
-		Event.Kind.CARD_PLAYED, Event.Kind.CARD_REPLAYED:
+		Event.Kind.CARD_PLAYED:
 			if params.get("automatic", false):
-				return "自动出牌（免费）：%s" % _display_name(controller.cards, params.get("card_id", &""))
+				return "自动打出（免费）：%s" % _display_name(controller.cards, params.get("card_id", &""))
 			return "%s：%s" % [name, _display_name(controller.cards, params.get("card_id", &""))]
 		Event.Kind.CARD_GAINED, Event.Kind.CARD_REMOVED:
 			return "%s：%s" % [name, _display_name(controller.cards, params.get("card_id", &""))]
@@ -1820,18 +1806,16 @@ func _describe(event: Event) -> String:
 		Event.Kind.MODIFIER_APPLIED:
 			if params.get("weakened", false):
 				return "%s：强度减半" % _modifier_event_name(params)
-			return "%s：%s（%s）来源 %s" % [
-				name,
-				_modifier_event_name(params),
-				Modifier.op_label(int(params.get("op", 0))),
-				params.get("source", ""),
-			]
+			var source := str(params.get("source", ""))
+			if StringName(params.get("scope", "indicator")) == Modifier.SCOPE_SPECIAL:
+				return "%s：%s（来自%s）" % [name, _modifier_event_name(params), source] if source != "" else "%s：%s" % [name, _modifier_event_name(params)]
+			var op := int(params.get("op", 0))
+			var val := float(params.get("value", 0.0))
+			var op_text := "%s %s" % [TextFormatter.modifier_op(op, val), TextFormatter.fmt(absf(val) if op == Modifier.Op.ADD else val)]
+			return "%s：%s（%s，来自%s）" % [name, _modifier_event_name(params), op_text, source] if source != "" else "%s：%s（%s）" % [name, _modifier_event_name(params), op_text]
 		Event.Kind.MODIFIER_EXPIRED:
-			return "%s：%s 来源 %s" % [
-				name,
-				_modifier_event_name(params),
-				params.get("source", ""),
-			]
+			var exp_source := str(params.get("source", ""))
+			return "%s：%s（来自%s）" % [name, _modifier_event_name(params), exp_source] if exp_source != "" else "%s：%s" % [name, _modifier_event_name(params)]
 		Event.Kind.RESOURCE_CHANGED:
 			return "%s %s" % [
 				TextFormatter.resource(_labels(), StringName(params.get("resource", ""))),
@@ -1847,8 +1831,8 @@ func _describe(event: Event) -> String:
 			return "%s：%s" % [name, _display_name(controller.aids, params.get("aid", &""))]
 		Event.Kind.AID_GAINED:
 			return "%s：%s ×%d" % [name, _display_name(controller.aids, params.get("aid", &"")), int(params.get("amount", 1))]
-		Event.Kind.STATUS_GAINED, Event.Kind.STATUS_TRIGGERED:
-			return "[color=#7a3fb0]%s：%s[/color]" % ["获得修正" if event.kind == Event.Kind.STATUS_GAINED else "修正触发", _display_name(controller.statuses, params.get("status", &""))]
+		Event.Kind.STATUS_TRIGGERED:
+			return "[color=#7a3fb0]效果触发：%s[/color]" % _display_name(controller.statuses, params.get("status", &""))
 		Event.Kind.REWARD_OFFERED:
 			return name
 		Event.Kind.REWARD_CHOSEN:
@@ -1856,7 +1840,7 @@ func _describe(event: Event) -> String:
 		Event.Kind.RUN_WON:
 			return "[b][color=green]%s！[/color][/b]" % name
 		Event.Kind.RUN_LOST:
-			return "[b][color=red]%s：%s[/color][/b]" % [name, "任期结束" if params.get("reason", "") == "deadline" else "触发经济崩溃条件"]
+			return "[b][color=red]%s：%s[/color][/b]" % [name, "任期结束" if params.get("reason", "") == "deadline" else "经济崩溃"]
 	return ""
 
 
@@ -1930,10 +1914,6 @@ func _wrapped(text: String, color: Color, width: float = 200.0) -> RichTextLabel
 
 func _reward_detail(reward: Reward) -> String:
 	match reward.type:
-		Reward.Type.CARD:
-			var card: CardDef = controller.cards.get(reward.id)
-			if card != null:
-				return _detail_text(card.description, card.effects)
 		Reward.Type.CABINET:
 			var cabinet: CabinetDef = controller.cabinets.get(reward.id)
 			if cabinet != null:
@@ -1966,6 +1946,4 @@ func _label(text: String) -> Label:
 
 
 func _clear(node: Node) -> void:
-	for child in node.get_children():
-		node.remove_child(child)
-		child.queue_free()
+	UiTheme.clear_children(node)

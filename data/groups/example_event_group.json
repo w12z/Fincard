@@ -1,6 +1,1 @@
-{
-  "id": "example_event_group",
-  "type": "events",
-  "display_name": "新港事件",
-  "members": ["example_event", "starter_export", "starter_supply"]
-}
+{"id":"example_event_group","type":"events","members":["example_event","starter_export","starter_supply"]}

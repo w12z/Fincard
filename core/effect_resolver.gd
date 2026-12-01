@@ -17,7 +17,7 @@ func resolve(effect: Effect, state: GameState, rng: Rng) -> Array[Event]:
 		Effect.Kind.ADJUST_INDICATOR:
 			return _adjust_indicator(effect.params, state)
 		Effect.Kind.DRAW_CARDS:
-			return _draw(effect.params, state, rng)
+			return draw_cards(state, rng, int(effect.params.get("count", 0)))
 		Effect.Kind.CHOOSE_DISCARD_DRAW:
 			if not state.hand.is_empty():
 				var requests: Array = state.flags.get("pending_discard_draw", [])
@@ -30,20 +30,27 @@ func resolve(effect: Effect, state: GameState, rng: Rng) -> Array[Event]:
 			return _gain_resource(effect.params, state, &"political_capital")
 		Effect.Kind.BRANCH:
 			return _resolve_branch(effect.params, state, rng)
-		Effect.Kind.GRANT_STATUS:
-			return _apply_modifier({"scope": "special", "target": effect.params.get("status", ""), "duration": -1, "stacks": 1}, state)
 		Effect.Kind.GAIN_CARD:
 			var id := StringName(effect.params.get("card", ""))
 			var card: CardDef = card_db.get(id)
 			if card == null:
 				push_error("Unknown granted card: %s" % id)
 				return []
-			if card.once_per_run and (state.flags.get("enacted:" + String(id), false) or state.deck.has(id) or state.hand.has(id) or state.discard.has(id)):
+			if card.once_per_run and state.owns_or_enacted(id):
 				return []
 			state.deck.append(id)
 			return [Event.new(Event.Kind.CARD_GAINED, {"card_id": id})]
 		_:
 			return []
+
+
+static func draw_cards(state: GameState, rng: Rng, count: int) -> Array[Event]:
+	var drawn := 0
+	while drawn < count and state.draw_card(rng):
+		drawn += 1
+	if drawn == 0:
+		return []
+	return [Event.new(Event.Kind.CARDS_DRAWN, {"count": drawn})]
 
 
 func _resolve_branch(params: Dictionary, state: GameState, rng: Rng) -> Array[Event]:
@@ -98,12 +105,19 @@ func _apply_modifier(params: Dictionary, state: GameState) -> Array[Event]:
 					existing.remaining_turns = -1
 				elif not existing.is_permanent():
 					existing.remaining_turns = maxi(existing.remaining_turns, modifier.remaining_turns)
-				return [Event.new(Event.Kind.MODIFIER_APPLIED, {"target": existing.target, "scope": existing.scope, "op": existing.op, "source": existing.source})]
+				return [Event.new(Event.Kind.MODIFIER_APPLIED, {
+					"target": existing.target,
+					"scope": existing.scope,
+					"op": existing.op,
+					"value": existing.effective_value(),
+					"source": existing.source,
+				})]
 			return []
 	state.modifiers.append(modifier)
 	return [Event.new(Event.Kind.MODIFIER_APPLIED, {
 		"target": modifier.target,
 		"op": modifier.op,
+		"value": modifier.effective_value(),
 		"scope": modifier.scope,
 		"source": modifier.source,
 	})]
@@ -155,7 +169,7 @@ func _adjust_indicator(params: Dictionary, state: GameState) -> Array[Event]:
 			var gdp := float(state.indicators.get(&"gdp", 0.0))
 			delta = delta / 100.0 * gdp
 		else:
-			push_warning("percent 仅适用于 gdp，已按绝对值处理：%s" % target)
+			push_warning("percent only applies to gdp; applying absolute value to %s" % target)
 	var previous := float(state.indicators.get(target, 0.0))
 	state.indicators[target] = previous + delta
 	if economy != null:
@@ -167,16 +181,6 @@ func _adjust_indicator(params: Dictionary, state: GameState) -> Array[Event]:
 		"current": previous + delta,
 		"delta": delta,
 	})]
-
-
-func _draw(params: Dictionary, state: GameState, rng: Rng) -> Array[Event]:
-	var count := int(params.get("count", 0))
-	var drawn := 0
-	while drawn < count and state.draw_card(rng):
-		drawn += 1
-	if drawn == 0:
-		return []
-	return [Event.new(Event.Kind.CARDS_DRAWN, {"count": drawn})]
 
 
 func _gain_resource(params: Dictionary, state: GameState, resource: StringName) -> Array[Event]:

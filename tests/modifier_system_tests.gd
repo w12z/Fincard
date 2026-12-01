@@ -200,11 +200,11 @@ func _test_reward_ui() -> void:
 	var count := sim.state.pending_rewards.size()
 	var deck_count := sim.state.deck.size()
 	var token := str(sim.state.pending_rewards[0]["token"])
-	for child in ui._overlay_box.get_children():
+	for child in ui._meeting_page.content.get_children():
 		if child is Button and child.text.begins_with("领取卡牌奖励"):
 			child.pressed.emit()
 			break
-	var row: HBoxContainer = ui._overlay_box.get_child(1)
+	var row: HBoxContainer = ui._meeting_page.content.get_child(1)
 	_expect(row.get_child_count() == 3, "A card reward opens three full card faces")
 	var choice: CardButton = row.get_child(0)
 	_expect(choice.find_child("Illustration", true, false) != null and choice.find_child("Rarity", true, false) == null, "Reward cards share the illustrated face without a text rarity label")
@@ -217,11 +217,11 @@ func _test_reward_ui() -> void:
 	for badge: Button in ui._effect_icons.get_children():
 		_expect(badge.text.is_empty() and badge.custom_minimum_size.x <= 36 and not badge.tooltip_text.is_empty(), "Modifier badges are compact icons with hover-only details")
 	ui.setup(controller, &"arcadia")
-	for child in ui._overlay_box.get_children():
+	for child in ui._meeting_page.content.get_children():
 		if child is Button and child.text == "领取援助奖励":
 			child.pressed.emit()
 			break
-	row = ui._overlay_box.get_child(1)
+	row = ui._meeting_page.content.get_child(1)
 	_expect(row.get_child_count() == 3, "Aid rewards use the same three-card selection")
 	choice = row.get_child(0)
 	_expect(choice.preview_aid and choice.find_child("Costs", true, false) == null, "Aid reward faces do not invent card costs")

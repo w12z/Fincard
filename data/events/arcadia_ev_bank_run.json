@@ -1,14 +1,47 @@
 {
-  "id": "arcadia_ev_bank_run", "title": "银行挤兑", "min_turn": 17, "cooldown": 8,
-  "description": "储户排队提款。",
-  "choices": [
-    { "label": "提供公共担保", "effects": [
-      { "kind": "gain_budget", "params": { "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } }
-    ] },
-    { "label": "由市场自行清算", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -6 } },
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1.5, "percent": true } }
-    ] }
-  ]
+    "id":  "arcadia_ev_bank_run",
+    "title":  "银行挤兑",
+    "min_turn":  17,
+    "cooldown":  8,
+    "description":  "恐慌情绪在街巷间蔓延，储户排起长队要求兑付全部存款。",
+    "choices":  [
+                    {
+                        "label":  "提供公共担保",
+                        "effects":  [
+                                        {
+                                            "kind":  "gain_budget",
+                                            "params":  {
+                                                           "amount":  -3
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  3
+                                                       }
+                                        }
+                                    ]
+                    },
+                    {
+                        "label":  "听任市场自行出清",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  -6
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "gdp",
+                                                           "amount":  -1.5,
+                                                           "percent":  true
+                                                       }
+                                        }
+                                    ]
+                    }
+                ]
 }

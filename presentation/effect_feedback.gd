@@ -5,6 +5,8 @@ extends Control
 const TRAVEL_TIME := 0.58
 var generation := 0
 
+static var _number_regex: RegEx
+
 
 func _init() -> void:
 	name = "EffectFeedback"
@@ -14,9 +16,14 @@ func _init() -> void:
 
 func clear() -> void:
 	generation += 1
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
+	UiTheme.clear_children(self)
+
+
+static func _regex() -> RegEx:
+	if _number_regex == null:
+		_number_regex = RegEx.new()
+		_number_regex.compile("[+\\-×]\\d+(?:\\.\\d+)?%?")
+	return _number_regex
 
 
 static func capture(card: Control) -> Dictionary:
@@ -24,31 +31,21 @@ static func capture(card: Control) -> Dictionary:
 		return {}
 	var result := {"fallback": card.get_global_rect().get_center(), "tokens": []}
 	var effects := card.find_child("Effects", true, false)
-	if effects == null:
+	if not (effects is ImpactText):
 		return result
-	var plain: String = effects.plain_text if effects is ImpactText else effects.text
-	var regex := RegEx.new()
-	regex.compile("[+\\-×]\\d+(?:\\.\\d+)?%?")
-	for found in regex.search_all(plain):
-		var bounds := Rect2()
-		if effects is ImpactText:
-			bounds = effects.number_bounds(found.get_start(), found.get_end() - found.get_start())
-		else:
-			for index in range(found.get_start(), found.get_end()):
-				var character: Rect2 = effects.get_character_bounds(index)
-				if character.has_area():
-					bounds = character if not bounds.has_area() else bounds.merge(character)
+	var impact := effects as ImpactText
+	for found in _regex().search_all(impact.plain_text):
+		var bounds := impact.number_bounds(found.get_start(), found.get_end() - found.get_start())
 		if not bounds.has_area():
 			continue
-		var origin: Vector2 = effects.get_global_transform() * bounds.position
-		var line_start := plain.left(found.get_start()).rfind("\n") + 1
-		var line_end := plain.find("\n", found.get_end())
+		var origin: Vector2 = impact.get_global_transform() * bounds.position
+		var line_start := impact.plain_text.left(found.get_start()).rfind("\n") + 1
+		var line_end := impact.plain_text.find("\n", found.get_end())
 		if line_end < 0:
-			line_end = plain.length()
+			line_end = impact.plain_text.length()
 		result["tokens"].append({"text": found.get_string(), "position": origin,
-			"context": plain.substr(line_start, line_end - line_start),
-			"font": ImpactText.NUMBER_FONT if effects is ImpactText else effects.get_theme_font("font"),
-			"font_size": effects.get_theme_font_size("normal_font_size") if effects is ImpactText else effects.get_theme_font_size("font_size")})
+			"context": impact.plain_text.substr(line_start, line_end - line_start),
+			"font_size": impact.get_theme_font_size("normal_font_size")})
 	return result
 
 
@@ -60,7 +57,7 @@ static func cues(events: Array, sim: Simulation, labels: Dictionary = {}) -> Arr
 		var params := event.params
 		if event.kind in [Event.Kind.TURN_STARTED, Event.Kind.TURN_ENDED]:
 			card_id = &""
-		if event.kind in [Event.Kind.CARD_PLAYED, Event.Kind.CARD_REPLAYED]:
+		if event.kind == Event.Kind.CARD_PLAYED:
 			card_id = StringName(params.get("card_id", ""))
 			order = int(params.get("play_order", 0))
 		if card_id == &"":
@@ -114,8 +111,6 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 	number.text = text
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	number.add_theme_font_size_override("font_size", int(source.get("font_size", 16)))
-	if source.has("font"):
-		number.add_theme_font_override("font", source["font"])
 	number.add_theme_font_override("font", ImpactText.NUMBER_FONT)
 	number.add_theme_color_override("font_color", ImpactText.GOLD)
 	number.add_theme_color_override("font_outline_color", Color.WHITE)

@@ -1,8 +1,7 @@
 {
-  "id": "policy_synergy",
-  "display_name": "政策联动",
-  "icon": "连",
-  "description": "每回合第三张牌结算后抽 2 张牌。",
-  "rule": "third_card_draw",
-  "amount": 2
+    "id":  "policy_synergy",
+    "display_name":  "政策联动",
+    "description":  "每回合第三张牌结算后抽 2 张。",
+    "rule":  "third_card_draw",
+    "amount":  2
 }

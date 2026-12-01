@@ -7,7 +7,7 @@ class Badge extends Button:
 
 	func _make_custom_tooltip(for_text: String) -> Object:
 		var panel := PanelContainer.new()
-		panel.add_theme_stylebox_override("panel", UiTheme._panel_style(Color.WHITE, Color("64748b"), 8, 1, 14))
+		panel.add_theme_stylebox_override("panel", UiTheme.panel_style(Color.WHITE, Color("64748b"), 8, 1, 14))
 		var content := VBoxContainer.new()
 		content.add_theme_constant_override("separation", 8)
 		panel.add_child(content)
@@ -46,7 +46,8 @@ static func entries(sim: Simulation, labels: Dictionary) -> Array[Dictionary]:
 		if special.has(key):
 			result.append(_special_entry(sim, labels, special[key]))
 			continue
-		var modifiers: Array = groups[key]
+		var modifiers: Array[Modifier] = []
+		modifiers.assign(groups[key])
 		var first: Modifier = modifiers[0]
 		result.append(_numeric_entry(sim, labels, first, modifiers))
 	# Unmodified parameters are still visible, without creating simulation modifiers.
@@ -55,9 +56,10 @@ static func entries(sim: Simulation, labels: Dictionary) -> Array[Dictionary]:
 	var defaults: Array[Modifier] = []
 	for target in coefficients:
 		defaults.append(Modifier.new(StringName(target), Modifier.Op.ADD, 0, -1, &"", Modifier.SCOPE_COEFFICIENT))
+	var empty: Array[Modifier] = []
 	for definition in defaults:
 		if not groups.has("%s:%s" % [definition.scope, definition.target]):
-			result.append(_numeric_entry(sim, labels, definition, []))
+			result.append(_numeric_entry(sim, labels, definition, empty))
 	return result
 
 
@@ -98,34 +100,34 @@ static func _special_entry(sim: Simulation, labels: Dictionary, modifier: Modifi
 	if modifier.data.has("queued_card"):
 		var card: CardDef = sim.card_db.get(StringName(modifier.data["queued_card"]))
 		if card != null:
-			tooltip += "\n待重放：" + card.display_name
+			tooltip += "\n待自动打出：" + card.display_name
 	return {"key": "special:%s" % modifier.target, "name": name, "icon": icon_key, "counter": counter, "tooltip": tooltip, "flavor_text": definition.flavor_text if definition != null else ""}
 
 
-static func _numeric_entry(sim: Simulation, labels: Dictionary, definition: Modifier, modifiers: Array) -> Dictionary:
-	var name := TextFormatter.modifier_target(labels, definition.scope, definition.target).trim_prefix("系数·")
+static func _numeric_entry(sim: Simulation, labels: Dictionary, definition: Modifier, modifiers: Array[Modifier]) -> Dictionary:
+	var name := TextFormatter.modifier_target(labels, definition.scope, definition.target)
 	var base := _base(sim, definition)
 	var current := _value(sim, modifiers, base, definition)
-	var tooltip := "%s\n基础值 %s\n当前合计 %s\n有效值 %s → %s" % [name, TextFormatter.fmt(base), TextFormatter.signed(current - base), TextFormatter.fmt(base), TextFormatter.fmt(current)]
+	var tooltip := "%s\n基础 %s · 修正 %s · 当前 %s" % [name, TextFormatter.fmt(base), TextFormatter.signed(current - base), TextFormatter.fmt(current)]
 	var permanent_layers := 0
 	for modifier: Modifier in modifiers:
 		if modifier.is_permanent():
 			permanent_layers += modifier.stacks
 	if permanent_layers > 0:
-		tooltip += "\n永久修正 %d层" % permanent_layers
+		tooltip += "\n永久效果 %d层" % permanent_layers
 	var deadlines: Array[int] = []
 	for modifier: Modifier in modifiers:
 		if not modifier.is_permanent() and not deadlines.has(modifier.remaining_turns):
 			deadlines.append(modifier.remaining_turns)
 	deadlines.sort()
 	for deadline in deadlines:
-		var remaining: Array = []
+		var remaining: Array[Modifier] = []
 		for modifier: Modifier in modifiers:
 			if modifier.is_permanent() or modifier.remaining_turns > deadline:
 				remaining.append(modifier)
 		var future := _value(sim, remaining, base, definition)
-		var unit := "次财年发放后" if definition.scope == Modifier.SCOPE_FISCAL else "回合后"
-		tooltip += "\n%d %s：合计 %s · 有效值 %s" % [deadline, unit, TextFormatter.signed(future - base), TextFormatter.fmt(future)]
+		var unit := "财年后" if definition.scope == Modifier.SCOPE_FISCAL else "回合后"
+		tooltip += "\n%d %s：合计 %s · 当前 %s" % [deadline, unit, TextFormatter.signed(future - base), TextFormatter.fmt(future)]
 	return {"key": "%s:%s" % [definition.scope, definition.target], "name": name, "icon": String(definition.target), "counter": TextFormatter.signed(current - base), "value_text": TextFormatter.fmt(current), "tooltip": tooltip}
 
 
@@ -140,16 +142,8 @@ static func _base(sim: Simulation, modifier: Modifier) -> float:
 	return float(sim.state.indicators.get(modifier.target, 0.0))
 
 
-static func _value(sim: Simulation, modifiers: Array, base: float, definition: Modifier = null) -> float:
-	var value := base
-	for modifier: Modifier in modifiers:
-		definition = modifier
-		match modifier.op:
-			Modifier.Op.ADD: value += modifier.effective_value()
-			Modifier.Op.MUL: value *= modifier.effective_value()
-			Modifier.Op.OVERRIDE: value = modifier.effective_value()
-	if definition == null:
-		return value
+static func _value(sim: Simulation, modifiers: Array[Modifier], base: float, definition: Modifier) -> float:
+	var value := Modifier.apply_all(modifiers, definition.scope, definition.target, base, sim.state.turn)
 	if definition.scope == Modifier.SCOPE_INDICATOR:
 		var bounds: Array = sim.economy.bounds.get(definition.target, [])
 		if bounds.size() == 2:

@@ -1,8 +1,21 @@
 {
-  "rarity": "rare",
-  "id": "reform_policy_synergy",
-  "display_name": "跨部门协调机制",
-  "description": "打通部门之间的信息与执行壁垒。",
-  "card_type": "reform", "cost": 2, "political_cost": 2, "once_per_run": true,
-  "effects": [ { "kind": "apply_modifier", "params": { "scope": "special", "target": "policy_synergy", "stacks": 1, "duration": -1 } } ]
+    "rarity":  "rare",
+    "id":  "reform_policy_synergy",
+    "display_name":  "跨部门协调机制",
+    "description":  "令财政、劳工与产业部门合署办公，政策衔接一气呵成。",
+    "card_type":  "reform",
+    "cost":  2,
+    "political_cost":  2,
+    "once_per_run":  true,
+    "effects":  [
+                    {
+                        "kind":  "apply_modifier",
+                        "params":  {
+                                       "scope":  "special",
+                                       "target":  "policy_synergy",
+                                       "stacks":  1,
+                                       "duration":  -1
+                                   }
+                    }
+                ]
 }

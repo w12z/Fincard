@@ -1,14 +1,46 @@
 {
-  "id": "arcadia_ev_farm_foreclosure", "title": "农民断赎潮", "min_turn": 17, "cooldown": 8,
-  "description": "农场因无力还贷被银行强制收回。",
-  "choices": [
-    { "label": "立法暂停农场赎回", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-      { "kind": "gain_budget", "params": { "amount": -2 } }
-    ] },
-    { "label": "维持市场清算", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 0.5 } }
-    ] }
-  ]
+    "id":  "arcadia_ev_farm_foreclosure",
+    "title":  "农场止赎潮",
+    "min_turn":  17,
+    "cooldown":  8,
+    "description":  "农产品价格暴跌使大量农户无力偿还抵押贷款，银行开始强行查封农场。",
+    "choices":  [
+                    {
+                        "label":  "立法暂停农场止赎",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  2
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "gain_budget",
+                                            "params":  {
+                                                           "amount":  -2
+                                                       }
+                                        }
+                                    ]
+                    },
+                    {
+                        "label":  "听任市场自行出清",
+                        "effects":  [
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "confidence",
+                                                           "amount":  -3
+                                                       }
+                                        },
+                                        {
+                                            "kind":  "adjust_indicator",
+                                            "params":  {
+                                                           "target":  "unemployment",
+                                                           "amount":  0.5
+                                                       }
+                                        }
+                                    ]
+                    }
+                ]
 }

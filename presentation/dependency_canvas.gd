@@ -23,9 +23,7 @@ func _init() -> void:
 func render(data: Dictionary) -> void:
 	graph = data
 	size = graph.get("size", EconomyDependencyGraph.SIZE)
-	for child in get_children():
-		remove_child(child)
-		child.queue_free()
+	UiTheme.clear_children(self)
 	cards.clear()
 	for node: Dictionary in graph["nodes"]:
 		var compact := bool(graph.get("compact", false))
@@ -38,7 +36,7 @@ func render(data: Dictionary) -> void:
 		button.mouse_filter = Control.MOUSE_FILTER_STOP
 		var color := _color(node["kind"])
 		for state in ["normal", "hover", "pressed", "focus"]:
-			button.add_theme_stylebox_override(state, UiTheme._panel_style(Color.WHITE.lerp(color, 0.07 if state == "normal" else 0.16), color, 12, 3 if node["kind"] == "hub" else 2, 12))
+			button.add_theme_stylebox_override(state, UiTheme.panel_style(Color.WHITE.lerp(color, 0.07 if state == "normal" else 0.16), color, 12, 3 if node["kind"] == "hub" else 2, 12))
 		var margin := MarginContainer.new()
 		margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		for edge in ["left", "right", "top", "bottom"]:
@@ -64,7 +62,7 @@ func render(data: Dictionary) -> void:
 		body.add_theme_font_size_override("font_size", 12 if compact else 16)
 		body.add_theme_color_override("font_color", node.get("body_color", UiTheme.MUTED))
 		content.add_child(body)
-		_ignore_mouse(margin)
+		UiTheme.ignore_mouse(margin)
 		button.tooltip_text = node["title"] + "\n" + node["value"] + "\n" + node["body"] + "\n" + node["tooltip"]
 		button.pressed.connect(func() -> void:
 			selected = node["id"]
@@ -143,17 +141,17 @@ func _draw() -> void:
 		if hovered != "" and edge["from"] != hovered and edge["to"] != hovered:
 			color.a = 0.35
 		var bg := Color("f4f7fc")
-		draw_style_box(UiTheme._panel_style(bg, Color.TRANSPARENT, 4, 0, 0), rect)
+		draw_style_box(UiTheme.panel_style(bg, Color.TRANSPARENT, 4, 0, 0), rect)
 		draw_string(font, rect.position + Vector2(8, 23), edge["label"], HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 16, 17, color)
 	if highlight_strength > 0:
 		for id in _highlight:
 			if cards.has(id):
 				var color := Color("0f9fba")
 				color.a = highlight_strength
-				var style := UiTheme._panel_style(Color.TRANSPARENT, color, 15, 4, 0)
+				var style := UiTheme.panel_style(Color.TRANSPARENT, color, 15, 4, 0)
 				draw_style_box(style, cards[id].get_rect().grow(5))
 	if cards.has(hovered):
-		draw_style_box(UiTheme._panel_style(Color.TRANSPARENT, UiTheme.ACCENT, 15, 2, 0), cards[hovered].get_rect().grow(4))
+		draw_style_box(UiTheme.panel_style(Color.TRANSPARENT, UiTheme.ACCENT, 15, 2, 0), cards[hovered].get_rect().grow(4))
 
 
 static func effect_color(value: float) -> Color:
@@ -203,10 +201,3 @@ static func _direction(side: String) -> Vector2:
 
 static func _color(kind: String) -> Color:
 	return {"input": Color("356aaf"), "hub": Color("7850af"), "output": Color("16836b")}.get(kind, UiTheme.TEXT)
-
-
-static func _ignore_mouse(control: Control) -> void:
-	control.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for child in control.get_children():
-		if child is Control:
-			_ignore_mouse(child)

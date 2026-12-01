@@ -59,13 +59,13 @@ func _build() -> void:
 		name_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
-		var suffix := "%" if id in [&"inflation", &"unemployment", &"interest_rate"] else ""
+		var suffix := EconomyCalculation.suffix(String(id))
 		var value_label := _text(TextFormatter.fmt(float(scenario.indicators.get(id, 0))) + suffix, 18, UiTheme.TEXT)
 		value_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(value_label)
 		left.add_child(row)
 	left.add_child(HSeparator.new())
-	left.add_child(ImpactText.create("每财年收入 %d 预算 · 余额保留 %d%%" % [scenario.annual_income, roundi(float(controller.rules.get("budget_retention", 0.5)) * 100)], UiTheme.ACCENT_DARK, 16))
+	left.add_child(ImpactText.create("每财年收入 %d 预算 · 预算结转 %d%%" % [scenario.annual_income, roundi(float(controller.rules.get("budget_retention", 0.5)) * 100)], UiTheme.ACCENT_DARK, 16))
 	left.add_child(ImpactText.create("%d 张初始牌  ·  %d 年任期" % [scenario.starting_deck.size(), scenario.goal.deadline_years], UiTheme.ACCENT_DARK, 16))
 	var right := _panel(_columns)
 	right.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -74,7 +74,7 @@ func _build() -> void:
 	for condition in scenario.goal.conditions:
 		right.add_child(ImpactText.create("◇  " + TextFormatter.condition_text(controller.labels, condition), UiTheme.POSITIVE, 17))
 	if scenario.goal.after_turn > 0:
-		right.add_child(ImpactText.create("胜利判定：第 %d 回合起" % (scenario.goal.after_turn + 1), UiTheme.WARNING, 15))
+		right.add_child(ImpactText.create("第 %d 回合起可达成胜利" % (scenario.goal.after_turn + 1), UiTheme.WARNING, 15))
 	right.add_child(HSeparator.new())
 	right.add_child(_text("风险与失败条件", 20, UiTheme.TEXT))
 	for condition in scenario.goal.loss_conditions:
@@ -105,7 +105,7 @@ func _build() -> void:
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions.add_child(spacer)
 	_confirm_button = Button.new()
-	_confirm_button.text = "确认进入  →"
+	_confirm_button.text = "开始执政  →"
 	_confirm_button.theme_type_variation = "PrimaryButton"
 	_confirm_button.custom_minimum_size = Vector2(230, 48)
 	_confirm_button.pressed.connect(_confirm)

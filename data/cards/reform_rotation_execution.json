@@ -1,6 +1,21 @@
 {
-  "id": "reform_rotation_execution", "display_name": "轮值执行制", "rarity": "rare",
-  "description": "协调投资与政策的执行安排。",
-  "card_type": "reform", "cost": 3, "political_cost": 2, "once_per_run": true,
-  "effects": [{ "kind": "apply_modifier", "params": { "scope": "special", "target": "rotation_execution", "stacks": 1, "duration": -1 } }]
+    "id":  "reform_rotation_execution",
+    "display_name":  "轮值执行制",
+    "rarity":  "rare",
+    "description":  "规定投资与政策交替推进，两手配合就能省下不少政治阻力。",
+    "card_type":  "reform",
+    "cost":  3,
+    "political_cost":  2,
+    "once_per_run":  true,
+    "effects":  [
+                    {
+                        "kind":  "apply_modifier",
+                        "params":  {
+                                       "scope":  "special",
+                                       "target":  "rotation_execution",
+                                       "stacks":  1,
+                                       "duration":  -1
+                                   }
+                    }
+                ]
 }

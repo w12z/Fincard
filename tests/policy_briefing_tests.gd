@@ -45,11 +45,11 @@ func _test_card(scenario: StringName) -> void:
 	_expect(sim.state.flags.get("enacted:" + String(CARD), false) and not sim.state.discard.has(CARD), "Reform is enacted once and removed instead of discarded")
 	_expect(not sim._reward_available(Reward.Type.CARD, CARD), "Enacted reform cannot be rewarded again")
 	var text := TextFormatter.effects_text(controller.labels, card.effects)
-	_expect(text.contains("永久") and text.contains("每回合起始抽牌加成 +1"), "Card effect has a readable permanent draw description")
+	_expect(text.contains("永久") and text.contains("每回合抽牌数 +1"), "Card effect has a readable permanent draw description")
 	var found := false
 	for entry in ModifierDisplay.entries(sim, controller.labels):
 		if entry["key"] == "indicator:turn_draw_bonus":
-			found = entry["counter"] == "+1" and entry["name"] == "每回合起始抽牌加成"
+			found = entry["counter"] == "+1" and entry["name"] == "每回合抽牌数"
 	_expect(found, "Permanent draw bonus is visible in the modifier bar")
 	var deck := sim.state.deck.duplicate()
 	var forecast := sim.forecast_next_turn()
