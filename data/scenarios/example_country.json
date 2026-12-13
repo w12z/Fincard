@@ -1,5 +1,6 @@
 {
-  "id": "example_country", "display_name": "新港共和国 · 入门",
+  "id": "example_country",
+  "display_name": "新港共和国 · 入门",
   "description": "新港共和国正推行三年发展计划。基础设施建设与小企业投资带来新的就业机会，财政压力和物价上涨也随之而来。政府需要在经济扩张与财政稳定之间取得平衡。",
   "starting_deck": [
     "starter_infrastructure", "starter_infrastructure",
@@ -13,12 +14,15 @@
   ],
   "annual_income": 32,
   "groups": {
-    "cards": ["example_card_group", "fiscal_reforms", "research_cards", "political_cards", "ability_reforms", "common_operations"], "cabinets": ["example_cabinet_group"],
-    "aids": ["example_aid_group", "fiscal_aids"], "events": ["example_event_group"]
+    "cards": ["example_card_group", "fiscal_reforms", "research_cards", "political_cards", "ability_reforms", "common_operations"],
+    "cabinets": ["example_cabinet_group"],
+    "aids": ["example_aid_group", "fiscal_aids"],
+    "events": ["example_event_group"]
   },
   "goal": {
     "description": "三年内实现 GDP ≥ 135、失业率 ≤ 6、通胀 ≤ 6；最早在第二财年获胜。",
-    "deadline_years": 3, "after_turn": 8,
+    "deadline_years": 3,
+    "after_turn": 8,
     "conditions": [
       { "indicator": "gdp", "comparator": "ge", "value": 135 },
       { "indicator": "unemployment", "comparator": "le", "value": 6 },
@@ -30,5 +34,23 @@
       { "indicator": "confidence", "comparator": "le", "value": 10 },
       { "indicator": "unemployment", "comparator": "ge", "value": 25 }
     ]
-  }
+  },
+  "endings": [
+    {
+      "id": "example_win",
+      "outcome": "won",
+      "priority": 1,
+      "title": "新港三年计划圆满收官",
+      "subtitle": "增长与物价双线告捷",
+      "epilogue": "新港共和国在稳住通胀的前提下顺利完成产值扩建与就业吸纳，三年发展蓝图成为海岸线上稳健治理的典范。"
+    },
+    {
+      "id": "example_loss",
+      "outcome": "lost",
+      "priority": 1,
+      "title": "新港发展计划受挫",
+      "subtitle": "宏观平衡未能守住",
+      "epilogue": "过快的刺激或连续外部冲击打乱了三年节奏，新港共和国必须在重新审视财政与通胀约束后整装再出发。"
+    }
+  ]
 }

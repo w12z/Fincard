@@ -1,0 +1,33 @@
+{
+  "id": "investment_industrial_cluster",
+  "display_name": "产业集群效应",
+  "description": "上下游园区沿着新修干线接连落地，配套工厂彼此喂料接单，把分散的基建串联成工业网络。",
+  "card_type": "investment",
+  "rarity": "legendary",
+  "art_id": "investment_capacity_update",
+  "cost": 4,
+  "political_cost": 2,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.3,
+        "duration": 3,
+        "source": "产业集群效应",
+        "scale_by": "active_growth_mods",
+        "per_unit": 0.3,
+        "cap": 1.5
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -1
+      }
+    }
+  ]
+}

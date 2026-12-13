@@ -1,7 +1,8 @@
 {
     "id":  "earmarked_funds",
     "display_name":  "专项拨款",
-    "description":  "每回合首张投资与援助类卡牌预算 -2，最低为 0。",
+    "description":  "每回合首张投资牌少花 2 预算，最低为 0。",
+    "detail": "自动打出的投资牌也计入，费用为 0 时优惠不顺延。",
     "rule":  "first_investment_discount",
     "amount":  2
 }

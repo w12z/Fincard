@@ -1,19 +1,20 @@
 {
-    "id":  "arcadia_ev_recovery_mobilization",
-    "title":  "复苏动员",
-    "description":  "复苏进入决胜期，内阁准备调集全盘资源加速冲刺。",
-    "choices":  [
-                    {
-                        "label":  "集中资源推进",
-                        "card_reward":  {
-                                            "route_groups":  {
-                                                                 "construction":  "recovery_construction_mobilization",
-                                                                 "employment":  "recovery_employment_mobilization",
-                                                                 "fiscal":  "recovery_fiscal_mobilization"
-                                                             },
-                                            "option_count":  3,
-                                            "destination":  "hand"
-                                        }
-                    }
-                ]
+  "id": "arcadia_ev_recovery_mobilization",
+  "title": "复苏动员",
+  "act": "第五幕 · 终局决战",
+  "description": "复苏进入决胜期，内阁准备调集全盘资源加速冲刺。",
+  "choices": [
+    {
+      "label": "集中资源推进",
+      "card_reward": {
+        "route_groups": {
+          "construction": "recovery_construction_mobilization",
+          "employment": "recovery_employment_mobilization",
+          "fiscal": "recovery_fiscal_mobilization"
+        },
+        "option_count": 3,
+        "destination": "hand"
+      }
+    }
+  ]
 }

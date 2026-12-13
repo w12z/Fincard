@@ -59,7 +59,7 @@ static func card_type_name(labels: Dictionary, id: StringName) -> String:
 		"reform":
 			return "改革"
 		_:
-			return "投资与援助"
+			return "投资"
 
 
 static func rarity_name(labels: Dictionary, id: StringName) -> String:
@@ -70,21 +70,21 @@ static func condition_text(labels: Dictionary, condition: Condition) -> String:
 	return "%s %s %s" % [
 		indicator(labels, condition.indicator),
 		COMPARATORS.get(condition.comparator, "?"),
-		fmt(condition.value),
+		fmt(condition.value) + EconomyCalculation.suffix(String(condition.indicator)),
 	]
 
 
-static func effect_text(labels: Dictionary, effect: Effect) -> String:
-	var body := _effect_body(labels, effect)
+static func effect_text(labels: Dictionary, effect: Effect, card_type: StringName = &"") -> String:
+	var body := _effect_body(labels, effect, false, false, card_type)
 	if effect.condition != null:
 		return "若 %s：\n%s" % [condition_text(labels, effect.condition), _indent(body)]
 	return body
 
 
-static func effects_text(labels: Dictionary, effects: Array) -> String:
+static func effects_text(labels: Dictionary, effects: Array, card_type: StringName = &"") -> String:
 	var parts := PackedStringArray()
 	for effect in effects:
-		parts.append("• " + effect_text(labels, effect).replace("\n", "\n  "))
+		parts.append("• " + effect_text(labels, effect, card_type).replace("\n", "\n  "))
 	return "\n".join(parts)
 
 
@@ -109,38 +109,263 @@ static func fmt(value: float) -> String:
 	return text.trim_suffix(".")
 
 
-static func _effect_body(labels: Dictionary, effect: Effect) -> String:
+static func fmt_1d(value: float) -> String:
+	var rounded := snappedf(value, 0.1)
+	if is_equal_approx(rounded, roundf(rounded)):
+		return str(int(roundf(rounded)))
+	return ("%.1f" % rounded).trim_suffix(".0")
+
+
+static func signed_1d(value: float) -> String:
+	var rounded := snappedf(value, 0.1)
+	return "+%s" % fmt_1d(rounded) if rounded >= 0.0 else fmt_1d(rounded)
+
+
+static func compact_value(id: StringName, value: float) -> String:
+	var suffix := "%" if String(id) in ["inflation", "unemployment", "interest_rate", "growth"] else ""
+	if id in [&"gdp", &"confidence", &"budget", &"political_capital"]:
+		return str(int(roundf(value))) + suffix
+	return fmt_1d(value) + suffix
+
+
+static func trend_cue(sim: Simulation, id: StringName, current: float, future: float) -> Dictionary:
+	var delta := future - current
+	var abs_d := absf(delta)
+	if is_equal_approx(current, future):
+		return {"text": "", "color": UiTheme.MUTED}
+	var color := EconomyForecast.change_color(sim, id, current, future)
+	var bars := 1
+	if id == &"gdp":
+		bars = 3 if abs_d >= 3.0 else (2 if abs_d >= 1.0 else 1)
+	elif id == &"confidence":
+		bars = 3 if abs_d >= 6.0 else (2 if abs_d >= 2.0 else 1)
+	else:
+		bars = 3 if abs_d >= 1.2 else (2 if abs_d >= 0.4 else 1)
+	var arrow := ("▲" if delta > 0.0 else "▼").repeat(bars)
+	return {"text": arrow, "color": color}
+
+
+static func status_tag(sim: Simulation, id: StringName, value: float) -> Dictionary:
+	match id:
+		&"gdp":
+			var scenario: ScenarioDef = sim._scenario
+			if scenario != null and scenario.goal != null:
+				for cond in scenario.goal.conditions:
+					if cond.indicator == &"gdp" and cond.evaluate(sim.state, sim.economy):
+						return {"text": "达标", "color": UiTheme.POSITIVE}
+				for cond in scenario.goal.loss_conditions:
+					if cond.indicator == &"gdp" and absf(value - cond.value) <= 15.0:
+						return {"text": "危急", "color": UiTheme.NEGATIVE}
+			return {"text": "", "color": UiTheme.MUTED}
+		&"inflation":
+			var target := sim.economy.coefficient(sim.state, &"inflation_target")
+			if value < -4.0:
+				return {"text": "通缩危险", "color": UiTheme.NEGATIVE}
+			if value < target - 2.0:
+				return {"text": "偏冷", "color": UiTheme.WARNING}
+			if value <= target + 2.0:
+				return {"text": "温和", "color": UiTheme.POSITIVE}
+			if value <= target + 6.0:
+				return {"text": "偏热", "color": UiTheme.WARNING}
+			return {"text": "过热", "color": UiTheme.NEGATIVE}
+		&"unemployment":
+			if value <= 5.5:
+				return {"text": "充分", "color": UiTheme.POSITIVE}
+			if value <= 9.0:
+				return {"text": "平稳", "color": UiTheme.MUTED}
+			if value <= 16.0:
+				return {"text": "承压", "color": UiTheme.WARNING}
+			return {"text": "严峻", "color": UiTheme.NEGATIVE}
+		&"confidence":
+			if value >= 75.0:
+				return {"text": "高涨", "color": UiTheme.POSITIVE}
+			if value >= 50.0:
+				return {"text": "平稳", "color": UiTheme.MUTED}
+			if value >= 25.0:
+				return {"text": "动摇", "color": UiTheme.WARNING}
+			return {"text": "恐慌", "color": UiTheme.NEGATIVE}
+		&"interest_rate":
+			if value <= 2.0:
+				return {"text": "宽松", "color": UiTheme.PRUSSIAN}
+			if value <= 5.5:
+				return {"text": "中性", "color": UiTheme.MUTED}
+			return {"text": "紧缩", "color": UiTheme.WARNING}
+		&"growth":
+			if value >= 2.0:
+				return {"text": "强劲", "color": UiTheme.POSITIVE}
+			if value >= 0.5:
+				return {"text": "稳健", "color": UiTheme.POSITIVE}
+			if value >= 0.0:
+				return {"text": "停滞", "color": UiTheme.WARNING}
+			return {"text": "衰退", "color": UiTheme.NEGATIVE}
+	return {"text": "", "color": UiTheme.MUTED}
+
+
+static func card_face_effects_text(labels: Dictionary, effects: Array, duration_in_header: bool = false, card_type: StringName = &"") -> String:
+	var parts := PackedStringArray()
+	var last_metric := ""
+	for effect: Effect in effects:
+		var text := _card_face_effect(labels, effect, duration_in_header, card_type)
+		var metric := str(effect.params.get("scale_by", ""))
+		if metric == "confidence_tiers" and last_metric == metric:
+			text = text.trim_prefix(_scale_rule(metric, card_type, true) + "：\n")
+		parts.append(text)
+		last_metric = metric
+	return "\n".join(parts)
+
+
+static func _card_face_effect(labels: Dictionary, effect: Effect, duration_in_header: bool, card_type: StringName) -> String:
+	if effect.condition != null:
+		return effect_text(labels, effect, card_type)
+	var params := effect.params
+	match effect.kind:
+		Effect.Kind.DRAW_CARDS:
+			return "抽%d张" % int(params.get("count", 0))
+		Effect.Kind.BRANCH:
+			var condition: Dictionary = params.get("condition", {})
+			if condition.is_empty():
+				return card_face_effects_text(labels, parse_effects(params.get("then", [])), false, card_type)
+			var trigger := _branch_condition_text(labels, condition).replace("市场信心", "信心")
+			var lines := PackedStringArray([trigger + "："])
+			for key in ["then", "else"]:
+				var branch := parse_effects(params.get(key, []))
+				if branch.is_empty():
+					continue
+				var line := "否则：" if key == "else" else "  "
+				for step in branch:
+					if step.kind == Effect.Kind.BRANCH or step.condition != null:
+						return _effect_body(labels, effect, false, false, card_type)
+					var outcome := _card_face_effect(labels, step, false, card_type)
+					if line != "  " and not line.ends_with("："):
+						if line.strip_edges().length() + outcome.length() > 12:
+							lines.append(line)
+							line = "  "
+						else:
+							line += "，"
+					line += outcome
+				lines.append(line)
+			return "\n".join(lines)
+	return _effect_body(labels, effect, true, duration_in_header, card_type)
+
+
+static func amount_text(id: StringName, value: float, short: bool = false) -> String:
+	if id == &"budget_retention":
+		return signed(value * 100.0) + " 个百分点"
+	if not short and id in [&"inflation", &"unemployment", &"interest_rate", &"growth", &"gdp_auto", &"natural_unemployment", &"inflation_target"]:
+		return signed(value) + " 个百分点"
+	return signed(value)
+
+
+static func _scale_rule(metric: String, card_type: StringName, short: bool) -> String:
+	match metric:
+		"policies_played_this_turn", "investments_played_this_turn":
+			var policy := metric == "policies_played_this_turn"
+			var kind := "政策" if policy else "投资"
+			if short:
+				return "本回合已出的%s牌" % kind
+			return "本回合已打出的%s牌%s" % [kind, "（含本牌）" if CardDef.counts_toward(metric, card_type) else ""]
+		"cards_played_this_turn":
+			return "本回合已出的牌" if short else "本回合已打出的牌（含本牌）"
+		"active_growth_mods":
+			return "现有限时潜在增长加成" if short else "现有的限时潜在增长加成（可跨回合）"
+		"enacted_reforms":
+			return "此前已颁的改革" if short else "此前已颁布的不同改革"
+		"confidence_tiers":
+			return "信心每满 20 点"
+	return metric
+
+
+static func _amount_effect(target: String, params: Dictionary, short: bool, card_type: StringName, window: String = "") -> String:
+	var id := StringName(params.get("target", ""))
+	var base := float(params.get("amount", params.get("value", 0.0)))
+	var unit := "%" if params.get("percent", false) and id == &"gdp" else ""
+	var body := target + " " + amount_text(id, base, short) + unit + window
+	if not params.has("scale_by"):
+		return body
+	var metric := str(params["scale_by"])
+	var rule := _scale_rule(metric, card_type, short)
+	var per := float(params.get("per_unit", 0.0))
+	var bonus := amount_text(id, per, short) + unit
+	var each := "每张"
+	if metric in ["active_growth_mods", "enacted_reforms"]:
+		each = "每项"
+	elif metric == "confidence_tiers":
+		each = ""
+	var extra := not is_zero_approx(base)
+	var trigger := rule
+	if not short:
+		trigger = "打出时" + rule if metric == "confidence_tiers" else "打出时按%s计算" % rule
+	var counts_self := CardDef.counts_toward(metric, card_type)
+	if short and counts_self:
+		each = "含本牌，" + each
+	if extra:
+		if short:
+			body += "\n%s：\n%s %s" % [trigger, each, bonus]
+		else:
+			body += "。%s，%s额外 %s" % [trigger, each, bonus]
+	else:
+		body = trigger + "：" + ("\n" if short else "") + each + target + " " + bonus + window
+	if params.has("cap"):
+		var cap := absf(float(params["cap"]))
+		var limit := amount_text(id, cap, short) + unit
+		body += "\n" if short and (extra or window != "" or counts_self) else "，"
+		if per < 0:
+			body += "最多降低 " + limit.trim_prefix("+")
+		else:
+			body += ("额外上限 " if extra else "上限 ") + limit
+	if not short and metric.ends_with("_played_this_turn"):
+		body += "。自动出牌也计入，后续出牌不再追加"
+	return body
+
+
+static func _modifier_text(labels: Dictionary, params: Dictionary, short: bool, in_header: bool, card_type: StringName) -> String:
+	var id := StringName(params.get("target", ""))
+	var scope := StringName(params.get("scope", "indicator"))
+	var duration := int(params.get("duration", -1))
+	if scope == Modifier.SCOPE_SPECIAL:
+		if id == &"confidence_crash":
+			return "【危机效果】" + _lookup(labels, "statuses", id)
+		var stacks := int(params.get("stacks", 1))
+		var title := "永久" if duration < 0 else ("本回合" if duration == 1 else "%d 回合" % duration)
+		if labels.get("delayed_statuses", {}).has(String(id)):
+			title += "·下回合起"
+		if stacks > 1:
+			title += "·%d 层" % stacks
+		var body := _lookup(labels, "status_descriptions" if short else "statuses", id)
+		return title + "\n" + body if short else "【%s】%s" % [title, body]
+	var target := modifier_target(labels, scope, id)
+	var window := ""
+	if not in_header:
+		window = "永久" if duration < 0 else "%d 回合" % duration
+		if duration >= 0 and scope == Modifier.SCOPE_FISCAL:
+			window = "%d 财年" % duration if short else "接下来 %d 个财年" % duration
+		window = "·" + (window.replace(" ", "") if short else window)
+	var value := float(params.get("value", 0.0))
+	match Modifier.op_from(params.get("op", "add")):
+		Modifier.Op.MUL:
+			return "%s ×%s%s" % [target, fmt(value), window]
+		Modifier.Op.OVERRIDE:
+			return "%s 设为 %s%s" % [target, fmt(value), window]
+	if id == &"gdp_auto" and short:
+		target = "潜在增长"
+	elif id == &"u_revert" and value > 0:
+		return "每回合失业率超出自然失业率的部分额外回落 %s%%%s" % [fmt(value * 100), window]
+	elif scope == Modifier.SCOPE_REWARD:
+		target = "卡牌与内阁奖励" + target
+	return _amount_effect(target, params, short, card_type, window)
+
+
+static func _effect_body(labels: Dictionary, effect: Effect, short: bool = false, in_header: bool = false, card_type: StringName = &"") -> String:
 	var params := effect.params
 	match effect.kind:
 		Effect.Kind.ADJUST_INDICATOR:
-			if bool(params.get("percent", false)):
-				return "%s %s%%" % [indicator(labels, StringName(params.get("target", ""))), signed(float(params.get("amount", 0.0)))]
-			return "%s %s" % [
-				indicator(labels, StringName(params.get("target", ""))),
-				signed(float(params.get("amount", 0.0))),
-			]
+			var id := StringName(params.get("target", ""))
+			var name := indicator(labels, id)
+			if short:
+				name = EconomyCalculation.short_name(id, name)
+			return _amount_effect(name, params, short, card_type)
 		Effect.Kind.APPLY_MODIFIER:
-			if params.get("scope", "indicator") == "special":
-				var id := StringName(params.get("target", ""))
-				var duration_special := int(params.get("duration", -1))
-				var stacks := int(params.get("stacks", 1))
-				if id == &"confidence_crash":
-					return "【危机效果】" + _lookup(labels, "statuses", id)
-				if duration_special == 1 and stacks == 1:
-					return "本回合" + _lookup(labels, "status_descriptions", id)
-				return "【永久效果】" + _lookup(labels, "statuses", id) if duration_special < 0 else "%d 回合内 %s ×%d" % [duration_special, modifier_target(labels, Modifier.SCOPE_SPECIAL, id), stacks]
-			var target := modifier_target(labels, StringName(params.get("scope", "indicator")), StringName(params.get("target", "")))
-			var duration := int(params.get("duration", 0))
-			var window := "永久" if duration < 0 else "%d 回合内" % duration
-			if duration >= 0 and params.get("scope", "indicator") == "fiscal":
-				window = "未来 %d 个财年" % duration
-			match Modifier.op_from(params.get("op", "add")):
-				Modifier.Op.MUL:
-					return "%s %s ×%s" % [window, target, fmt(float(params.get("value", 0.0)))]
-				Modifier.Op.OVERRIDE:
-					return "%s将 %s 设为 %s" % [window, target, fmt(float(params.get("value", 0.0)))]
-				_:
-					return "%s %s %s" % [window, target, signed(float(params.get("value", 0.0)))]
+			return _modifier_text(labels, params, short, in_header, card_type)
 		Effect.Kind.REMOVE_MODIFIER:
 			if params.get("scope", "") == "coefficient" and params.get("target", "") == "gdp_auto" \
 				and params.get("temporary_only", false) and params.get("positive_only", false):
@@ -149,20 +374,21 @@ static func _effect_body(labels: Dictionary, effect: Effect) -> String:
 		Effect.Kind.DRAW_CARDS:
 			return "抽 %d 张牌" % int(params.get("count", 0))
 		Effect.Kind.CHOOSE_DISCARD_DRAW:
-			return "弃掉 1 张手牌，抽 %d 张牌" % int(params.get("draw_count", 2))
+			return "弃掉另 1 张手牌，抽 %d 张牌" % int(params.get("draw_count", 2))
 		Effect.Kind.GAIN_BUDGET:
 			if params.has("per_investment_played"):
-				return "本回合每打出 1 张投资与援助牌，预算 +%d（上限 +%d）" % [int(params["per_investment_played"]), int(params.get("cap", 4))]
-			return "财政预算 %s" % signed(float(params.get("amount", 0.0)))
+				var refund := "本回合已打出的投资牌每张返还 %d 预算，最多返还 %d" % [int(params["per_investment_played"]), int(params.get("cap", 4))]
+				return refund if short else refund + "。自动打出的投资牌也计入，使用外援不计"
+			return _amount_effect("预算" if short else "财政预算", params, short, card_type)
 		Effect.Kind.GAIN_POLITICAL_CAPITAL:
-			return "政治行动点 %s" % signed(float(params.get("amount", 0.0)))
+			return _amount_effect("政治点" if short else "政治行动点", params, short, card_type)
 		Effect.Kind.BRANCH:
 			var raw_condition = params.get("condition")
 			var branch_condition := ""
 			if raw_condition is Dictionary:
-				branch_condition = condition_text(labels, Condition.from_dict(raw_condition))
-			var then_text := effects_text(labels, parse_effects(params.get("then", [])))
-			var else_text := effects_text(labels, parse_effects(params.get("else", [])))
+				branch_condition = _branch_condition_text(labels, raw_condition)
+			var then_text := effects_text(labels, parse_effects(params.get("then", [])), card_type)
+			var else_text := effects_text(labels, parse_effects(params.get("else", [])), card_type)
 			if branch_condition == "":
 				return then_text
 			if else_text == "":
@@ -170,7 +396,42 @@ static func _effect_body(labels: Dictionary, effect: Effect) -> String:
 			return "若 %s：\n%s\n否则：\n%s" % [branch_condition, _indent(then_text), _indent(else_text)]
 		Effect.Kind.GAIN_CARD:
 			return "获得卡牌「%s」" % _lookup(labels, "cards", StringName(params.get("card", "")))
+		Effect.Kind.EXTEND_MODIFIERS:
+			var target_label := modifier_target(labels, StringName(params.get("scope", "coefficient")), StringName(params.get("target", "")))
+			return "现有的限时%s加成各延长 %d 回合" % [target_label, maxi(1, int(params.get("amount", 1)))]
+		Effect.Kind.SPEND_BUDGET_SCALE:
+			var step := maxi(1, int(params.get("step", 2)))
+			var max_spend := maxi(0, int(params.get("max_spend", 10)))
+			var parts := PackedStringArray(["自动投入最多 %d 预算" % max_spend, "每 %d 预算一档" % step])
+			if not short:
+				parts[1] += "，不足一档的预算保留"
+			var growth_per := float(params.get("growth_per_unit", 0.0))
+			if growth_per > 0.0:
+				var growth_name := "潜在增长" if short else coefficient(labels, &"gdp_auto")
+				parts.append("每档%s %s·%d回合" % [growth_name, amount_text(&"gdp_auto", growth_per, short), int(params.get("duration", 3))])
+			var conf_per := float(params.get("confidence_per_unit", 0.0))
+			if not is_zero_approx(conf_per):
+				parts.append("每档立即获得 %s 信心" % fmt(conf_per))
+			return "\n".join(parts) if short else "。".join(parts)
 	return "未知效果"
+
+
+static func _branch_condition_text(labels: Dictionary, raw_condition: Dictionary) -> String:
+	if raw_condition.has("metric"):
+		var metric := str(raw_condition.get("metric", ""))
+		if metric == "cards_played_this_turn" and raw_condition.get("comparator", "ge") == "ge" and raw_condition.get("value") == 2:
+			return "本回合此前已出过牌"
+		var metric_names := {
+			"policies_played_this_turn": "本回合已打出政策牌",
+			"investments_played_this_turn": "本回合已打出投资牌",
+			"cards_played_this_turn": "本回合出牌数（含本牌）",
+			"active_growth_mods": "限时潜在增长加成数",
+			"enacted_reforms": "已颁布改革数",
+			"confidence_tiers": "市场信心档位（每20点）",
+		}
+		var op := str(COMPARATORS.get(Condition.COMPARATOR_NAMES.get(raw_condition.get("comparator", "ge"), Condition.Comparator.GE), "≥"))
+		return "%s %s %s" % [metric_names.get(metric, metric), op, fmt(float(raw_condition.get("value", 0)))]
+	return condition_text(labels, Condition.from_dict(raw_condition))
 
 
 static func parse_effects(raw: Variant) -> Array[Effect]:

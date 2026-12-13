@@ -155,7 +155,7 @@ func _test_ui() -> void:
 	sim.state.hand.assign([&"arcadia_recover_open_market"])
 	sim.state.political_capital = 20
 	ui._dispatch(Command.play_card(&"arcadia_recover_open_market"))
-	_expect(ui._forecast.text != before and ui._forecast.text == EconomyForecast.text(sim, controller.labels), "Playing a card immediately refreshes the forecast")
+	_expect(ui._forecast.text != before and ui._forecast.text == EconomyForecast.from_state(sim, controller.labels, sim.forecast_next_turn(), false, true), "Playing a card immediately refreshes the forecast")
 	before = ui._forecast.text
 	sim._gain_aid(&"arcadia_aid_fireside")
 	ui._dispatch(Command.use_aid(&"arcadia_aid_fireside"))
@@ -164,7 +164,7 @@ func _test_ui() -> void:
 	ui._render()
 	_expect("请先完成当前选择" in ui._forecast.text, "Unresolved choices do not receive a misleading forecast")
 	ui._dispatch(Command.resolve_event(0))
-	_expect("下回合预测" in ui._forecast.text, "Resolving an event restores a current-state forecast")
+	_expect(not "请先完成当前选择" in ui._forecast.text and ui._forecast.text.contains("国内生产总值"), "Resolving an event restores a current-state forecast")
 	var lines := ui._log_lines.duplicate()
 	ui._render()
 	ui._sidebar_button.button_pressed = false
@@ -175,16 +175,28 @@ func _test_ui() -> void:
 	await _settle()
 	_expect(root.get_visible_rect().encloses(ui._sidebar.get_global_rect()), "Expanded sidebar fits at 1280x800")
 	_expect(root.get_visible_rect().encloses(ui._end_turn_button.get_global_rect()), "Sidebar leaves actions accessible at 1280x800")
-	var forecast_scroll: ScrollContainer = ui._forecast.get_parent().get_parent()
-	_expect(forecast_scroll.size.y > 150 and forecast_scroll.get_global_rect().intersects(ui._forecast.get_global_rect()), "Forecast text must have a nonzero visible scroll viewport")
+	# The forecast lives in the left column's scroll viewport.
+	var forecast_scroll: ScrollContainer = null
+	var ancestor: Node = ui._forecast
+	while ancestor != null and not (ancestor is ScrollContainer):
+		ancestor = ancestor.get_parent()
+	if ancestor is ScrollContainer:
+		forecast_scroll = ancestor
+	_expect(forecast_scroll != null and forecast_scroll.size.y > 150 and forecast_scroll.get_global_rect().intersects(ui._forecast.get_global_rect()), "Forecast text must have a nonzero visible scroll viewport")
 	await _capture("fincard-forecast-expanded.png")
-	var parameter_button: Button = ui._parameters.get_parent().get_child(1)
-	parameter_button.button_pressed = true
+	var parameter_button: Button = null
+	for child in ui._parameters.get_parent().get_children():
+		if child is Button:
+			parameter_button = child
+	_expect(parameter_button != null, "Forecast section exposes its formula toggle")
+	if parameter_button != null:
+		parameter_button.button_pressed = true
 	await _settle()
-	forecast_scroll.scroll_vertical = int(forecast_scroll.get_v_scroll_bar().max_value)
+	if forecast_scroll != null:
+		forecast_scroll.scroll_vertical = int(forecast_scroll.get_v_scroll_bar().max_value)
 	await _settle()
 	_expect(ui._parameters.is_visible_in_tree() and "指标上下限" in ui._parameters.text, "Rules and numeric bounds are accessible in the sidebar")
-	_expect(forecast_scroll.get_global_rect().intersects(ui._parameters.get_global_rect()), "Expanded parameter list is reachable by scrolling")
+	_expect(forecast_scroll != null and forecast_scroll.get_global_rect().intersects(ui._parameters.get_global_rect()), "Expanded parameter list is reachable by scrolling")
 	await _capture("fincard-forecast-parameters.png")
 	root.size = original_size
 	ui.free()

@@ -1,7 +1,8 @@
 {
     "id":  "investment_research",
     "display_name":  "证券监管",
-    "description":  "每累计打出 3 张投资与援助类卡牌，抽 1 张牌。",
+    "description":  "每累计打出 3 张投资牌，抽 1 张牌。",
+    "detail": "进度跨回合保留。自动打出的投资牌也计入，使用外援不计。",
     "rule":  "investment_draw",
     "amount":  3,
     "start_next_turn":  true

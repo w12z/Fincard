@@ -1,0 +1,56 @@
+{
+  "paper": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "A full-bleed sheet of aged cotton ledger paper covering the entire frame edge to edge, warm parchment beige, very subtle fibre grain, a few faint foxing specks, soft even tone with no vignette, no sheet edges, no border, no frame, no fold creases, no shadow, no background visible anywhere, the surface completely blank. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      1280,
+      1280
+    ]
+  },
+  "paper_panel": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "A full-bleed aged ledger sheet covering the entire frame edge to edge, warm parchment beige, a thin engraved double-line ink border inset from the edge with very small restrained corner marks, faint foxing, no vignette, no shadow, no background visible, the centre completely blank and clean. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      1280,
+      1280
+    ]
+  },
+  "card_stock": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "A blank vintage banknote-style card face in portrait orientation filling the whole frame, aged cream paper, an intricate engraved guilloche rosette border running around all four edges, four small brass corner caps, a thin inner rule line, a large completely blank clean centre. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      512,
+      768
+    ]
+  },
+  "desk": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "A full-bleed dark walnut desk surface covering the entire frame edge to edge, deep brown, very fine low-contrast straight wood grain, matte, evenly lit with no vignette, no plank seams, no frame, no objects, nothing on it at all. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      1280,
+      1280
+    ]
+  },
+  "seal": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "One round dark crimson wax seal seen from directly above, dried glossy wax with a slightly irregular raised rim and an embossed concentric ring, the centre smooth and blank with no symbol, isolated on a plain flat pure white background. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      256,
+      256
+    ]
+  },
+  "brass": {
+    "model": "glm-image",
+    "provider": "zhipu",
+    "prompt": "A brushed brass plate filling the whole frame, warm oxidised gold, fine horizontal brushing, darker patina near the edges, no border, no rivets, the surface completely blank. Style: late-19th-century fiscal ledger and engraved banknote materiality, aged cotton paper and matte vellum, subtle engraving dots and paper fibre grain, warm flat lighting, strictly top-down flat scan, perfectly squared composition. Absolutely no text, no letters, no numerals, no stamp wording, no watermark, no people, no hands.",
+    "size": [
+      256,
+      256
+    ]
+  }
+}

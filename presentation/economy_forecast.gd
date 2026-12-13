@@ -16,12 +16,18 @@ static func from_state(sim: Simulation, labels: Dictionary, next: GameState, inc
 	for id in sim.economy.indicator_ids + sim.economy.derived_ids:
 		var current := sim.economy.value(sim.state, id)
 		var future := sim.economy.value(next, id)
-		var row := "%s  %s → %s（%s）" % [TextFormatter.indicator(labels, id), TextFormatter.fmt(current), TextFormatter.fmt(future), colored_delta(sim, id, current, future)]
+		# The indicator panel already shows current values and the forecast ghost,
+		# so this list only carries what changes.
+		var row := "%s  %s" % [TextFormatter.indicator(labels, id), colored_delta(sim, id, current, future)]
+		if is_zero_approx(future - current):
+			row = "[color=#%s]%s  ±0[/color]" % [UiTheme.MUTED.to_html(false), TextFormatter.indicator(labels, id)]
 		if clickable and String(id) in EconomyCalculation.INDICATOR_IDS:
 			row = "[url=waterfall:%s]%s[/url]" % [id, row]
 		parts.append(row)
-	parts.append("预算  %d → %d（%s）" % [sim.state.budget, next.budget, colored_delta(sim, &"budget", sim.state.budget, next.budget)])
-	parts.append("政治点  %d → %d（%s）" % [sim.state.political_capital, next.political_capital, colored_delta(sim, &"political_capital", sim.state.political_capital, next.political_capital)])
+	if next.budget != sim.state.budget:
+		parts.append("预算  %s" % colored_delta(sim, &"budget", sim.state.budget, next.budget))
+	if next.political_capital != sim.state.political_capital:
+		parts.append("政治点  %s" % colored_delta(sim, &"political_capital", sim.state.political_capital, next.political_capital))
 	if next.run_status != GameState.RunStatus.RUNNING:
 		parts.append("本次结算：%s" % ("目标达成" if next.run_status == GameState.RunStatus.WON else "计划失败"))
 	if include_formulas:
@@ -99,7 +105,9 @@ static func parameters(sim: Simulation, labels: Dictionary) -> String:
 		"budget_retention": "跨年预算结转比例",
 	}
 	for key in names:
-		parts.append("%s：%s" % [names[key], TextFormatter.fmt(float(sim.rules.get(key, 0)))])
+		var value := float(sim.rules.get(key, 0))
+		var text := TextFormatter.fmt(value * 100.0) + "%" if key in ["budget_retention", "random_event_chance"] else TextFormatter.fmt(value)
+		parts.append("%s：%s" % [names[key], text])
 	parts.append("\n[b]指标上下限[/b]")
 	for id in sim.economy.bounds:
 		var pair: Array = sim.economy.bounds[id]

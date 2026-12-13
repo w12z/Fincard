@@ -109,9 +109,9 @@ func _test_card_descriptions() -> void:
 		_expect(not effects.is_empty() and not "未知效果" in effects, "Card effects must remain independently readable: %s" % card.id)
 		_expect(not "月" in effects and not "月" in card.description, "Card wording uses turns consistently: %s" % card.id)
 	var synergy := TextFormatter.effects_text(controller.labels, controller.cards[&"reform_policy_synergy"].effects)
-	_expect("每回合第三张牌结算后抽 2 张" in synergy, "Synergy effect states its trigger and draw amount")
+	_expect("每回合第 3 张牌结算后抽 2 张" in synergy and "当次不触发" in synergy, "Synergy states its trigger and excludes the granting play")
 	var funds := TextFormatter.effects_text(controller.labels, controller.cards[&"reform_earmarked_funds"].effects)
-	_expect("每回合首张投资与援助类卡牌预算 -2" in funds, "Investment effect states its exact card category and discount")
+	_expect("每回合首张投资牌少花 2 预算" in funds, "Investment discount does not imply that using external aid counts")
 
 
 func _test_funding() -> void:

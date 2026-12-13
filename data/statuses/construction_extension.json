@@ -1,7 +1,8 @@
 {
     "id":  "construction_extension",
     "display_name":  "工程接续",
-    "description":  "每回合首张带临时潜在增长加成的投资与援助类卡牌，加成持续时间 +1 回合。",
+    "description":  "每回合首张提供限时潜在增长加成的投资牌，加成延长 1 回合。",
+    "detail": "投入预算产生的加成也可延长。只延长已有项目或未产生加成时，不占用此次机会。",
     "rule":  "first_growth_extension",
     "amount":  1,
     "start_next_turn":  true

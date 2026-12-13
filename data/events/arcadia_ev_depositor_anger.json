@@ -1,0 +1,26 @@
+{
+  "id": "arcadia_ev_depositor_anger",
+  "title": "停业银行门前的怒火",
+  "act": "第二幕 · 百日抢险",
+  "art_id": "arcadia_ev_bank_run",
+  "requires_flags": ["story_banks_failed"],
+  "description": "当年被放任倒闭的几家银行迟迟无法清偿存款，大批失去积蓄的家庭围堵市政厅，中小厂商也因账户冻结被迫停工。",
+  "choices": [
+    {
+      "label": "财政兜底垫付小额储户存款",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -4 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
+      ],
+      "story_log": "内阁被迫在事后拿出预算安抚受损小额储户，总算压住街头抗议。"
+    },
+    {
+      "label": "按破产清算顺序慢步赔付",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -6 } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 2 } }
+      ],
+      "story_log": "漫长的清算周期拖垮了更多中小企业，社会信任再受重创。"
+    }
+  ]
+}

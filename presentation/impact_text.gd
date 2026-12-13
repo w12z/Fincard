@@ -2,7 +2,7 @@ class_name ImpactText
 extends RichTextLabel
 ## Shared styling for effect numbers. Plain model/tooltip strings stay unchanged.
 
-const GOLD := Color("a16c00")
+const GOLD := UiTheme.BRASS_INK
 const NUMBER_FONT := preload("res://assets/fonts/ImpactNumbers.tres")
 const NUMBER_PATTERN := "[+\\-−×]?\\d+(?:\\.\\d+)?(?:/\\d+)?[%％]?|[零一二三四五六七八九十百两]+(?=[张次层点回])"
 var plain_text := ""
@@ -92,7 +92,7 @@ static func on_button(button: Button, value: String, color: Color = UiTheme.TEXT
 		margin.add_theme_constant_override("margin_" + edge, 12)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(margin)
-	var body := create(value, color)
+	var body := create(value, color, 16)
 	body.modulate.a = 0.55 if button.disabled else 1.0
 	margin.add_child(body)
 	body.minimum_size_changed.connect(func() -> void:

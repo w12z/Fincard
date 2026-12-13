@@ -3,7 +3,11 @@ extends Control
 ## Presentation-only copies of card numbers, driven by resolved game events.
 
 const TRAVEL_TIME := 0.58
+const PULSE_SECONDS := 0.28
 var generation := 0
+
+## Emitted when a flying number reaches its destination, before it fades.
+signal arrived(target: Control, cue: Dictionary)
 
 static var _number_regex: RegEx
 
@@ -29,7 +33,7 @@ static func _regex() -> RegEx:
 static func capture(card: Control) -> Dictionary:
 	if not is_instance_valid(card) or not card.is_inside_tree():
 		return {}
-	var result := {"fallback": card.get_global_rect().get_center(), "tokens": []}
+	var result := {"fallback": card.get_global_rect().get_center(), "tokens": [], "card": weakref(card)}
 	var effects := card.find_child("Effects", true, false)
 	if not (effects is ImpactText):
 		return result
@@ -46,6 +50,52 @@ static func capture(card: Control) -> Dictionary:
 		result["tokens"].append({"text": found.get_string(), "position": origin,
 			"context": impact.plain_text.substr(line_start, line_end - line_start),
 			"font_size": impact.get_theme_font_size("normal_font_size")})
+	return result
+
+
+## Group by play, not ID: a free repeat has its own card and resolved values.
+## Sources are either one-based table positions or keys of live HUD elements.
+static func batches(events: Array, sim: Simulation, labels: Dictionary) -> Array[Dictionary]:
+	var plays := {}
+	for event: Event in events:
+		if event.kind != Event.Kind.CARD_PLAYED or event.params.get("turn") != sim.state.turn:
+			continue
+		var p := event.params
+		plays[p["play_order"]] = {"play_order": p["play_order"], "card_id": p["card_id"],
+			"turn": sim.state.turn, "automatic": p.get("automatic", false), "sources": {}, "cues": []}
+	var order := 0
+	for event: Event in events:
+		var p := event.params
+		if event.kind == Event.Kind.CARD_PLAYED:
+			order = int(p["play_order"])
+		elif event.kind in [Event.Kind.TURN_STARTED, Event.Kind.TURN_ENDED]:
+			order = 0
+		var owner := int(p.get("play_order", order))
+		if not plays.has(owner):
+			continue
+		var sources: Dictionary = plays[owner]["sources"]
+		var origin := int(p.get("source_order", 0))
+		if event.kind in [Event.Kind.CARD_PLAYED, Event.Kind.STATUS_TRIGGERED] and p.has("status"):
+			sources[origin if origin > 0 else "special:%s" % p["status"]] = true
+			if int(p.get("parent_order", 0)) > 0:
+				sources[p["parent_order"]] = true
+		if p.has("extended_by"):
+			sources[origin if origin > 0 else "%s:%s" % [p["scope"], p["target"]]] = true
+		if event.kind == Event.Kind.INDICATOR_CHANGED and is_zero_approx(p["delta"]):
+			continue
+		if p.get("scale_by") == "confidence_tiers":
+			sources["indicator:confidence"] = true
+		for source: int in p.get("source_orders", []):
+			if source > 0 and source < owner:
+				sources[source] = true
+			elif source == 0 and p.get("scale_by") == "active_growth_mods":
+				sources["coefficient:gdp_auto"] = true
+	var result: Array[Dictionary] = []
+	if not plays.is_empty():
+		for cue in cues(events, sim, labels):
+			if plays.has(cue["play_order"]):
+				plays[cue["play_order"]]["cues"].append(cue)
+		result.assign(plays.values())
 	return result
 
 
@@ -71,6 +121,9 @@ static func cues(events: Array, sim: Simulation, labels: Dictionary = {}) -> Arr
 			cue.merge({"key": "indicator:%s" % target, "text": TextFormatter.signed(delta),
 				"hint": TextFormatter.indicator(labels, target),
 				"color": EconomyForecast.change_color(sim, target, float(params["previous"]), float(params["current"]))})
+		elif event.kind == Event.Kind.RESOURCE_CHANGED and int(params["amount"]) > 0:
+			cue.merge({"key": "resource:%s" % params["resource"], "text": TextFormatter.signed(params["amount"]),
+				"color": UiTheme.POSITIVE})
 		elif event.kind == Event.Kind.MODIFIER_APPLIED:
 			var scope := StringName(params.get("scope", "indicator"))
 			var target := StringName(params.get("target", ""))
@@ -80,11 +133,14 @@ static func cues(events: Array, sim: Simulation, labels: Dictionary = {}) -> Arr
 					modifier = entry
 			if modifier == null:
 				continue
-			var number := "×1" if scope == Modifier.SCOPE_SPECIAL else TextFormatter.signed(modifier.value)
+			var value := float(params.get("value", modifier.value))
+			var number := "×1" if scope == Modifier.SCOPE_SPECIAL else TextFormatter.amount_text(target, value, true)
 			if scope != Modifier.SCOPE_SPECIAL and modifier.op == Modifier.Op.MUL:
-				number = "×" + TextFormatter.fmt(modifier.value)
+				number = "×" + TextFormatter.fmt(value)
 			if scope != Modifier.SCOPE_SPECIAL and modifier.op == Modifier.Op.OVERRIDE:
-				number = "=" + TextFormatter.fmt(modifier.value)
+				number = "=" + TextFormatter.fmt(value)
+			if params.has("extended_by"):
+				number = "+%d 回合" % params["extended_by"]
 			cue.merge({"key": "%s:%s" % [scope, target], "text": number, "modifier": true,
 				"hint": TextFormatter.modifier_target(labels, scope, target), "color": UiTheme.ACCENT})
 		else:
@@ -110,22 +166,32 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 	var number := Label.new()
 	number.text = text
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	number.add_theme_font_size_override("font_size", int(source.get("font_size", 16)))
-	number.add_theme_font_override("font", ImpactText.NUMBER_FONT)
-	number.add_theme_color_override("font_color", ImpactText.GOLD)
-	number.add_theme_color_override("font_outline_color", Color.WHITE)
-	number.add_theme_constant_override("outline_size", 4)
+	var linked := bool(cue.get("linked", false))
+	number.add_theme_font_size_override("font_size", 26 if linked else int(source.get("font_size", 16)))
+	number.add_theme_font_override("font", UiTheme.ledger_font() if text.contains("回合") or text.contains("百分点") else ImpactText.NUMBER_FONT)
+	number.add_theme_color_override("font_color", Color("ffe296") if linked else ImpactText.GOLD)
+	number.add_theme_color_override("font_outline_color", UiTheme.INK if linked else Color.WHITE)
+	number.add_theme_constant_override("outline_size", 7 if linked else 4)
 	number.set_meta("effect_key", cue["key"])
 	add_child(number)
 	number.global_position = source.get("position", origin.get("fallback", get_global_rect().get_center()))
 	var start := number.position
 	var end := target.get_global_rect().get_center() - global_position - number.get_combined_minimum_size() * 0.5
+	if target is Label:
+		end.x = target.get_global_rect().end.x - global_position.x + 6
 	var bend := (start + end) * 0.5 + Vector2(0, -60)
 	number.pivot_offset = number.get_combined_minimum_size() * 0.5
 	var tween := number.create_tween()
 	number.modulate.a = 0.0
 	if delay > 0:
 		tween.tween_interval(delay)
+		if linked and origin.has("card"):
+			var owner_card: WeakRef = origin["card"]
+			tween.tween_callback(func() -> void:
+				# A rapid next play may have rebuilt the table during the charge.
+				if owner_card.get_ref() == null:
+					number.queue_free()
+			)
 	tween.tween_property(number, "modulate:a", 1.0, 0.06)
 	tween.tween_method(func(t: float) -> void:
 		number.position = start.lerp(bend, t).lerp(bend.lerp(end, t), t)
@@ -134,12 +200,12 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 	# Rapid follow-up cards can rebuild the indicator/badge before arrival.
 	# Capture a weak reference so even invoking the callback is safe.
 	var destination: WeakRef = weakref(target)
-	tween.tween_callback(func() -> void: _pulse(destination.get_ref(), cue["color"]))
+	tween.tween_callback(func() -> void: _pulse(destination.get_ref(), cue["color"], cue))
 	tween.tween_property(number, "modulate:a", 0.0, 0.12)
 	tween.tween_callback(number.queue_free)
 
 
-func _pulse(target: Control, color: Color) -> void:
+func _pulse(target: Control, color: Color, cue: Dictionary = {}) -> void:
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
 	SfxAudio.play(self, &"effect_arrive")
@@ -152,8 +218,12 @@ func _pulse(target: Control, color: Color) -> void:
 	style.set_corner_radius_all(7)
 	pulse.add_theme_stylebox_override("panel", style)
 	add_child(pulse)
-	pulse.global_position = target.global_position - Vector2(5, 3)
-	pulse.size = target.size + Vector2(10, 6)
-	var tween := pulse.create_tween()
-	tween.tween_property(pulse, "modulate:a", 0.0, 0.3)
-	tween.tween_callback(pulse.queue_free)
+	var start := Rect2(target.global_position - global_position - Vector2(5, 3), target.size + Vector2(10, 6))
+	pulse.position = start.position
+	pulse.size = start.size
+	var tween := pulse.create_tween().set_parallel(true)
+	tween.tween_property(pulse, "position", start.position - Vector2(3, 2), PULSE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pulse, "size", start.size + Vector2(6, 4), PULSE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pulse, "modulate:a", 0.0, PULSE_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.chain().tween_callback(pulse.queue_free)
+	arrived.emit(target, cue)

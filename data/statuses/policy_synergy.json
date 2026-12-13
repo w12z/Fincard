@@ -1,7 +1,8 @@
 {
     "id":  "policy_synergy",
     "display_name":  "政策联动",
-    "description":  "每回合第三张牌结算后抽 2 张。",
+    "description":  "每回合第 3 张牌结算后抽 2 张。",
+    "detail": "自动出牌也计入次序。若第 3 张牌刚授予此能力，当次不触发。",
     "rule":  "third_card_draw",
     "amount":  2
 }

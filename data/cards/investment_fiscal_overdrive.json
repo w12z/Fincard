@@ -1,0 +1,23 @@
+{
+  "id": "investment_fiscal_overdrive",
+  "display_name": "国家总动员拨款",
+  "description": "国库集中拨款，停工的厂房与工地重新响起机器的轰鸣。",
+  "card_type": "investment",
+  "rarity": "legendary",
+  "art_id": "route_fiscal_public_private_investment",
+  "cost": 0,
+  "political_cost": 2,
+  "effects": [
+    {
+      "kind": "spend_budget_scale",
+      "params": {
+        "max_spend": 10,
+        "step": 2,
+        "growth_per_unit": 0.3,
+        "duration": 3,
+        "confidence_per_unit": 1.5,
+        "source": "国家总动员拨款"
+      }
+    }
+  ]
+}

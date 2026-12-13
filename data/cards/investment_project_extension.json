@@ -1,0 +1,27 @@
+{
+  "id": "investment_project_extension",
+  "display_name": "重点项目续建",
+  "description": "在原有工程队伍与施工设备基础上追加配套工段，让在建项目不必推倒重来即可延续产出。",
+  "card_type": "investment",
+  "rarity": "rare",
+  "art_id": "starter_infrastructure",
+  "cost": 3,
+  "political_cost": 1,
+  "effects": [
+    {
+      "kind": "extend_modifiers",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "positive_only": true,
+        "amount": 1
+      }
+    },
+    {
+      "kind": "draw_cards",
+      "params": {
+        "count": 1
+      }
+    }
+  ]
+}

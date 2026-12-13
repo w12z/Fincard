@@ -1,39 +1,37 @@
 {
-    "rarity":  "legendary",
-    "id":  "arcadia_cab_braintrust",
-    "display_name":  "塞琳",
-    "description":  "潜在回合增长率 +0.1，任命时市场信心 +2，稀有奖励权重 +3。",
-    "modifiers":  [
-                      {
-                          "kind":  "apply_modifier",
-                          "params":  {
-                                         "scope":  "coefficient",
-                                         "target":  "gdp_auto",
-                                         "op":  "add",
-                                         "value":  0.1,
-                                         "duration":  -1,
-                                         "source":  "塞琳"
-                                     }
-                      },
-                      {
-                          "kind":  "adjust_indicator",
-                          "params":  {
-                                         "target":  "confidence",
-                                         "amount":  2
-                                     }
-                      },
-                      {
-                          "kind":  "apply_modifier",
-                          "params":  {
-                                         "scope":  "reward",
-                                         "target":  "rare",
-                                         "value":  3,
-                                         "duration":  -1,
-                                         "source":  "塞琳"
-                                     }
-                      }
-                  ],
-    "triggers":  [
-
-                 ]
+  "rarity": "legendary",
+  "id": "arcadia_cab_braintrust",
+  "display_name": "塞琳",
+  "description": "潜在增长率 +0.2 个百分点，任命时市场信心 +5，稀有奖励权重 +3。",
+  "modifiers": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.2,
+        "duration": -1,
+        "source": "塞琳"
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 5
+      }
+    },
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "reward",
+        "target": "rare",
+        "value": 3,
+        "duration": -1,
+        "source": "塞琳"
+      }
+    }
+  ],
+  "triggers": []
 }

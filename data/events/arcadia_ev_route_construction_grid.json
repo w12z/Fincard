@@ -1,0 +1,15 @@
+{
+  "id": "arcadia_ev_route_construction_grid",
+  "title": "大坝合龙与电网并网",
+  "act": "第四幕 · 公共建设",
+  "art_id": "arcadia_ev_recovery_support",
+  "requires_route": "construction",
+  "description": "横跨主河道的发电大坝终于合龙，成排输电铁塔点亮了沉寂多年的工业带。沿线钢厂、水泥厂与货运铁路陆续恢复满班。",
+  "effects": [
+    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 5, "percent": true } },
+    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
+    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+  ],
+  "set_flags": ["story_grid_completed"],
+  "story_log": "超级水电与干线铁路正式投运，成为阿卡迪亚工业复兴的脊梁。"
+}

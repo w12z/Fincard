@@ -1,5 +1,7 @@
 {
   "id": "arcadia_ev_credit_freeze", "title": "信贷冻结",
+  "act": "第二幕 · 百日抢险",
+  "story_log": "信贷收缩冲击实体企业，救济与重整刻不容缓。",
   "description": "银行收紧贷款，企业融资中断。工厂削减产能，大批工人失业。",
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -7, "percent": true } },

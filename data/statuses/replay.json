@@ -1,7 +1,7 @@
 {
     "id":  "replay",
     "display_name":  "重放",
-    "description":  "下一张从手牌打出的卡牌免费额外打出一次（正常触发相关效果），然后消耗此效果。",
+    "description":  "本回合下一张从手牌打出的牌免费再打一次，消耗 1 层。",
     "rule":  "repeat_next_card",
     "stackable":  true
 }

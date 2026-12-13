@@ -1,7 +1,8 @@
 {
     "id":  "construction_repayment",
     "display_name":  "项目回款",
-    "description":  "每回合打出第二张投资与援助类卡牌后，财政预算 +2（每回合限一次）。",
+    "description":  "每回合打出第 2 张投资牌后，预算 +2。",
+    "detail": "自动打出的投资牌也计入，使用外援不计。",
     "rule":  "second_investment_budget",
     "amount":  2,
     "start_next_turn":  true

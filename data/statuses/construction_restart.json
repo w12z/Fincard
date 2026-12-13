@@ -1,7 +1,8 @@
 {
     "id":  "construction_restart",
     "display_name":  "国家复工",
-    "description":  "每回合第二张投资与援助类卡牌预算成本 -2，最低为 0。",
+    "description":  "每回合第 2 张投资牌少花 2 预算，最低为 0。",
+    "detail": "自动打出的投资牌也计入，费用为 0 时优惠不顺延。",
     "rule":  "second_investment_discount",
     "amount":  2,
     "start_next_turn":  true

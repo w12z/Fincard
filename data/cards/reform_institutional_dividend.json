@@ -1,0 +1,34 @@
+{
+  "id": "reform_institutional_dividend",
+  "display_name": "制度红利汇编",
+  "description": "历次分散通过的法案与机构改革终于在统一法典下相互衔接，化作支撑长远发展的制度底座。",
+  "card_type": "reform",
+  "rarity": "legendary",
+  "art_id": "special_national_strategy",
+  "once_per_run": true,
+  "cost": 3,
+  "political_cost": 2,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.1,
+        "duration": -1,
+        "source": "制度红利汇编",
+        "scale_by": "enacted_reforms",
+        "per_unit": 0.1,
+        "cap": 0.4
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 6
+      }
+    }
+  ]
+}

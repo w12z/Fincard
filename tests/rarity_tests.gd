@@ -219,7 +219,7 @@ func _test_ui() -> void:
 	var text := ""
 	for child in ui._meeting_page.content.get_children():
 		if child is Label or child is RichTextLabel:
-			text += child.text
+			text += child.plain_text if child is ImpactText else child.text
 	_expect("普通 5" in text and "稀有 2" in text and "传奇 1" in text, "Annual modal shows effective rarity weights")
 	ui._reward_group_index = 0
 	ui._overlay_signature = GameUI.UNSET_SIGNATURE
@@ -229,6 +229,8 @@ func _test_ui() -> void:
 			_check_card_colors(choice, choice.preview_card)
 			_expect(choice._styles["normal"].border_color == UiTheme.rarity_color(choice.preview_card.rarity), "Reward cards use rarity-colored edges")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	controller.simulation.state.hand.assign([&"special_national_strategy", &"reform_emergency_authority", &"reform_research_network", &"example_card"])
 	ui._render()
 	for i in 4:

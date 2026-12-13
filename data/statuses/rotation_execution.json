@@ -1,7 +1,8 @@
 {
     "id":  "rotation_execution",
     "display_name":  "轮值执行",
-    "description":  "每回合同时打出过投资与援助类卡牌和政策牌后，政治行动点 +1（每回合限一次）。",
+    "description":  "每回合打出投资牌和政策牌各 1 张后，政治点 +1。每回合限 1 次。",
+    "detail": "顺序不限，自动出牌也计入。",
     "rule":  "all_types_refund",
     "amount":  1,
     "start_next_turn":  true

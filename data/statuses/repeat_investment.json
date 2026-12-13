@@ -1,6 +1,7 @@
 {
     "id":  "repeat_investment",
     "display_name":  "集中验收",
-    "description":  "下一张从手牌打出的投资与援助类卡牌免费额外打出一次（正常触发相关效果）。",
+    "description":  "下一张从手牌打出的投资牌免费再打 1 次。不可叠加。",
+    "detail": "重打计入出牌数和投资牌数。只免出牌费用，牌内的预算投入仍会结算。",
     "rule":  "repeat_next_investment"
 }

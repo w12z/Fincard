@@ -15,10 +15,19 @@ func _init() -> void:
 	name = "DependencyThumbnail"
 	custom_minimum_size = Vector2(280, 230)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "经济关系图（实时）\n点击查看指标关系与变动拆解。"
-	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var border := UiTheme.ACCENT if state in ["hover", "pressed", "focus"] else UiTheme.PANEL_BORDER
-		add_theme_stylebox_override(state, UiTheme.panel_style(Color("f7faff"), border, 10, 2 if state in ["hover", "pressed", "focus"] else 1, 0))
+	tooltip_text = "经济关系图"
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var hovered: bool = state in ["hover", "pressed", "focus"]
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.99, 0.97, 0.94, 0.68 if hovered else 0.42)
+		style.border_color = UiTheme.BRASS if hovered else Color(UiTheme.PRUSSIAN.r, UiTheme.PRUSSIAN.g, UiTheme.PRUSSIAN.b, 0.48)
+		style.set_border_width_all(0)
+		style.border_width_left = 3 if hovered else 2
+		style.corner_radius_top_left = 2
+		style.corner_radius_top_right = 14
+		style.corner_radius_bottom_right = 4
+		style.corner_radius_bottom_left = 10
+		add_theme_stylebox_override(state, style)
 	resized.connect(queue_redraw)
 
 
@@ -26,6 +35,14 @@ func render(data: Dictionary) -> void:
 	graph = data
 	disabled = graph["nodes"].is_empty()
 	queue_redraw()
+
+
+func _get_tooltip(at_position: Vector2) -> String:
+	for node: Dictionary in graph["nodes"]:
+		var rect: Rect2 = node_rects.get(node["id"], Rect2())
+		if rect.has_point(at_position):
+			return "%s  %s\n%s" % [node["title"], node["value"], node["body"]]
+	return tooltip_text
 
 
 func highlight_changes(ids: Dictionary) -> void:
@@ -41,8 +58,8 @@ func highlight_changes(ids: Dictionary) -> void:
 
 func _draw() -> void:
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(12, 24), "经济关系图", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.ACCENT_DARK)
-	draw_string(font, Vector2(size.x - 42, 23), "实时", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiTheme.MUTED)
+	draw_string(font, Vector2(14, 27), "增长传导", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UiTheme.INK)
+	draw_string(font, Vector2(size.x - 74, 27), "明细  ↗", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, UiTheme.ACCENT_DARK)
 	node_rects.clear()
 	if graph["nodes"].is_empty():
 		draw_string(font, Vector2(15, size.y / 2), "完成选择后显示", HORIZONTAL_ALIGNMENT_CENTER, size.x - 30, 13, UiTheme.MUTED)
@@ -57,17 +74,17 @@ func _draw() -> void:
 			inputs.append(node)
 		elif node["kind"] == "output":
 			outputs.append(node)
-	var node_width := (size.x - 54) / 3
-	var top := 42.0
-	var height := size.y - 74
+	var node_width := 76.0
+	var top := 44.0
+	var height := size.y - 56
 	for nodes: Array in [inputs, outputs]:
 		for index in nodes.size():
 			var node: Dictionary = nodes[index]
 			var step := height / maxf(nodes.size(), 4)
 			var y := top + (height - nodes.size() * step) / 2 + index * step
-			var x := 10.0 if node["kind"] == "input" else size.x - node_width - 10
-			node_rects[node["id"]] = Rect2(x, y, node_width, minf(35, step - 5))
-	var hub_rect := Rect2((size.x - node_width) / 2, top + height / 2 - 23, node_width, 46)
+			var x := 12.0 if node["kind"] == "input" else size.x - node_width - 12
+			node_rects[node["id"]] = Rect2(x, y, node_width, step)
+	var hub_rect := Rect2(size.x / 2 - 32, top + height / 2 - 32, 64, 64)
 	node_rects["growth"] = hub_rect
 	for edge: Dictionary in graph["edges"]:
 		if not node_rects.has(edge["from"]) or not node_rects.has(edge["to"]):
@@ -80,18 +97,24 @@ func _draw() -> void:
 		var handle := (b.x - a.x) * 0.5
 		curve.add_point(a, Vector2.ZERO, Vector2(handle, 0))
 		curve.add_point(b, Vector2(-handle, 0), Vector2.ZERO)
-		var color := DependencyCanvas.effect_color(float(edge.get("effect", 0)))
-		draw_polyline(curve.get_baked_points(), color, 1.3, true)
-		draw_colored_polygon(PackedVector2Array([b, b + Vector2(-4, -3), b + Vector2(-4, 3)]), color)
+		var effect := float(edge.get("effect", 0))
+		var color := UiTheme.MUTED if is_zero_approx(effect) else (UiTheme.ACCENT if effect > 0 else UiTheme.BRASS)
+		var active := _changed.has(edge["from"]) or _changed.has(edge["to"])
+		var strength := _strength if active else 0.0
+		draw_polyline(curve.get_baked_points(), Color(color, 0.55 + strength * 0.45), 1.6 + strength * 1.6, true)
+		draw_colored_polygon(PackedVector2Array([b, b + Vector2(-6, -4), b + Vector2(-6, 4)]), color)
 	for node: Dictionary in inputs + outputs + ([hub] if not hub.is_empty() else []):
 		var rect: Rect2 = node_rects[node["id"]]
-		var color := UiTheme.ACCENT_DARK if node["kind"] == "input" else (Color("7850af") if node["kind"] == "hub" else Color("16836b"))
-		draw_style_box(UiTheme.panel_style(Color.WHITE, color, 4, 1, 0), rect)
-		var title: String = {"growth": "增长率", "next_gdp": "GDP", "next_inflation": "通胀", "next_unemployment": "失业率", "next_confidence": "信心"}.get(node["id"], node["title"])
-		var value := String(node.get("short_value", node["value"]))
-		var tight := rect.size.y < 30
-		draw_string(font, rect.position + Vector2(4, 10 if tight else 12), title, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 8, 9 if tight else 10, color)
-		draw_string(ImpactText.NUMBER_FONT, rect.position + Vector2(4, 21 if tight else (26 if rect.size.y < 40 else 34)), value, HORIZONTAL_ALIGNMENT_LEFT, rect.size.x - 8, 10 if tight else 11, ImpactText.GOLD)
-		if _changed.has(node["id"]) and _strength > 0:
-			draw_style_box(UiTheme.panel_style(Color.TRANSPARENT, Color(0.06, 0.62, 0.73, _strength), 6, 2, 0), rect.grow(2))
-	draw_string(font, Vector2(12, size.y - 12), "点击放大查看  ↗", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, UiTheme.ACCENT_DARK)
+		var center := rect.get_center()
+		var strength := _strength if _changed.has(node["id"]) else 0.0
+		if node["kind"] == "hub":
+			draw_circle(center, 32, UiTheme.ACCENT_DARK, true, -1, true)
+			draw_circle(center, 28, UiTheme.BRASS.lightened(0.32), false, 1 + strength * 2, true)
+			draw_string(font, center + Vector2(-17, 6), "增长", HORIZONTAL_ALIGNMENT_LEFT, -1, 17, UiTheme.BONE)
+			continue
+		var input: bool = node["kind"] == "input"
+		var title: String = {"growth_bounds": "上下限", "next_gdp": "GDP", "next_inflation": "通胀", "next_unemployment": "失业率", "next_confidence": "信心"}.get(node["id"], node["title"])
+		var pos := Vector2(rect.position.x + (0 if input else 7), center.y + 5).round()
+		if strength > 0:
+			draw_rect(rect.grow(-2), Color(UiTheme.BRASS, 0.18 * strength))
+		draw_string(font, pos, title, HORIZONTAL_ALIGNMENT_LEFT, 74, 16, UiTheme.INK)

@@ -1,21 +1,19 @@
 {
-    "rarity":  "common",
-    "id":  "arcadia_cab_treasury",
-    "display_name":  "凯恩",
-    "description":  "统筹财政资金，每财年预算收入永久 +4。",
-    "modifiers":  [
-                      {
-                          "kind":  "apply_modifier",
-                          "params":  {
-                                         "scope":  "fiscal",
-                                         "target":  "annual_income",
-                                         "value":  4,
-                                         "duration":  -1,
-                                         "source":  "凯恩"
-                                     }
-                      }
-                  ],
-    "triggers":  [
-
-                 ]
+  "rarity": "common",
+  "id": "arcadia_cab_treasury",
+  "display_name": "凯恩",
+  "description": "统筹财政资金，每财年预算收入永久 +8。",
+  "modifiers": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "fiscal",
+        "target": "annual_income",
+        "value": 8,
+        "duration": -1,
+        "source": "凯恩"
+      }
+    }
+  ],
+  "triggers": []
 }

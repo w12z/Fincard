@@ -174,6 +174,11 @@ func _test_ui() -> void:
 	for id in ["growth", "interest_rate", "budget", "political_capital"]:
 		_expect(not ui._forecast.text.contains("[url=waterfall:" + id + "]"), "Rows without an indicator waterfall are not misleading links")
 	# Exercise RichTextLabel's real metadata hit-testing, including wrapped rows.
+	var details: Button = ui.find_child("ForecastDetails", true, false)
+	_expect(not ui._forecast.is_visible_in_tree(), "Detailed figures start collapsed")
+	details.button_pressed = true
+	await _settle(ui)
+	_expect(ui._forecast.is_visible_in_tree(), "Expanding the forecast exposes exact values")
 	var gdp_offset := ui._forecast.get_parsed_text().find("国内生产总值")
 	var line := ui._forecast.get_character_line(gdp_offset)
 	var point := ui._forecast.global_position + Vector2(18, ui._forecast.get_line_offset(line) + ui._forecast.get_line_height(line) / 2)
@@ -187,6 +192,7 @@ func _test_ui() -> void:
 	await _settle(ui)
 	_expect(ui._calculation_map.overlay.visible and ui._calculation_map._focus == "gdp" and ui._calculation_map.waterfall.visible, "Clicking the actual GDP forecast text opens its waterfall")
 	ui._calculation_map.close_map()
+	details.button_pressed = false
 	ui._calculation_map.show_overview()
 	await _settle(ui)
 	var sim := controller.simulation
@@ -195,6 +201,13 @@ func _test_ui() -> void:
 	sim.state.hand.assign([&"starter_small_business", &"starter_training", &"policy_agenda_sorting", &"arcadia_relief_dole"])
 	ui._render()
 	var before := ForecastChange.capture(sim)
+	var preview_card: CardButton = ui._hand_box.get_child(0)
+	preview_card.mouse_entered.emit()
+	await _settle(ui)
+	_expect(ui._forecast_change.visible and ui._forecast_change.data.is_empty(), "Preview is distinct from a committed comparison")
+	_expect(ui._hover_next != null and sim.state.budget == 100 and sim.state.hand.size() == 4, "Hover forecasts without spending or playing the card")
+	preview_card.mouse_exited.emit()
+	_expect(not ui._forecast_change.visible and ui._hover_next == null, "Leaving restores the unplayed forecast")
 	ui._hand_box.get_child(0).pressed.emit()
 	await _settle(ui)
 	_expect(ui._forecast_change.visible and ui._forecast_change.data["card_id"] == &"starter_small_business", "Actual hand-button path displays a comparison after its animation")

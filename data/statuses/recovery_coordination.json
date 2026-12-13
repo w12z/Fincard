@@ -1,7 +1,8 @@
 {
     "id":  "recovery_coordination",
     "display_name":  "复苏统筹",
-    "description":  "每回合打出第三张牌后，财政预算 +2（每回合限一次）。",
+    "description":  "每回合打出第 3 张牌后，预算 +2。",
+    "detail": "自动出牌也计入次序。",
     "rule":  "third_card_budget",
     "amount":  2,
     "start_next_turn":  true

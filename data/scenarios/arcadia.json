@@ -37,6 +37,8 @@
     "arcadia_ev_market_flourish"
   ],
   "scheduled_events": [
+    { "turn": 5, "event": "arcadia_ev_margin_boom" },
+    { "turn": 11, "event": "arcadia_ev_central_bank_debate" },
     { "turn": 16, "phase": "turn_end", "event": "arcadia_ev_black_thursday" },
     { "turn": 17, "event": "arcadia_ev_market_stabilization" },
     { "turn": 18, "event": "arcadia_ev_bank_panic" },
@@ -45,7 +47,13 @@
     { "turn": 21, "event": "arcadia_ev_recovery_plan" },
     { "turn": 24, "phase": "turn_end", "event": "arcadia_ev_recovery_direction" },
     { "turn": 25, "event": "arcadia_ev_recovery_institutions" },
+    { "turn": 27, "route": "construction", "event": "arcadia_ev_route_construction_audit" },
+    { "turn": 27, "route": "employment", "event": "arcadia_ev_route_employment_wages" },
+    { "turn": 27, "route": "fiscal", "event": "arcadia_ev_route_fiscal_deadlock" },
     { "turn": 29, "event": "arcadia_ev_recovery_support" },
+    { "turn": 31, "route": "construction", "event": "arcadia_ev_route_construction_grid" },
+    { "turn": 31, "route": "employment", "event": "arcadia_ev_route_employment_revival" },
+    { "turn": 31, "route": "fiscal", "event": "arcadia_ev_route_fiscal_bonds" },
     { "turn": 33, "event": "arcadia_ev_recovery_mobilization" }
   ],
   "recovery_routes": {
@@ -79,5 +87,88 @@
       { "indicator": "unemployment", "comparator": "ge", "value": 30 },
       { "indicator": "gdp", "comparator": "le", "value": 70 }
     ]
-  }
+  },
+  "endings": [
+    {
+      "id": "arcadia_win_overheated",
+      "outcome": "won",
+      "priority": 20,
+      "conditions": [{ "indicator": "inflation", "comparator": "ge", "value": 8 }],
+      "title": "炽热引擎下的险胜",
+      "subtitle": "高速复苏伴随物价攀升",
+      "epilogue": "阿卡迪亚的烟囱与港湾重新忙碌起来，产出与就业跨越了目标线；但多年猛药推高了物价账单，街市抱怨声仍在提醒下一届内阁：真正的稳定才刚刚开始。"
+    },
+    {
+      "id": "arcadia_win_construction",
+      "outcome": "won",
+      "priority": 10,
+      "requires_route": "construction",
+      "title": "钢筋与大坝的新纪元",
+      "subtitle": "公共建设路线 · 阿卡迪亚复兴",
+      "epilogue": "一座座水电站、干线公路与工业港把阿卡迪亚从大萧条的泥沼中拽了出来。工程不仅吸纳了数百万失业者，更为下一个十年的实体腾飞打下坚固地基。"
+    },
+    {
+      "id": "arcadia_win_employment",
+      "outcome": "won",
+      "priority": 10,
+      "requires_route": "employment",
+      "title": "灶火与尊严的归来",
+      "subtitle": "就业与消费路线 · 阿卡迪亚复兴",
+      "epilogue": "当普通工人重新领回体面的周薪、失去生计的家庭拿到社会保障，冷清多年的百货柜台和农贸市集再次挤满人群。内需拉动的复苏让阿卡迪亚走出了寒冬。"
+    },
+    {
+      "id": "arcadia_win_fiscal",
+      "outcome": "won",
+      "priority": 10,
+      "requires_route": "fiscal",
+      "title": "有度有节的财政协奏",
+      "subtitle": "财政动员路线 · 阿卡迪亚复兴",
+      "epilogue": "财税调度、公债信用与跨部门协调在大危机中经受住了考验。阿卡迪亚不仅按期达成经济复兴目标，还确立了现代宏观财政治理的制度样板。"
+    },
+    {
+      "id": "arcadia_win_default",
+      "outcome": "won",
+      "priority": 0,
+      "title": "渡过长夜的联邦",
+      "subtitle": "经济目标如期达成",
+      "epilogue": "历经股灾崩盘、银行风波与漫长调整，阿卡迪亚联邦的生产、就业与市场信心终于重返正轨。这段危机岁月，成为新经济秩序的起点。"
+    },
+    {
+      "id": "arcadia_loss_deflation",
+      "outcome": "lost",
+      "priority": 10,
+      "requires_loss_reason": "loss_condition",
+      "conditions": [{ "indicator": "inflation", "comparator": "le", "value": -12 }],
+      "title": "冰封的通缩深渊",
+      "subtitle": "物价持续下跌 · 经济失速",
+      "epilogue": "商品跌价却无人敢买，企业纷纷削减产能与裁员，债务实际负担越滚越大。整座城市仿佛陷入冰封，复苏计划在寒流中中断。"
+    },
+    {
+      "id": "arcadia_loss_hyperinflation",
+      "outcome": "lost",
+      "priority": 10,
+      "requires_loss_reason": "loss_condition",
+      "conditions": [{ "indicator": "inflation", "comparator": "ge", "value": 18 }],
+      "title": "失控的纸币狂潮",
+      "subtitle": "恶性通胀 · 信用坍塌",
+      "epilogue": "过度刺激与货币失锚让日用品价格一日三涨，市民提着成捆钞票也买不回一袋面粉。社会信心彻底溃散，内阁被迫提前总辞。"
+    },
+    {
+      "id": "arcadia_loss_deadline",
+      "outcome": "lost",
+      "priority": 10,
+      "requires_loss_reason": "deadline",
+      "title": "未竟的五年答卷",
+      "subtitle": "任期届满 · 目标未达",
+      "epilogue": "五年任期走到了终点，街头虽比崩盘之初略见起色，但产值、就业与信心仍有指标未能越过复兴门槛。选民与议会将改革的接力棒交给了后来者。"
+    },
+    {
+      "id": "arcadia_loss_depression",
+      "outcome": "lost",
+      "priority": 0,
+      "title": "大萧条的阴影",
+      "subtitle": "经济危机全面失控",
+      "epilogue": "工厂熄火、失业长队一眼望不到头，信心指数跌穿底线。阿卡迪亚未能撑过最黑暗的冬天，现行复兴计划宣告终止。"
+    }
+  ]
 }

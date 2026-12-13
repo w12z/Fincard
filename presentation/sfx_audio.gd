@@ -9,6 +9,8 @@ const SOUNDS := {
 	&"ui_click": "res://assets/audio/sfx/ui_click.wav",
 	&"card_play": "res://assets/audio/sfx/card_play.wav",
 	&"effect_arrive": "res://assets/audio/sfx/effect_arrive.wav",
+	&"chain_tick": "res://assets/audio/sfx/effect_arrive.wav",
+	&"chain_hit": "res://assets/audio/sfx/turn_settle.wav",
 	&"turn_settle": "res://assets/audio/sfx/turn_settle.wav",
 	&"reward_gain": "res://assets/audio/sfx/reward_gain.wav",
 	&"event_alert": "res://assets/audio/sfx/event_alert.wav",
@@ -16,6 +18,7 @@ const SOUNDS := {
 	&"defeat": "res://assets/audio/sfx/defeat.wav",
 }
 const COOLDOWN_MS := {&"ui_click": 60, &"card_play": 65, &"effect_arrive": 280,
+	&"chain_tick": 65, &"chain_hit": 160,
 	&"turn_settle": 200, &"reward_gain": 140, &"event_alert": 450,
 	&"victory": 1200, &"defeat": 1200}
 const CHANNELS := 6
@@ -59,10 +62,10 @@ func _attach(root_ref: WeakRef) -> void:
 	root.add_child(self)
 
 
-static func play(context: Node, id: StringName) -> void:
+static func play(context: Node, id: StringName, pitch: float = 1.0) -> void:
 	var audio := ensure(context)
 	if audio != null:
-		audio.play_sound(id)
+		audio.play_sound(id, true, pitch)
 
 
 static func play_events(context: Node, events: Array) -> void:
@@ -142,7 +145,7 @@ func _click_after_action(frame: int) -> void:
 		play_sound(&"ui_click", false)
 
 
-func play_sound(id: StringName, semantic: bool = true) -> bool:
+func play_sound(id: StringName, semantic: bool = true, pitch: float = 1.0) -> bool:
 	if not _streams.has(id) or _streams[id] == null:
 		return false
 	if semantic:
@@ -166,6 +169,7 @@ func play_sound(id: StringName, semantic: bool = true) -> bool:
 		for player in _players:
 			player.stop()
 	free.stream = _streams[id]
+	free.pitch_scale = pitch
 	free.volume_db = linear_to_db(maxf(volume, 0.0001))
 	free.play()
 	_last_played[id] = now

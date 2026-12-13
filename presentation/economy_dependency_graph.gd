@@ -151,6 +151,8 @@ static func _output(sim: Simulation, branch: Dictionary, key: String, rect: Rect
 	var suffix := EconomyCalculation.suffix(String(branch["key"]))
 	var node := _node(key, "预测" + String(branch["title"]), TextFormatter.fmt(branch["future"]) + suffix, "净变化 " + TextFormatter.signed(branch["value"]) + " " + EconomyCalculation.unit(branch["key"]), rect, "output", details(branch))
 	node["body_color"] = EconomyForecast.change_color(sim, branch["indicator"], branch["current"], branch["future"])
+	node["delta_value"] = float(branch["value"])
+	node["future_value"] = float(branch["future"])
 	return node
 
 

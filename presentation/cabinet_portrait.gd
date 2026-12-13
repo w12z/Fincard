@@ -12,21 +12,30 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	rarity = cabinet.rarity
 	rarity_text = "［%s］" % TextFormatter.rarity_name(labels, rarity)
 	theme_type_variation = "CabinetPortrait"
-	custom_minimum_size = Vector2(68, 68)
+	custom_minimum_size = Vector2(54, 54)
 	mouse_default_cursor_shape = Control.CURSOR_HELP
 	var backgrounds := {
-		"normal": Color("233348"),
-		"hover": Color("304560"),
-		"pressed": Color("304560"),
+		"normal": Color("faf5ea"),
+		"hover": Color("ffffff"),
+		"pressed": Color("f2e8d6"),
 		"focus": Color(0, 0, 0, 0),
 	}
 	for state in backgrounds:
-		var color := UiTheme.rarity_color(rarity).lightened(0.18 if state == "normal" else 0.35)
-		var style := UiTheme.panel_style(backgrounds[state], color, 9, 5 if state == "normal" else 6, 0)
-		style.shadow_color = Color(color, 0.4 if state == "normal" else 0.6)
-		style.shadow_size = 4 if state == "normal" else 6
-		style.shadow_offset = Vector2.ZERO
+		var color := UiTheme.rarity_color(rarity).lightened(0.22 if state == "normal" else 0.36)
+		var style := UiTheme.asymmetric_panel_style(backgrounds[state], color, 5 if state == "normal" else 6, 0, 0)
+		style.corner_radius_top_left = 4
+		style.corner_radius_top_right = 12
+		style.corner_radius_bottom_right = 5
+		style.corner_radius_bottom_left = 10
+		style.shadow_color = Color(color, 0.45 if state == "normal" else 0.65)
+		style.shadow_size = 5 if state == "normal" else 7
+		style.shadow_offset = Vector2(1, 2)
 		add_theme_stylebox_override(state, style)
+	pivot_offset = Vector2(27, 27)
+	var tilt := -0.032 if (abs(hash(String(cabinet.id))) % 2 == 0) else 0.028
+	rotation = tilt
+	mouse_entered.connect(func() -> void: create_tween().tween_property(self, "rotation", 0.0, 0.14))
+	mouse_exited.connect(func() -> void: create_tween().tween_property(self, "rotation", tilt, 0.14))
 	var lines := PackedStringArray([cabinet.display_name])
 	for effect in cabinet.modifiers:
 		lines.append("· " + TextFormatter.effect_text(labels, effect))
@@ -35,10 +44,10 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	tooltip_text = "\n".join(lines)
 	portrait = TextureRect.new()
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	portrait.offset_left = 7
-	portrait.offset_top = 7
-	portrait.offset_right = -7
-	portrait.offset_bottom = -7
+	portrait.offset_left = 6
+	portrait.offset_top = 6
+	portrait.offset_right = -6
+	portrait.offset_bottom = -6
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE

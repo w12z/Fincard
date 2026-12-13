@@ -43,8 +43,12 @@ func _test_font_and_license() -> void:
 	var texts: Array[String] = []
 	for scenario: ScenarioDef in controller.scenarios.values():
 		texts.append(scenario.description)
+		for ending: EndingDef in scenario.endings:
+			texts.append(ending.title + ending.subtitle + ending.epilogue)
 	for event: EconomyEventDef in controller.events.values():
-		texts.append(event.title + event.description)
+		texts.append(event.title + event.act + event.description + event.story_log)
+		for choice: EventChoice in event.choices:
+			texts.append(choice.label + choice.story_log)
 	for card: CardDef in controller.cards.values():
 		texts.append(card.description)
 	for status: StatusDef in controller.statuses.values():
@@ -75,7 +79,7 @@ func _test_mixed_previews() -> void:
 		var stories := _stories(panel)
 		_expect(stories.size() == 1 and stories[0].text == card.description, "Hand and played-card previews isolate exact authored prose")
 		var text := _all_text(panel)
-		_expect(text.count(card.description) == 1 and text.contains("潜在回合增长率"), "Preview preserves both story and effects without duplication")
+		_expect(text.count(card.description) == 1 and text.contains("潜在增长率 +0.6 个百分点"), "Preview preserves both story and effects without duplication")
 		var rule := panel.find_child("Description", true, false) as ImpactText
 		_expect(rule != null and not rule.plain_text.contains(card.description) and rule.get_theme_font("bold_font") == ImpactText.NUMBER_FONT, "Effect rules retain numeric emphasis independently of prose")
 		panel.free()

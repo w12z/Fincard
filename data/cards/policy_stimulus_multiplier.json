@@ -1,0 +1,26 @@
+{
+  "id": "policy_stimulus_multiplier",
+  "display_name": "政策乘数效应",
+  "description": "多项法令在同一财季陆续出台，行政体系与社会预期顺势拧成一股绳，放大政策红利。",
+  "card_type": "policy",
+  "rarity": "rare",
+  "art_id": "policy_coalition_negotiation",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.2,
+        "duration": 3,
+        "source": "政策乘数效应",
+        "scale_by": "policies_played_this_turn",
+        "per_unit": 0.3,
+        "cap": 1.4
+      }
+    }
+  ]
+}

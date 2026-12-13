@@ -84,8 +84,8 @@ func _test_content() -> void:
 		for ids in scenario.groups.values():
 			for id in ids:
 				_expect(controller.groups.has(id), "Missing scenario group %s" % id)
-	_expect(controller.events.size() == 26, "All 26 events must load without duplicate IDs")
-	_expect(controller.cards.size() == 79, "All 79 cards must load")
+	_expect(controller.events.size() == 36, "All 36 events must load without duplicate IDs")
+	_expect(controller.cards.size() == 87, "All 87 cards must load")
 	_expect(controller.statuses.size() == 30, "All 30 special modifier definitions must load")
 	for card: CardDef in controller.cards.values():
 		_expect(card.card_type != &"reform" or card.once_per_run, "Every reform is a one-time law: %s" % card.id)

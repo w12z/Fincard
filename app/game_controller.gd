@@ -59,6 +59,7 @@ func _populate_status_labels() -> void:
 	var special_names: Dictionary = labels.get("special_modifiers", {})
 	var status_descriptions: Dictionary = labels.get("status_descriptions", {})
 	var status_labels: Dictionary = labels.get("statuses", {})
+	var delayed := {}
 	for id in statuses:
 		var definition: StatusDef = statuses[id]
 		var key := String(id)
@@ -66,9 +67,14 @@ func _populate_status_labels() -> void:
 		special_names[key] = definition.display_name
 		status_descriptions[key] = description
 		status_labels[key] = "%s：%s" % [definition.display_name, description]
+		if definition.detail != "":
+			status_labels[key] += "。" + definition.detail
+		if definition.start_next_turn:
+			delayed[key] = true
 	labels["special_modifiers"] = special_names
 	labels["status_descriptions"] = status_descriptions
 	labels["statuses"] = status_labels
+	labels["delayed_statuses"] = delayed
 
 
 func start_run(scenario_id: StringName) -> Array[Event]:

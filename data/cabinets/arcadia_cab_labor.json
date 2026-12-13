@@ -1,11 +1,27 @@
 {
   "rarity": "legendary",
-  "id": "arcadia_cab_labor", "display_name": "薇拉",
-  "description": "每回合结束时市场信心 +1。",
-  "modifiers": [],
+  "id": "arcadia_cab_labor",
+  "display_name": "薇拉",
+  "description": "自然失业率 -0.5，每回合结束时市场信心 +1。",
+  "modifiers": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "natural_unemployment",
+        "op": "add",
+        "value": -0.5,
+        "duration": -1,
+        "source": "薇拉"
+      }
+    }
+  ],
   "triggers": [
-    { "on": "turn_ended", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 1 } }
-    ] }
+    {
+      "on": "turn_ended",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 1 } }
+      ]
+    }
   ]
 }

@@ -31,15 +31,22 @@ func _run() -> void:
 		"else": [{"kind": "gain_budget", "params": {"amount": 3}}]
 	}})
 	var text := TextFormatter.effects_text(labels, [nested, card.effects[1]])
-	_expect("\n    • 若 通货膨胀 < 3：\n        • 财政预算 +1\n        • 政治行动点 +1\n      否则：\n        • 财政预算 +2\n  否则：\n    • 财政预算 +3\n• 国内生产总值 -1%" in text, "Nested branches and multiple branch effects retain distinct indentation levels")
+	_expect("\n    • 若 通货膨胀 < 3%：\n        • 财政预算 +1\n        • 政治行动点 +1\n      否则：\n        • 财政预算 +2\n  否则：\n    • 财政预算 +3\n• 国内生产总值 -1%" in text, "Nested branches and multiple branch effects retain distinct indentation levels")
 	var conditional := Effect.from_dict({"kind": "gain_budget", "params": {"amount": 2}, "condition": {"indicator": "confidence", "comparator": "gt", "value": 40}})
 	_expect(TextFormatter.effects_text(labels, [conditional, card.effects[1]]).begins_with("• 若 市场信心 > 40：\n    财政预算 +2\n• 国内生产总值"), "A condition on one effect must not appear to apply to the next effect")
 	var then_only := Effect.from_dict({"kind": "branch", "params": {"condition": {"indicator": "confidence", "comparator": "gt", "value": 40}, "then": [{"kind": "gain_budget", "params": {"amount": 1}}]}})
 	_expect(TextFormatter.effect_text(labels, then_only) == "若 市场信心 > 40：\n  • 财政预算 +1", "A branch without an else still displays its conditional scope")
 	_expect(TextFormatter.effects_text(labels, []).is_empty(), "An empty effect list produces no placeholder bullets")
 	for definition: CardDef in controller.cards.values():
-		var formatted := TextFormatter.effects_text(labels, definition.effects)
+		var formatted := TextFormatter.effects_text(labels, definition.effects, definition.card_type)
 		_expect(formatted.split("\n• ").size() == definition.effects.size(), "Every independent card effect gets its own top-level bullet: %s" % definition.id)
+	var insurance: CardDef = controller.cards[&"arcadia_recover_fdic"]
+	var detail := TextFormatter.effects_text(labels, insurance.effects)
+	var short_text := TextFormatter.card_face_effects_text(labels, insurance.effects)
+	for version in [detail, short_text]:
+		_expect(version.find("+3") >= 0 and version.find("下回合起") > version.find("+3") and "本回合下一张" in version, "Only the insurance replay is delayed, and it expires each turn")
+	var reserve: CardDef = controller.cards[&"reform_budget_reserve"]
+	_expect("+25 个百分点" in TextFormatter.effects_text(labels, reserve.effects), "Budget retention is a change in percentage points")
 	var ui := GameUI.new()
 	ui.theme = UiTheme.build()
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -56,12 +63,12 @@ func _run() -> void:
 	for frame in 6:
 		await process_frame
 	var button: CardButton = ui._hand_box.get_child(0)
-	var hand_effects := PackedStringArray()
-	for label in button.find_children("*", "RichTextLabel", true, false):
-		if label.get_parsed_text().begins_with("• "):
-			hand_effects.append(label.get_parsed_text())
-			_expect(label.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT, "Branch indentation must not be lost to centered text")
-	_expect("\n".join(hand_effects) == expected, "Hand and full hover preview share the same effect hierarchy")
+	var face := button.find_child("Effects", true, false) as ImpactText
+	_expect(face.horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT, "Branch indentation must not be lost to centered text")
+	_expect(face.get_parsed_text() == "信心 < 45：\n  信心 +10\n否则：信心 +4\nGDP -1%", "The short face separates the two outcomes from the unconditional GDP cost")
+	var combo: CardDef = controller.cards[&"policy_combo_momentum"]
+	var combo_text := TextFormatter.card_face_effects_text(labels, combo.effects)
+	_expect("信心 +0" not in combo_text and "信心 +1" in combo_text and "上限 +5" in combo_text, "Scaled effects show the per-card benefit and limit instead of a zero gain")
 	var preview: Control = button._make_custom_tooltip(button.tooltip_text)
 	_expect(expected in preview.find_child("Description", true, false).get_parsed_text(), "Tooltip retains branch indentation and unconditional effects separately from narrative")
 	for arg in OS.get_cmdline_user_args():

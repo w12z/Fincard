@@ -73,7 +73,9 @@ func _test_normal_turn() -> void:
 	await _wait_settlement()
 	_expect(ui._played_table._cards.is_empty(), "Old played cards clear after numeric settlement")
 	_expect(ui._hand_box.get_child_count() == sim.state.hand.size(), "Only the new hand appears after clearing")
-	_expect(ui._indicator_rows[0]["label"].text.ends_with(TextFormatter.fmt(sim.economy.value(sim.state, &"gdp"))), "Animated numbers agree with actual final state")
+	var gdp := sim.economy.value(sim.state, &"gdp")
+	_expect(ui._indicator_rows[0]["label"].text == TextFormatter.compact_value(&"gdp", gdp), "Animated numbers agree with actual final state")
+	_expect(TextFormatter.fmt(gdp) in ui._indicator_rows[0]["row"].tooltip_text, "Detailed GDP is available without display rounding")
 
 
 func _test_reward_then_meeting() -> void:
@@ -105,7 +107,7 @@ func _test_fixed_event() -> void:
 func _test_modifier_grid() -> void:
 	await _prepare()
 	var sim := controller.simulation
-	for index in 31:
+	for index in 55:
 		var modifier := Modifier.new(StringName("grid_probe_%d" % index), Modifier.Op.ADD, 0.1, -1, &"grid", &"coefficient")
 		sim.state.modifiers.append(modifier)
 	ui._render()
@@ -165,7 +167,7 @@ func _test_sequential_numbers_and_sound() -> void:
 	_expect(ui._turn_settlement.get_child_count() <= 1, "Only one settlement number is flying at a time")
 	await create_timer(0.7).timeout
 	_expect(landed == [&"gdp", &"inflation"] and sounds.size() == 2, "Each changed indicator settles in order with its own sound")
-	_expect(first.text == "GDP：102" and second.text == "通胀：2.5", "Sequential animation lands on exact final values")
+	_expect(first.text == "102" and second.text == "2.5%", "Sequential animation lands on the correct values and units")
 	ui._turn_settlement.clear()
 	ui._turn_settlement.indicator_settled.disconnect(on_landed)
 	audio.sound_played.disconnect(on_sound)

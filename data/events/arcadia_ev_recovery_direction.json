@@ -1,22 +1,26 @@
 {
-    "id":  "arcadia_ev_recovery_direction",
-    "title":  "复苏路线",
-    "description":  "顶住第一波冲击后，紧急救市措施总算遏制住了跌势。内阁必须立刻决定国家接下来的复苏路线。",
-    "choices":  [
-                    {
-                        "label":  "公共建设",
-                        "description":  "连贯投资工程，以降低项目成本、回笼资金和持续扩产恢复经济。",
-                        "recovery_route":  "construction"
-                    },
-                    {
-                        "label":  "就业与消费",
-                        "description":  "先修复就业和信心，再将居民需求转化为增长。",
-                        "recovery_route":  "employment"
-                    },
-                    {
-                        "label":  "财政动员",
-                        "description":  "统筹资金与政治支持，让政策与投资形成合力。",
-                        "recovery_route":  "fiscal"
-                    }
-                ]
+  "id": "arcadia_ev_recovery_direction",
+  "title": "复苏路线",
+  "act": "第三幕 · 路线抉择",
+  "description": "顶住第一波冲击后，紧急救市措施总算遏制住了跌势。内阁必须立刻决定国家接下来的复苏路线。",
+  "choices": [
+    {
+      "label": "公共建设",
+      "description": "连贯投资工程，以降低项目成本、回笼资金和持续扩产恢复经济。",
+      "recovery_route": "construction",
+      "story_log": "内阁定下「公共建设」路线，全力铺开基础设施与工程接续。"
+    },
+    {
+      "label": "就业与消费",
+      "description": "先修复就业和信心，再将居民需求转化为增长。",
+      "recovery_route": "employment",
+      "story_log": "内阁定下「就业与消费」路线，从岗位与居民收入端拉动内需。"
+    },
+    {
+      "label": "财政动员",
+      "description": "统筹资金与政治支持，让政策与投资形成合力。",
+      "recovery_route": "fiscal",
+      "story_log": "内阁定下「财政动员」路线，以财税与融资体系形成政策合力。"
+    }
+  ]
 }

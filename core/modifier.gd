@@ -26,6 +26,8 @@ var rule: StringName = &""
 var amount: int = 1
 var ready_turn: int = 0
 var data: Dictionary = {}
+var granted_turn := -1
+var granted_order := 0
 
 
 func _init(p_target: StringName, p_op: int, p_value: float, p_duration: int, p_source: StringName = &"", p_scope: StringName = &"indicator") -> void:
@@ -70,6 +72,10 @@ func is_active(turn: int) -> bool:
 	return not is_expired() and turn >= ready_turn
 
 
+func source_order(turn: int) -> int:
+	return granted_order if granted_turn == turn else 0
+
+
 func effective_value() -> float:
 	if op == Op.MUL:
 		return pow(value, stacks)
@@ -82,6 +88,8 @@ func snapshot() -> Modifier:
 	copy.rule = rule
 	copy.amount = amount
 	copy.ready_turn = ready_turn
+	copy.granted_turn = granted_turn
+	copy.granted_order = granted_order
 	copy.data = data.duplicate(true)
 	return copy
 

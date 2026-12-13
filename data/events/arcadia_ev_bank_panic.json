@@ -1,16 +1,32 @@
 {
-  "id": "arcadia_ev_bank_panic", "title": "恐慌蔓延·银行倒闭潮",
+  "id": "arcadia_ev_bank_panic",
+  "title": "恐慌蔓延·银行倒闭潮",
+  "act": "第二幕 · 危机骤临",
   "description": "储户蜂拥提现，多家银行濒临倒闭。",
   "choices": [
-    { "label": "紧急注资救助银行", "description": "支付预算，阻止恐慌扩散。", "effects": [
-      { "kind": "gain_budget", "params": { "amount": -8 } },
-      { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 3 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } }
-    ] },
-    { "label": "放任银行倒闭", "description": "不支付救助资金，但引发全面恐慌。", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -14 } },
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -6, "percent": true } },
-      { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 5 } }
-    ] }
+    {
+      "label": "紧急注资救助银行",
+      "description": "支付预算，阻止恐慌扩散。",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -8 } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 3 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } }
+      ],
+      "set_flags": ["story_saved_banks"],
+      "followup_events": [{ "event": "arcadia_ev_depositor_relief", "delay": 4 }],
+      "story_log": "财政紧急注资托住银行柜台，避免了储户挤兑失控。"
+    },
+    {
+      "label": "放任银行倒闭",
+      "description": "不支付救助资金，但引发全面恐慌。",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -14 } },
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -6, "percent": true } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 5 } }
+      ],
+      "set_flags": ["story_banks_failed"],
+      "followup_events": [{ "event": "arcadia_ev_depositor_anger", "delay": 4 }],
+      "story_log": "内阁拒绝动用财政救市，大批储户陷入漫长清算与焦虑。"
+    }
   ]
 }

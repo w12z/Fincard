@@ -12,6 +12,8 @@ enum Kind {
 	CUSTOM,
 	GAIN_CARD,
 	CHOOSE_DISCARD_DRAW,
+	EXTEND_MODIFIERS,
+	SPEND_BUDGET_SCALE,
 }
 
 const KIND_NAMES := {
@@ -25,6 +27,8 @@ const KIND_NAMES := {
 	"custom": Kind.CUSTOM,
 	"gain_card": Kind.GAIN_CARD,
 	"choose_discard_draw": Kind.CHOOSE_DISCARD_DRAW,
+	"extend_modifiers": Kind.EXTEND_MODIFIERS,
+	"spend_budget_scale": Kind.SPEND_BUDGET_SCALE,
 }
 
 var kind: int

@@ -1,7 +1,7 @@
 {
     "id":  "social_mutual_support",
     "display_name":  "社会互助",
-    "description":  "每回合首次打出提升市场信心的卡牌后，失业率 -0.5。",
+    "description":  "每回合首次靠出牌直接提高信心时，失业率 -0.5 个百分点。",
     "rule":  "first_confidence_employment",
     "parameters":  {
                        "reduction":  0.5

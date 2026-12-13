@@ -45,7 +45,8 @@ func play(changes: Array[Dictionary], forecast_rect: Rect2) -> void:
 		if not is_instance_valid(target) or is_equal_approx(float(change["from"]), float(change["to"])):
 			continue
 		var number := Label.new()
-		number.text = TextFormatter.signed(float(change["to"]) - float(change["from"]))
+		var delta := float(change["to"]) - float(change["from"])
+		number.text = TextFormatter.signed_1d(delta) if absf(delta) >= 0.05 else ("▲" if delta > 0 else "▼")
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		number.add_theme_font_size_override("font_size", 20)
 		number.add_theme_font_override("font", ImpactText.NUMBER_FONT)
@@ -56,7 +57,7 @@ func play(changes: Array[Dictionary], forecast_rect: Rect2) -> void:
 		number.set_meta("indicator", change["id"])
 		number.global_position = forecast_rect.position + Vector2(95, minf(30 + index * 38, forecast_rect.size.y - 20))
 		var start := number.position
-		var destination := target.get_global_rect().end - global_position - Vector2(32, 16)
+		var destination := target.get_global_rect().end - global_position + Vector2(9, -26)
 		var tween := create_tween()
 		_tweens.append(tween)
 		number.modulate.a = 0
@@ -72,11 +73,11 @@ func play(changes: Array[Dictionary], forecast_rect: Rect2) -> void:
 		)
 		tween.tween_method(func(t: float) -> void:
 			if is_instance_valid(target):
-				target.text = "%s：%s" % [change["name"], TextFormatter.fmt(lerpf(float(change["from"]), float(change["to"]), t))]
+				target.text = TextFormatter.compact_value(change["id"], lerpf(float(change["from"]), float(change["to"]), t))
 		, 0.0, 1.0, COUNT_SECONDS).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_callback(func() -> void:
 			if is_instance_valid(target):
-				target.text = "%s：%s" % [change["name"], TextFormatter.fmt(float(change["to"]))]
+				target.text = TextFormatter.compact_value(change["id"], float(change["to"]))
 			indicator_settled.emit(StringName(change["id"]))
 		)
 		tween.tween_property(number, "modulate:a", 0.0, 0.08)

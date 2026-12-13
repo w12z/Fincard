@@ -1,0 +1,15 @@
+{
+  "id": "arcadia_ev_route_employment_revival",
+  "title": "市井灯火重新亮起",
+  "act": "第四幕 · 就业与消费",
+  "art_id": "arcadia_ev_market_flourish",
+  "requires_route": "employment",
+  "description": "领到薪水的工人重新走进百货店、杂货铺和城郊农贸市场，积压半年的日用品订单雪片般飞回工厂车间。",
+  "effects": [
+    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 7 } },
+    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
+    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } }
+  ],
+  "set_flags": ["story_consumer_revived"],
+  "story_log": "居民消费重新转动起来，阿卡迪亚从街巷深处找回了久违的人气。"
+}

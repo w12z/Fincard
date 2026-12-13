@@ -1,0 +1,36 @@
+{
+  "id": "policy_confidence_dividend",
+  "display_name": "繁荣消费红利",
+  "description": "当家庭不再为明天裁员发愁，储蓄重新化作百货订单与门店扩招，稳预期变成了稳增长。",
+  "card_type": "policy",
+  "rarity": "rare",
+  "art_id": "arcadia_relief_dole",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.0,
+        "duration": 3,
+        "source": "繁荣消费红利",
+        "scale_by": "confidence_tiers",
+        "per_unit": 0.2,
+        "cap": 1.0
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": 0.0,
+        "scale_by": "confidence_tiers",
+        "per_unit": -0.4,
+        "cap": 2.0
+      }
+    }
+  ]
+}

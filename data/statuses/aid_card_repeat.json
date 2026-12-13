@@ -1,7 +1,8 @@
 {
     "id":  "aid_card_repeat",
     "display_name":  "存款保险",
-    "description":  "每回合首次使用援助后，下一张从手牌打出的卡牌免费额外打出一次（正常触发相关效果）。",
+    "description":  "每回合首次使用外援后，本回合下一张手牌免费再打 1 次。",
+    "detail": "自动出牌不消耗重打机会，未用的机会在回合末失效。",
     "rule":  "aid_card_repeat",
     "start_next_turn":  true
 }

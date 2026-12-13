@@ -1,0 +1,36 @@
+{
+  "id": "arcadia_ev_route_employment_wages",
+  "title": "最低工资法案僵局",
+  "act": "第四幕 · 就业与消费",
+  "art_id": "arcadia_ev_strike",
+  "requires_route": "employment",
+  "description": "为把工资变成实打实的社会购买力，内阁推动全国最低工时与薪资保障，却遭到制造业协会威胁裁员抗议。",
+  "choices": [
+    {
+      "label": "给中小企业配发薪资过渡补贴换取签字",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -4 } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+      ],
+      "story_log": "政府补贴替小厂扛下第一波人工成本，劳资勉强坐上同一张桌。"
+    },
+    {
+      "label": "由劳工部主持集体劳资谈判达成折中",
+      "requires_cabinets": ["arcadia_cab_labor"],
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+      ],
+      "set_flags": ["story_labor_pact"],
+      "story_log": "劳工部促成跨行业集体协议，兼顾工资底线与岗位稳定。"
+    },
+    {
+      "label": "暂缓强制工薪标准，改为行业自愿公约",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
+      ],
+      "story_log": "劳工界对自愿公约颇感失望，消费回暖步伐因此放慢。"
+    }
+  ]
+}

@@ -41,30 +41,12 @@ static func confidence_crash_rate(modifier: Modifier, turn: int) -> float:
 
 static func mark_triggered(modifier: Modifier, state: GameState) -> Event:
 	modifier.data["triggered_turn"] = state.turn
-	return Event.new(Event.Kind.STATUS_TRIGGERED, {"status": modifier.target})
+	return Event.new(Event.Kind.STATUS_TRIGGERED, {
+		"status": modifier.target, "source_order": modifier.source_order(state.turn),
+	})
 
 
-static func provides_political(card: CardDef, state: GameState, economy: EconomyModel) -> bool:
-	return _provides_political(card.effects, state, economy)
-
-
-static func _provides_political(effects: Array, state: GameState, economy: EconomyModel) -> bool:
-	for effect: Effect in effects:
-		if effect.condition != null and (economy == null or not effect.condition.evaluate(state, economy)):
-			continue
-		if effect.kind == Effect.Kind.GAIN_POLITICAL_CAPITAL and int(effect.params.get("amount", 0)) > 0:
-			return true
-		if effect.kind == Effect.Kind.BRANCH and economy != null:
-			var condition := Condition.from_dict(effect.params.get("condition", {}))
-			var branch: Array[Effect] = []
-			for raw in effect.params.get("then" if condition.evaluate(state, economy) else "else", []):
-				branch.append(Effect.from_dict(raw))
-			if _provides_political(branch, state, economy):
-				return true
-	return false
-
-
-static func card_costs(card: CardDef, state: GameState, economy: EconomyModel = null) -> Dictionary:
+static func card_costs(card: CardDef, state: GameState, resolver: EffectResolver) -> Dictionary:
 	var budget := card.cost
 	var political := card.political_cost
 	var sources: Array[StringName] = []
@@ -97,7 +79,8 @@ static func card_costs(card: CardDef, state: GameState, economy: EconomyModel = 
 					budget = maxi(0, budget - modifier.amount * modifier.stacks)
 					sources.append(modifier.target)
 			&"first_political_policy_discount":
-				if card.card_type == &"policy" and int(state.flags.get("political_policies_played_this_turn", 0)) == 0 and provides_political(card, state, economy) and budget > 0:
+				if card.card_type == &"policy" and budget > 0 and int(state.flags.get("political_policies_played_this_turn", 0)) == 0 \
+						and resolver.provides_political(card, state, card.effects):
 					budget = maxi(0, budget - modifier.amount * modifier.stacks)
 					sources.append(modifier.target)
 			&"second_policy_discount":
@@ -133,8 +116,8 @@ static func counter(status: StatusDef, state: GameState) -> String:
 		&"save_political": return "最多留%d政治点" % (modifier.amount * modifier.stacks)
 		&"first_card_political_free": return "1/1" if state.cards_played_this_turn == 0 else "0/1"
 		&"first_investment_discount": return "1/1" if state.investments_played_this_turn == 0 else "0/1"
-		&"next_investment_discount": return "预算成本 -%d" % (modifier.amount * modifier.stacks)
-		&"next_investment_political_discount": return "政治成本 -%d" % (modifier.amount * modifier.stacks)
+		&"next_investment_discount": return "合计减免 %d 预算" % (modifier.amount * modifier.stacks)
+		&"next_investment_political_discount": return "合计减免 %d 政治点" % (modifier.amount * modifier.stacks)
 		&"second_investment_discount", &"second_investment_budget": return "%d/2" % mini(state.investments_played_this_turn, 2)
 		&"second_policy_discount": return "%d/2" % mini(int(state.flags.get("policies_played_this_turn", 0)), 2)
 		&"third_card_budget": return "%d/3" % mini(state.cards_played_this_turn, 3)

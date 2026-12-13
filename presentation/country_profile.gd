@@ -15,6 +15,7 @@ var scenario: ScenarioDef
 var _confirm_button: Button
 var _back_button: Button
 var _columns: BoxContainer
+var _column_divider: TextureRect
 var _confirmed: bool = false
 
 
@@ -39,19 +40,22 @@ func _build() -> void:
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 18)
 	margin.add_child(root)
-	root.add_child(_text("FINCARD  /  国家档案", 16, UiTheme.ACCENT_DARK))
-	root.add_child(_text(scenario.display_name, 34, UiTheme.TEXT))
+	root.add_child(_text("FINCARD  /  国家档案", 15, UiTheme.BRASS_INK))
+	var heading := _text(scenario.display_name, 36, UiTheme.INK)
+	heading.add_theme_font_override("font", NarrativeText.FONT)
+	root.add_child(heading)
+	root.add_child(UiTheme.hairline(false, Color(0.11, 0.14, 0.19, 0.16)))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	root.add_child(scroll)
 	_columns = BoxContainer.new()
 	_columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_columns.add_theme_constant_override("separation", 24)
+	_columns.add_theme_constant_override("separation", 28)
 	scroll.add_child(_columns)
 	var left := _panel(_columns)
-	left.get_parent().custom_minimum_size.x = 340
-	left.add_child(CountryFlag.create(scenario.id, 190))
+	left.get_parent().custom_minimum_size.x = 320
+	left.add_child(CountryFlag.create(scenario.id, 185))
 	left.add_child(_text("初始经济", 20, UiTheme.ACCENT_DARK))
 	for id in [&"gdp", &"inflation", &"unemployment", &"confidence", &"interest_rate"]:
 		var row := HBoxContainer.new()
@@ -64,9 +68,11 @@ func _build() -> void:
 		value_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		row.add_child(value_label)
 		left.add_child(row)
-	left.add_child(HSeparator.new())
+	left.add_child(UiTheme.hairline(false, Color(0.11, 0.14, 0.19, 0.14)))
 	left.add_child(ImpactText.create("每财年收入 %d 预算 · 预算结转 %d%%" % [scenario.annual_income, roundi(float(controller.rules.get("budget_retention", 0.5)) * 100)], UiTheme.ACCENT_DARK, 16))
 	left.add_child(ImpactText.create("%d 张初始牌  ·  %d 年任期" % [scenario.starting_deck.size(), scenario.goal.deadline_years], UiTheme.ACCENT_DARK, 16))
+	_column_divider = UiTheme.hairline(true, Color(0.11, 0.14, 0.19, 0.16))
+	_columns.add_child(_column_divider)
 	var right := _panel(_columns)
 	right.get_parent().size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_section(right, "国家背景", scenario.description)
@@ -107,6 +113,7 @@ func _build() -> void:
 	_confirm_button = Button.new()
 	_confirm_button.text = "开始执政  →"
 	_confirm_button.theme_type_variation = "PrimaryButton"
+	_confirm_button.material = UiTheme.button_sheen_material()
 	_confirm_button.custom_minimum_size = Vector2(230, 48)
 	_confirm_button.pressed.connect(_confirm)
 	actions.add_child(_confirm_button)
@@ -129,6 +136,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _update_columns() -> void:
 	if _columns != null:
 		_columns.vertical = size.x < 1050
+		if _column_divider != null:
+			_column_divider.visible = not _columns.vertical
 
 
 func _panel(parent: Control) -> VBoxContainer:

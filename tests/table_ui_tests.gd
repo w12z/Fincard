@@ -22,6 +22,13 @@ func _settle() -> void:
 		await process_frame
 
 
+func _idle(ui: GameUI) -> void:
+	var deadline := Time.get_ticks_msec() + 8000
+	while (ui._pile_motion_active or ui._settlement_active or ui._flight_active) and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await _settle()
+
+
 func _capture(filename: String) -> void:
 	if capture_directory.is_empty() or DisplayServer.get_name() == "headless":
 		return
@@ -43,7 +50,8 @@ func _check_resource_icons(ui: GameUI) -> void:
 			_expect(fee != null and fee.get_node("Icon").texture != null, "Each card needs both resource icons, including zero costs")
 			_expect(button.get_global_rect().grow(1).encloses(fee.get_global_rect()), "Costs and original prices must stay inside their card")
 			_expect(fee.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Cost widgets must not intercept card clicks")
-		var content: VBoxContainer = button.get_child(0).get_child(0)
+		# CardFace builds: button → CardFace → [CardFrame, ContentMargin] → content.
+		var content: VBoxContainer = button.get_child(0).get_child(1).get_child(0)
 		for child in content.get_children():
 			_expect(button.get_global_rect().grow(1).encloses(child.get_global_rect()), "Hand content must wrap within the card")
 
@@ -174,12 +182,15 @@ func _run() -> void:
 	_expect(ui._flight_target != null and not ui._flight_target.visible, "The destination card is hidden while the hand card flies")
 	_expect(ui._flight_card != null and ui._flight_active, "The flight remains in progress before landing")
 	var flying_rect := ui._flight_card.get_global_rect()
-	await create_timer(0.1).timeout
-	_expect(ui._flight_active and is_instance_valid(ui._flight_card) and ui._flight_card.get_global_rect().position.distance_to(flying_rect.position) > 1.0, "The flying card travels between the hand and the table")
-	for i in 30:
+	var moved := false
+	var deadline := Time.get_ticks_msec() + 2000
+	while Time.get_ticks_msec() < deadline:
 		await process_frame
 		if not ui._flight_active:
 			break
+		if is_instance_valid(ui._flight_card) and ui._flight_card.get_global_rect().position.distance_to(flying_rect.position) > 1.0:
+			moved = true
+	_expect(moved, "The flying card travels between the hand and the table")
 	_expect(not ui._flight_active and ui._flight_card == null, "The temporary flying card is released after landing")
 	await process_frame
 	_expect(ui._flight_layer.get_child_count() == 0, "The flight layer is empty after landing")
@@ -194,9 +205,12 @@ func _run() -> void:
 	aid = ui._aids_box.get_child(0)
 	aid.pressed.emit()
 	_expect(sim.state.played_cards_this_turn.size() == 1, "Aid use must not add a card to the table")
+	# Input is intentionally locked while an animation runs, so each dispatch
+	# has to wait for the previous one to land.
 	for id in [&"starter_infrastructure", &"reform_executive_mandate", &"starter_training"]:
+		await _idle(ui)
 		ui._dispatch(Command.play_card(id))
-	await _settle()
+	await _idle(ui)
 	var expected: Array[StringName] = [&"starter_small_business", &"starter_infrastructure", &"reform_executive_mandate", &"starter_training"]
 	_expect(sim.state.played_cards_this_turn == expected, "Played cards must retain exact play order")
 	_expect(ui._played_table._cards.size() == 4, "Every successful play needs one table card")
@@ -240,11 +254,13 @@ func _run() -> void:
 	await _settle()
 	_expect(ui._hand_scroll.get_h_scroll_bar().max_value > ui._hand_scroll.size.x, "Long hands must scroll horizontally")
 	for i in 18:
+		await _idle(ui)
 		ui._dispatch(Command.play_card(&"starter_small_business"))
-	await _settle()
+	await _idle(ui)
 	_expect(sim.state.played_cards_this_turn.size() == 22, "Repeated copies must each have their own history entry")
 	var table_scroll: ScrollContainer = ui._played_table.get_parent()
-	_expect(table_scroll.scroll_horizontal > 0, "Long play sequences must scroll to the newest card")
+	var newest_table_card: Button = ui._played_table._cards.back()
+	_expect(table_scroll.get_global_rect().grow(1).encloses(newest_table_card.get_global_rect()), "The newest played card stays visible in the table viewport")
 	var long_card: CardButton = ui._hand_box.get_child(0)
 	long_card.pressed.emit()
 	for i in 12:
@@ -263,10 +279,12 @@ func _run() -> void:
 	_expect(newest.visible and newest.get_global_rect().is_equal_approx(landing_rect), "A flight lands on the scrolled table slot")
 	_expect(ui._log.get_global_rect().end.x <= root.get_visible_rect().end.x + 1, "Long card rows must not expand the whole UI")
 	await _capture("fincard-card-table-long.png")
+	await _idle(ui)
 	ui._dispatch(Command.end_turn())
-	while ui._settlement_active or ui._pile_motion_active:
-		await process_frame
-	_expect(sim.state.played_cards_this_turn.is_empty() and ui._played_table._cards.is_empty(), "A new turn must clear the table")
+	await _idle(ui)
+	# A new turn may legitimately open with an automatic free play, so compare
+	# the table against this turn's own history instead of expecting zero cards.
+	_expect(sim.state.played_cards_this_turn.size() <= 1 and ui._played_table._cards.size() == sim.state.played_cards_this_turn.size(), "A new turn clears the previous turn's cards")
 	# The top and bottom action areas must stay accessible at a smaller window size.
 	var original_size := root.size
 	root.size = Vector2i(1280, 800)

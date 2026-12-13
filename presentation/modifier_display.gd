@@ -67,6 +67,8 @@ static func _special_entry(sim: Simulation, labels: Dictionary, modifier: Modifi
 	var definition: StatusDef = sim.status_db.get(modifier.target)
 	var name := definition.display_name if definition != null else String(modifier.source)
 	var description := definition.description if definition != null else ""
+	if definition != null and definition.detail != "":
+		description += definition.detail
 	var icon_key := String(modifier.rule)
 	var counter := StatusRules.counter(definition, sim.state) if definition != null else ""
 	if modifier.rule == &"event_effects":
@@ -104,11 +106,19 @@ static func _special_entry(sim: Simulation, labels: Dictionary, modifier: Modifi
 	return {"key": "special:%s" % modifier.target, "name": name, "icon": icon_key, "counter": counter, "tooltip": tooltip, "flavor_text": definition.flavor_text if definition != null else ""}
 
 
+static func _level(target: StringName, value: float) -> String:
+	if target == &"budget_retention":
+		return TextFormatter.fmt(value * 100.0) + "%"
+	return TextFormatter.fmt(value)
+
+
 static func _numeric_entry(sim: Simulation, labels: Dictionary, definition: Modifier, modifiers: Array[Modifier]) -> Dictionary:
 	var name := TextFormatter.modifier_target(labels, definition.scope, definition.target)
 	var base := _base(sim, definition)
 	var current := _value(sim, modifiers, base, definition)
-	var tooltip := "%s\n基础 %s · 修正 %s · 当前 %s" % [name, TextFormatter.fmt(base), TextFormatter.signed(current - base), TextFormatter.fmt(current)]
+	var id := definition.target
+	var level := _level(id, current)
+	var tooltip := "%s\n基础 %s · 修正 %s · 当前 %s" % [name, _level(id, base), TextFormatter.amount_text(id, current - base), level]
 	var permanent_layers := 0
 	for modifier: Modifier in modifiers:
 		if modifier.is_permanent():
@@ -127,8 +137,8 @@ static func _numeric_entry(sim: Simulation, labels: Dictionary, definition: Modi
 				remaining.append(modifier)
 		var future := _value(sim, remaining, base, definition)
 		var unit := "财年后" if definition.scope == Modifier.SCOPE_FISCAL else "回合后"
-		tooltip += "\n%d %s：合计 %s · 当前 %s" % [deadline, unit, TextFormatter.signed(future - base), TextFormatter.fmt(future)]
-	return {"key": "%s:%s" % [definition.scope, definition.target], "name": name, "icon": String(definition.target), "counter": TextFormatter.signed(current - base), "value_text": TextFormatter.fmt(current), "tooltip": tooltip}
+		tooltip += "\n%d %s：合计 %s · 当前 %s" % [deadline, unit, TextFormatter.amount_text(id, future - base), _level(id, future)]
+	return {"key": "%s:%s" % [definition.scope, id], "name": name, "icon": String(id), "counter": TextFormatter.amount_text(id, current - base, true), "value_text": level, "tooltip": tooltip}
 
 
 static func _base(sim: Simulation, modifier: Modifier) -> float:

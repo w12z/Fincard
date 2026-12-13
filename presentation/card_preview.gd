@@ -12,7 +12,7 @@ static func name_label(card: CardDef) -> Label:
 
 static func build(details: String, budget: String, political: String, card: CardDef = null, labels: Dictionary = {}, aid: bool = false) -> Control:
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.PANEL_BG, UiTheme.rarity_color(card.rarity) if card != null else UiTheme.PANEL_BORDER, 10, 6 if card != null else 2, 12))
+	panel.add_theme_stylebox_override("panel", UiTheme.asymmetric_panel_style(Color("fdfaf3"), UiTheme.rarity_color(card.rarity) if card != null else UiTheme.PANEL_BORDER, 3 if card != null else 1, 14, 10))
 	var content := VBoxContainer.new()
 	panel.add_child(content)
 	content.add_theme_constant_override("separation", 8)
@@ -24,9 +24,11 @@ static func build(details: String, budget: String, political: String, card: Card
 		content.add_child(costs)
 	if card != null:
 		content.add_child(name_label(card))
-		content.add_child(ArtAssets.card_picture(card.id, 150))
+		content.add_child(ArtAssets.card_picture(card.art_id if card.art_id != &"" else card.id, 150))
 		var type_label := Label.new()
-		type_label.text = "援助" if aid else TextFormatter.card_type_name(labels, card.card_type)
+		type_label.text = "外援" if aid else TextFormatter.card_type_name(labels, card.card_type)
+		if card.once_per_run:
+			type_label.text += " · 一次性"
 		type_label.add_theme_color_override("font_color", UiTheme.TEXT)
 		content.add_child(type_label)
 	var lines := details.split("\n")
@@ -38,5 +40,7 @@ static func build(details: String, budget: String, political: String, card: Card
 			cleaned.append(line)
 		lines = cleaned
 	var description := "\n".join(lines)
+	if card != null and card.once_per_run:
+		description += "\n打出后移除所有同名牌，仍可自动重打。"
 	NarrativeText.add_mixed(content, description, card.description if card != null else "")
 	return panel

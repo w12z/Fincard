@@ -1,7 +1,8 @@
 {
     "id":  "rapid_disbursement",
     "display_name":  "快速拨付",
-    "description":  "每回合第二张政策牌预算成本 -2，最低为 0。",
+    "description":  "每回合第 2 张政策牌少花 2 预算，最低为 0。",
+    "detail": "自动打出的政策牌也计入，费用为 0 时优惠不顺延。",
     "rule":  "second_policy_discount",
     "amount":  2,
     "start_next_turn":  true

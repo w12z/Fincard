@@ -3,9 +3,12 @@ extends Control
 var controller: GameController
 var _screen: Control
 var _sound_controls: HBoxContainer
+var _base_canvas: Vector2i
 
 
 func _ready() -> void:
+	_base_canvas = get_window().content_scale_size
+	get_window().size_changed.connect(_fit_table)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.build()
 	_add_background()
@@ -22,13 +25,9 @@ func _ready() -> void:
 	_sound_controls.offset_bottom = 48
 
 
+## Sunlit paper atelier animated backdrop.
 func _add_background() -> void:
-	var background := TextureRect.new()
-	background.texture = UiTheme.gradient_background()
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.stretch_mode = TextureRect.STRETCH_SCALE
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	UiTheme.add_living_backdrop(self)
 
 
 func _show_menu() -> void:
@@ -58,8 +57,20 @@ func _swap(screen: Control) -> void:
 		remove_child(_screen)
 		_screen.queue_free()
 	_screen = screen
+	_fit_table()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
 	if is_instance_valid(_sound_controls):
 		_sound_controls.visible = not screen is GameUI
 		move_child(_sound_controls, get_child_count() - 1)
+
+
+func _fit_table() -> void:
+	var window := get_window()
+	var canvas := _base_canvas
+	# Keep the two card rows intact while giving text more pixels in small windows.
+	if _screen is GameUI:
+		var units := clampi(floori(minf(window.size.x / 16.0, window.size.y / 9.0)), 108, 120)
+		canvas = Vector2i(16, 9) * units
+	if window.content_scale_size != canvas:
+		window.content_scale_size = canvas

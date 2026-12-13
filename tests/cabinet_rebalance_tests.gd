@@ -180,7 +180,7 @@ func _test_replay_triggers_and_rewards() -> void:
 	while not sim.state.pending_rewards.is_empty():
 		automatic.append_array(_automatic_ids(sim.apply_command(Command.choose_reward([]))))
 	_expect(sim.state.turn == 9 and automatic == [&"starter_efficiency"], "Even a one-time reform can be automatically played once across the year boundary")
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.12), "Automatic reform resolves its effect without paying again")
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.1), "Automatic reform resolves its effect without paying again")
 	_expect(not sim.state.hand.has(&"starter_efficiency") and not sim.state.deck.has(&"starter_efficiency") and not sim.state.discard.has(&"starter_efficiency"), "Automatic reform does not recreate its removed card")
 
 

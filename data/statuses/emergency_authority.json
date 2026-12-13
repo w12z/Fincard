@@ -1,7 +1,8 @@
 {
     "id":  "emergency_authority",
     "display_name":  "紧急全权授权",
-    "description":  "每回合第二张打出的卡牌免预算与政治成本。",
+    "description":  "每回合第 2 张牌免预算和政治点费用。",
+    "detail": "自动出牌也计入次序。第 2 张已免费时不顺延。",
     "rule":  "second_card_free",
     "start_next_turn":  true
 }

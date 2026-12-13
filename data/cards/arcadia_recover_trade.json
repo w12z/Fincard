@@ -1,9 +1,23 @@
 {
   "rarity": "rare",
-  "id": "arcadia_recover_trade", "display_name": "互惠贸易协定",
+  "id": "arcadia_recover_trade",
+  "display_name": "互惠贸易协定",
   "description": "与贸易伙伴协商互惠条款，开放出口市场。",
-  "card_type": "policy", "once_per_run": true, "cost": 4, "political_cost": 3,
+  "card_type": "policy",
+  "once_per_run": true,
+  "cost": 3,
+  "political_cost": 2,
   "effects": [
-    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.1, "duration": -1, "source": "互惠贸易协定" } }
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": 0.2,
+        "duration": -1,
+        "source": "互惠贸易协定"
+      }
+    }
   ]
 }

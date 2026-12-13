@@ -13,13 +13,7 @@ var _income: Label
 func _init() -> void:
 	name = "FiscalMeeting"
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var background := TextureRect.new()
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.texture = UiTheme.gradient_background()
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_SCALE
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
+	UiTheme.add_living_backdrop(self)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left", "right", "top", "bottom"]:
@@ -34,9 +28,10 @@ func _init() -> void:
 	var heading := VBoxContainer.new()
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
-	_country = _label("", 15, UiTheme.MUTED)
+	_country = _label("", 15, UiTheme.BRASS_INK)
 	heading.add_child(_country)
-	_title = _label("", 30, UiTheme.TEXT)
+	_title = _label("", 34, UiTheme.INK)
+	_title.add_theme_font_override("font", NarrativeText.FONT)
 	heading.add_child(_title)
 	var back := Button.new()
 	back.text = "返回菜单"
@@ -46,11 +41,11 @@ func _init() -> void:
 	var resources := HBoxContainer.new()
 	resources.add_theme_constant_override("separation", 28)
 	page.add_child(resources)
-	_budget = _label("", 16, UiTheme.ACCENT_DARK)
-	_income = _label("", 16, UiTheme.ACCENT_DARK)
+	_budget = _label("", 17, UiTheme.WARNING)
+	_income = _label("", 17, UiTheme.POSITIVE)
 	resources.add_child(_budget)
 	resources.add_child(_income)
-	page.add_child(HSeparator.new())
+	page.add_child(UiTheme.hairline(false, Color(0.11, 0.14, 0.19, 0.16)))
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -63,11 +58,14 @@ func _init() -> void:
 	padding.add_theme_constant_override("margin_top", 16)
 	padding.add_theme_constant_override("margin_bottom", 16)
 	center.add_child(padding)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiTheme.empty_style())
+	padding.add_child(panel)
 	content = VBoxContainer.new()
 	content.name = "Rewards"
 	content.custom_minimum_size.x = 720
 	content.add_theme_constant_override("separation", 16)
-	padding.add_child(content)
+	panel.add_child(content)
 
 
 func update_context(controller: GameController) -> void:
@@ -80,7 +78,40 @@ func update_context(controller: GameController) -> void:
 	_income.text = "年度收入 %d" % controller.simulation.annual_income()
 
 
-func _label(text: String, font_size: int, color: Color) -> Label:
+static func rarity_strip(sim: Simulation) -> Control:
+	var strip := VBoxContainer.new()
+	strip.add_theme_constant_override("separation", 8)
+	var legend := HBoxContainer.new()
+	legend.add_theme_constant_override("separation", 18)
+	legend.add_child(_label("稀有度权重", 16, UiTheme.INK))
+	strip.add_child(legend)
+	var bar := HBoxContainer.new()
+	bar.custom_minimum_size.y = 9
+	bar.add_theme_constant_override("separation", 2)
+	strip.add_child(bar)
+	var weights := PackedStringArray()
+	for tier: StringName in [&"common", &"rare", &"legendary"]:
+		var title: String = {&"common": "普通", &"rare": "稀有", &"legendary": "传奇"}[tier]
+		var weight := sim.rarity_weight(tier)
+		var color := UiTheme.rarity_color(tier)
+		weights.append("%s %s" % [title, TextFormatter.fmt(weight)])
+		var key := HBoxContainer.new()
+		key.add_child(_label("●", 14, color))
+		key.add_child(_label(title, 15, UiTheme.TEXT))
+		legend.add_child(key)
+		if weight > 0:
+			var segment := ColorRect.new()
+			segment.color = color
+			segment.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			segment.size_flags_stretch_ratio = weight
+			bar.add_child(segment)
+	UiTheme.ignore_mouse(strip)
+	strip.mouse_filter = Control.MOUSE_FILTER_PASS
+	strip.tooltip_text = "稀有度权重  " + "  ·  ".join(weights)
+	return strip
+
+
+static func _label(text: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)

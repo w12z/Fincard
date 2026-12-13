@@ -1,0 +1,15 @@
+{
+  "id": "arcadia_ev_route_fiscal_bonds",
+  "title": "复兴公债超额认购",
+  "act": "第四幕 · 财政动员",
+  "art_id": "arcadia_ev_financial_reorganization",
+  "requires_route": "fiscal",
+  "description": "财政、金融与公共部门合力发行的国家复兴公债在首周即告售罄，机构与市民真金白银地把票投给了阿卡迪亚的未来。",
+  "effects": [
+    { "kind": "gain_budget", "params": { "amount": 6 } },
+    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } },
+    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } }
+  ],
+  "set_flags": ["story_bonds_oversubscribed"],
+  "story_log": "复兴公债赢得市场热捧，财税与金融工具形成强劲的复苏合力。"
+}

@@ -1,11 +1,11 @@
 {
-    "id":  "consumption_revival",
-    "display_name":  "消费振兴",
-    "description":  "每回合开始时，若市场信心 ≥ 60，本回合潜在增长 +0.3。",
-    "rule":  "confidence_growth_start",
-    "parameters":  {
-                       "threshold":  60,
-                       "growth":  0.3
-                   },
-    "start_next_turn":  true
+  "id": "consumption_revival",
+  "display_name": "消费振兴",
+  "description": "回合开始时若信心 ≥ 50，本回合潜在增长 +0.4 个百分点。",
+  "rule": "confidence_growth_start",
+  "parameters": {
+    "threshold": 50,
+    "growth": 0.4
+  },
+  "start_next_turn": true
 }

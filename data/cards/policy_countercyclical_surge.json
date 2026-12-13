@@ -1,0 +1,58 @@
+{
+  "id": "policy_countercyclical_surge",
+  "display_name": "逆周期猛药",
+  "description": "越是在失业高企、市面寒气逼人的危急关头，果断逆势加码越容易赢回社会各界的支持。",
+  "card_type": "policy",
+  "rarity": "rare",
+  "art_id": "policy_emergency_relief",
+  "cost": 1,
+  "political_cost": 1,
+  "effects": [
+    {
+      "kind": "branch",
+      "params": {
+        "condition": {
+          "indicator": "unemployment",
+          "comparator": "ge",
+          "value": 12
+        },
+        "then": [
+          {
+            "kind": "adjust_indicator",
+            "params": {
+              "target": "confidence",
+              "amount": 8
+            }
+          },
+          {
+            "kind": "gain_budget",
+            "params": {
+              "amount": 4
+            }
+          },
+          {
+            "kind": "draw_cards",
+            "params": {
+              "count": 1
+            }
+          }
+        ],
+        "else": [
+          {
+            "kind": "adjust_indicator",
+            "params": {
+              "target": "confidence",
+              "amount": 4
+            }
+          },
+          {
+            "kind": "draw_cards",
+            "params": {
+              "count": 1
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
