@@ -23,6 +23,7 @@ func _settle() -> void:
 
 
 func _check_preview(button: Control, budget: String, political: String) -> void:
+	_expect(button.preview_card.description not in button.tooltip_text, "Rule input and card story must be separate")
 	var preview: Control = button._make_custom_tooltip(button.tooltip_text)
 	_expect(preview.find_child("BudgetAmount", true, false).get_node("Amount").text == budget, "Hover preview includes budget and original cost when discounted")
 	_expect(preview.find_child("PoliticalAmount", true, false).get_node("Amount").text == political, "Hover preview includes political cost, even when zero")
@@ -122,8 +123,10 @@ func _run() -> void:
 	await create_timer(0.2).timeout
 	_expect(is_zero_approx(card._face.offset_top), "Disabled cards never lift on hover")
 	_check_preview(card, card.preview_budget, card.preview_political)
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
 	controller.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 	print("CARD HOVER TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

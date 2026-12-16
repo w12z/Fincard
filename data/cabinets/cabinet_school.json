@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_school",
+  "display_name": "露西",
+  "rarity": "common",
+  "specialty": "夜校学员",
+  "rule_text": "每回合首次手动打出改革，抽2张并获得2预算。",
+  "ability": {
+    "on": "manual_reform",
+    "grant": {
+      "draw": 2,
+      "budget": 2
+    }
+  }
+}

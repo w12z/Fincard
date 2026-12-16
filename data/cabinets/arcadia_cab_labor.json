@@ -2,7 +2,7 @@
   "rarity": "legendary",
   "id": "arcadia_cab_labor",
   "display_name": "薇拉",
-  "description": "自然失业率 -0.5，每回合结束时市场信心 +1。",
+  "rule_text": "自然失业率 -0.5个百分点，每回合结束时信心 +1。每回合首张直接提高信心且结算后失业率不超过4%的牌使 GDP +3，含自动出牌。",
   "modifiers": [
     {
       "kind": "apply_modifier",
@@ -20,8 +20,21 @@
     {
       "on": "turn_ended",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 1
+          }
+        }
       ]
     }
-  ]
+  ],
+  "specialty": "全民就业",
+  "ability": {
+    "on": "prosperity",
+    "grant": {
+      "gdp": 3
+    }
+  }
 }

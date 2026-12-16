@@ -2,7 +2,7 @@
   "rarity": "common",
   "id": "arcadia_cab_agriculture",
   "display_name": "奥伦",
-  "description": "加快通胀率向通胀目标回归，每财年市场信心 +5、财政预算 +3。",
+  "rule_text": "通胀锚定系数 +0.1。每财年信心 +5、预算 +3。每回合首张直接降低通胀的牌额外提供2信心，含自动出牌。",
   "modifiers": [
     {
       "kind": "apply_modifier",
@@ -20,9 +20,27 @@
     {
       "on": "year_started",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } },
-        { "kind": "gain_budget", "params": { "amount": 3 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        }
       ]
     }
-  ]
+  ],
+  "specialty": "粮价干预",
+  "ability": {
+    "on": "disinflation",
+    "grant": {
+      "confidence": 2
+    }
+  }
 }

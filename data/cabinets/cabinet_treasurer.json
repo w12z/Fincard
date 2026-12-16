@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_treasurer",
+  "display_name": "安达",
+  "rarity": "rare",
+  "specialty": "拆借窗口",
+  "rule_text": "每回合首次因手动出牌支付费用使预算从正数降至0或以下，结算后获得4预算、失去2信心。",
+  "ability": {
+    "on": "exhausted",
+    "grant": {
+      "budget": 4,
+      "confidence": -2
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "cabinet_foundry",
+  "display_name": "霍克",
+  "rarity": "rare",
+  "specialty": "连续铸造",
+  "rule_text": "每回合首张新建项目的投资牌，使该牌新建的每个项目延长2回合。含自动投资。",
+  "ability": {
+    "on": "new_project",
+    "grant": {
+      "extension": 2
+    }
+  }
+}

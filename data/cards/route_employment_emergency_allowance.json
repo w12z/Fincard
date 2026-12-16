@@ -1,5 +1,5 @@
 {
-  "id": "route_employment_emergency_allowance", "display_name": "紧急生活补助", "description": "向生活困难的家庭提供及时补助。",
+  "id": "route_employment_emergency_allowance", "display_name": "紧急生活补助", "description": "陶铃提着米袋走到巷口，又折回去，替隔壁卧病的老太太按了个手印。",
   "card_type": "investment", "rarity": "special", "cost": 2, "political_cost": 1,
   "recovery_route": "employment", "reward_min_turn": 29,
   "effects": [

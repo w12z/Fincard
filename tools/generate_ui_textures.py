@@ -11,11 +11,17 @@ import json
 import os
 from pathlib import Path
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+from compress_images import save_compressed_webp
+
 OUTPUT = ROOT / "assets" / "ui"
 CONFIG = Path.home() / ".config" / "opencode" / "opencode.jsonc"
 PROVIDER = "packyimage"
@@ -153,7 +159,7 @@ def request_image(prompt, request_size, credentials, provider):
 
 def generate(name, credentials, overwrite, provider):
     prompt, request_size, target_size, mode = TEXTURES[name]
-    target = OUTPUT / f"{name}.png"
+    target = OUTPUT / f"{name}.webp"
     if target.exists() and not overwrite:
         print(f"{name}: exists, skipped", flush=True)
         return name, None
@@ -169,10 +175,7 @@ def generate(name, credentials, overwrite, provider):
     from PIL import Image
 
     with Image.open(BytesIO(image_data)) as image:
-        OUTPUT.mkdir(parents=True, exist_ok=True)
-        temporary = target.with_suffix(".png.part")
-        post_process(image, target_size, mode).save(temporary, format="PNG")
-        temporary.replace(target)
+        save_compressed_webp(post_process(image, target_size, mode), target)
     return name, {"model": model, "provider": used, "prompt": prompt, "size": list(target_size)}
 
 

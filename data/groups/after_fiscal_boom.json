@@ -1,0 +1,9 @@
+{
+  "id": "after_fiscal_boom",
+  "type": "cards",
+  "members": [
+    "after_fiscal_boom_offset",
+    "after_fiscal_boom_cable",
+    "after_fiscal_boom_counter"
+  ]
+}

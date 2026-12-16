@@ -1,12 +1,12 @@
 {
     "id":  "arcadia_reform_labor_education",
     "display_name":  "免费劳工教育",
-    "description":  "开办免费技工夜校，帮助待业工人掌握新行业技能。",
+    "description":  "夜校借用小学的教室。早班孩子来上课时，黑板角上还留着一个没画完的齿轮。",
     "card_type":  "reform",
     "rarity":  "rare",
     "once_per_run":  true,
     "cost":  3,
-    "political_cost":  3,
+    "political_cost":  2,
     "effects":  [
                     {
                         "kind":  "apply_modifier",
@@ -23,7 +23,7 @@
                         "kind":  "adjust_indicator",
                         "params":  {
                                        "target":  "unemployment",
-                                       "amount":  -2
+                                       "amount":  -3
                                    }
                     }
                 ]

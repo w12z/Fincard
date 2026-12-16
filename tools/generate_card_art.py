@@ -6,12 +6,18 @@ from io import BytesIO
 import json
 import os
 from pathlib import Path
+import sys
 import threading
 import time
 import urllib.error
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+from compress_images import save_compressed_webp
+
 OUTPUT = ROOT / "assets" / "cards"
 ICONS = ROOT / "assets" / "icons" / "modifiers"
 ENDPOINT = "https://open.bigmodel.cn/api/paas/v4/images/generations"
@@ -126,6 +132,103 @@ SCENES = {
     "example_event": "复古国际港口里，粮食袋与原料箱堆在平衡天平旁，货船、吊车和橙色起伏折线构成横向贸易场景，无价格数字、文字或人物",
     "starter_export": "一间地方工厂通向明亮海港，前景成排的新出口货箱、麦穗和无字订单卷宗，青绿色小货船驶向远方，无人物无文字",
     "starter_supply": "码头运输轨道被堆积木箱挡住，机械吊臂停在半空，一段断开的桥梁和等待装货的小船在背景，表现物流中断，无人物无字",
+    "after_construction_boom_1": "午夜的海湾，水电大坝横卧后景，左岸新铝厂整排高窗亮如金色，右岸小鱼市与夜校只余三四点小灯，水面倒影",
+    "after_construction_boom_2": "俯视摊满航海桌的海图，醒目朱红线穿过岸边一座小小校舍图案，三角尺挪在一旁，露出蜿蜒的旧航道虚线",
+    "after_construction_boom_3": "听证厅的深色长桌中央突兀放着一筐翻白的银鱼，背后港区配电柜的黑色闸柄已经落下，夏日树影",
+    "after_construction_boom_4": "暴风雨后的变电房缺了半边屋顶，水中漂着敞开的木箱，一只完好的橙铜大线圈露出水面",
+    "after_construction_boom_5": "总闸室，一大铁环挂满古旧铜钥匙，搁在电表盘和崭新白色续约书之间，窗外沿岸小镇灯火",
+    "after_construction_reform_1": "退潮的旧码头泵房，生锈总闸被两条交叉米色封条贴住，旁边老式手摇抽水泵和湿滑水线",
+    "after_construction_reform_2": "法庭桌上一左一右两张一模一样的盖红印收据，夹在两本颜色不同的账册间，后面放一张变压器蓝图",
+    "after_construction_reform_3": "港口一排拉着卷帘的空铺面，第一间木门半开，门口一块只画着扳手的修理铺立牌，桌上几张小票",
+    "after_construction_boom_cable": "一根粗大的深青色海底电力缆从左下斜穿海床，前端剥开露出三束闪亮铜芯，海面以上远处小小的亮灯厂房",
+    "after_construction_boom_cold_store": "一条银鲳平卧在堆满浅蓝碎冰的木箱里，冷藏库厚重的隔热门半开，侧面一盏橙灯",
+    "after_construction_boom_dispatch": "港务调度台一只潮汐盘与一对粗柄换向开关，窗外左侧泊船，右侧轧钢厂房",
+    "after_construction_boom_substation": "低角度近景，青绿色变压器上有两排白瓷绝缘子，架空线跨过海峡伸向对岸",
+    "after_construction_reform_payroll": "斜照的夕阳下，一把单独的老式铜铺门钥匙压在带红印的欠薪凭条上，后景卷帘铺门刚拉开",
+    "after_construction_reform_section": "港区蓝晒工程图剪成三大块，在黄色工作灯下重新拼出港湾轮廓，旁放橙柄剪刀",
+    "after_employment_boom_dividend": "橱窗里一把小提琴斜躺在打开的丝绒琴盒中，前面一包拆封的薪金硬币和旧钢钳",
+    "after_employment_boom_seamer": "罐头厂青绿色封罐机的压头下是一只银色罐头，旁边摆放一对剖开的金色桃子",
+    "after_employment_boom_short_shift": "家门边三点的无数字圆钟旁挂着青色工装和小学生的橙色书包，午后暖阳",
+    "after_employment_boom_workshop": "夜校工坊的铁台钳夹住黄铜齿轮，旁边扳手，搪瓷罩灯照亮蓝纸",
+    "after_employment_reform_paybook": "打开的厚工资册上钉着剪去一角的橙色小票和一把打孔钳，窗边绿台灯",
+    "after_employment_reform_portable": "柜台上两本深青色工龄簿用穿过书脊的粗米白棉线缝合，旁边放一只红木线轴",
+    "after_fiscal_boom_cable": "橙白铺缆船从船尾巨型绞盘向深青色海水放下细黑海缆，远方灯塔",
+    "after_fiscal_boom_counter": "暮色码头售票窗，一盏黄铜煤油灯在圆拱窗正中发光，窗外末班渡船靠岸",
+    "after_fiscal_boom_exchange": "邮局双联木制汇兑窗口打通，蓝票据从黄铜格栅下伸出，另一侧金色按铃",
+    "after_fiscal_boom_offset": "两艘并排停靠的小型银运船正在吊装浅蓝冷藏舱，俯视港池",
+    "after_fiscal_reform_receivers": "金属加工车间里几张木板凳围着一张矮桌，桌上白底红边搪瓷杯，后面是圆形窑炉",
+    "after_fiscal_reform_registry": "叠起的酒红色布面债簿，书脊缝有窄窄的空白白布签条，一支金尖蘸水钢笔斜搁其上",
+    "combo_construction_cranes": "两台橙红码头吊机的长臂斜向对接，两只吊钩正交接一箱木货，海水浅绿",
+    "combo_construction_launch": "四艘红色吃水线的崭新轮船在斜向平行的船台上依次滑入水面，白浪翻涌",
+    "combo_construction_salvage": "拆下的两段铁轨搁在旧枕木上，底下压着一角泛黄旧报纸，锈红道钉",
+    "combo_construction_yard": "露天堆场近景，一摞整齐钢梁端面，两把不同长度的折叠量尺斜靠在上面",
+    "combo_employment_canteen": "码头食堂掀开的大铝汤锅冒出白汽，长柄汤勺和一排青边搪瓷碗，远处港口",
+    "combo_employment_night_shift": "一艘亮着一排暖黄舷窗的短途渡船横过青蓝夜河，对岸是灯亮的罐头厂",
+    "combo_employment_orders": "门房桌上成摞的白底蓝边搪瓷盆与壶，橙绳捆好厚厚的订货单",
+    "combo_employment_payday": "晴朗长街拐角裁缝铺，橙色条纹遮阳篷下的橱窗陈列一台老式黑金缝纫机和花布",
+    "combo_fiscal_clearing": "港口票号的木框算盘与一叠蓝色货票，远处横跨海湾的电报线连接两座仓库",
+    "combo_fiscal_drydock": "打开的船坞闸门内露出维修中货船高高的红色船腹，近处两张重叠盖圆印的空白通告",
+    "combo_fiscal_manifest": "几张印着单个蓝鹭剪影的蓝色货单从铜钱夹里扇形展开，远处雾中有轮船",
+    "combo_fiscal_telegraph": "黄铜电报机红柄电键和振铃特写，白纸带从卷筒中蜿蜒而出",
+    "investment_fiscal_overdrive": "一只火漆红印的大公文信封搁在前景石头上，浅滩中陷着一辆老式邮车",
+    "investment_industrial_cluster": "两车间之间的砖墙上开一扇方窗，窗台刚好容下一枚巨大钢制车轮轮毂",
+    "investment_project_extension": "河心未完工的混凝土桥墩上一道醒目的朱红施工水平线，一侧脚手架开始搭起",
+    "policy_combo_momentum": "长会议桌透视，一摞错开放置的公文各盖红色圆印，旁边红木印章与蓝色印台",
+    "policy_confidence_dividend": "清爽百货商店橱窗展示一辆系着大红蝴蝶结的奶油色复古婴儿车",
+    "policy_countercyclical_surge": "打开一只沉重的绿色应急文件匣，一封厚公文露出，断为两半的红蜡封，背景议会石柱",
+    "policy_stimulus_multiplier": "两卷电报纸交错，后景从煤船到钢厂再到船厂，一条连续的码头轨道串联",
+    "reform_institutional_dividend": "古旧装订机压住厚厚的精装册，细麻线缝过书脊，旁边一排薄而不同色的旧法令小册",
+    "reform_policy_briefing": "清晨石阶上一只橘白猫蜷坐在一卷扎绳的油印简报上，旁边放两瓶鲜奶，浅绿木门",
+    "after_construction_reform_4": "敞开的修船铺里，旧手摇排水泵和一叠薪金信封分在工作台两头，门外紧靠一艘白色蒸汽船",
+    "after_construction_reform_5": "船坞外排队等候修理的轮船，前景一张空白验收单和侧翻的旧印章，刚修好的白色轮船驶出闸门",
+    "after_employment_boom_1": "罐头厂传送带在温暖午后三点停下，一列整齐银罐头，前景大号金色怀表，无数字表盘指向三点，远处屋顶汽笛吐出一小团白汽",
+    "after_employment_boom_2": "空荡的食堂，一列空木椅排在铸铁炉旁，餐桌上孤零零摆一台旧封罐机，窗光长长",
+    "after_employment_boom_4": "白色蒸汽货轮的登船跳板旁放着敞口一箱课本、绑着橙色带子的工具包，合同压在行李上",
+    "after_employment_boom_3": "桃子罐头木箱被打开，银罐底渗出琥珀色糖水，旁边丢着拆下的磨损压轮和新鲜桃子",
+    "after_employment_boom_5": "卸下的大圆形工厂钟平躺在木桌上，几份文件摊在钟面边缘，远处港务局钟塔，两钟的指针相差两小时，表盘只用线",
+    "after_employment_reform_1": "冷清的罐头厂夜班门房，翻至最后空白页的蓝色名册，窗外门口一排落下的工帽，厂区一片漆黑",
+    "after_employment_reform_2": "食堂柜台一只花边饼干铁盒倾倒出一堆盖圆章的饭票，旁边一碗热汤和汤勺，暖色吊灯",
+    "after_employment_reform_3": "近景旧蓝色工装摊开，内衬挑开的线脚中露出一列旧渡船票，右侧摊开的航海日志和圆舷窗",
+    "after_employment_reform_4": "常年合同横置在修理铺长桌上，朱红印泥盒、黄铜钥匙和一捆钞票沿桌摆成一排，窗外有停泊待修的船",
+    "after_employment_reform_5": "暮色中末班渡船亮着灯驶向栈桥，前景码头的绳桩旁有一册摊开的未装订花名册，最后一张空白纸被海风吹起",
+    "after_fiscal_boom_1": "隔海相对的两座邮局钟塔，白色钟面无数字，分针略有错位，近景交易所票夹里夹着同一张蓝单",
+    "after_fiscal_boom_2": "港口汇兑所柜台上鱼筐和一摞雪白棉纱线轴挤在老式电报机两边，窗外刚靠岸白色货轮",
+    "after_fiscal_boom_3": "水下特写，粗重铁锚链勾断横穿海床的细黑电缆，裸露的铜芯分成两端，海面有轮船剪影",
+    "after_fiscal_boom_4": "一线铜缆从窗外伸进邮局唯一一个空闲插孔旁，台下两封信、一只装满硬币的小木箱，窗外沿岸屋子",
+    "after_fiscal_boom_5": "档案柜间一束日光落在摊平的蓝色货单背面，纸上只留一个空方框，木柄印章和一方蓝印泥，窗外海湾",
+    "after_fiscal_reform_1": "邮政柜台上一把大剪刀张开，停在贴满彩色无字邮票的旧息票簿边缘，钱匣空空如也",
+    "after_fiscal_reform_2": "听证厅里泛黄的债簿旁散落一叠斑斑黑色机油的工资条，船员帽平放其旁，窗外白船烟囱",
+    "after_fiscal_reform_3": "停工的空搪瓷厂，冷却的圆拱窑炉与静止的生产线，最前景一只磕掉边的白底蓝边搪瓷杯显眼",
+    "after_fiscal_reform_4": "工厂会议桌中央一只木制投票箱，窄细的投票口，左边是一叠厚厚蓝单，右边只有单薄的一张工资条",
+    "after_fiscal_reform_5": "清早邮局柜台上合起来的老剪刀横卧在中央，旁边一盘银币和打开的布袋，玻璃窗上金色阳光",
+    "arcadia_ev_archive": "报社档案库，绿色铁盒里一叠旧蓝单上放进刚印好的折叠报纸，最上面一页是完全空白，长排旧档案架",
+    "arcadia_ev_central_bank_debate": "开门的巨大粮仓里一堆堆金黄小麦麻袋，前景仓单和抵押契约并排铺开，一把黄铜谷物取样勺",
+    "arcadia_ev_charter": "一艘白船的粗缆绳刚从码头系船柱解开，前景木台上一张空白蓝单和崭新铜印章，对岸港城沐浴晨光",
+    "arcadia_ev_depositor_anger": "停业银行紧锁的铜门贴着几张素色告示，石阶上摊开的储蓄清册和旧存折散落一地，傍晚红色光线",
+    "arcadia_ev_depositor_relief": "银行重新敞开门，长长的铜柱绒绳排队通道井然有序，玻璃柜台放着水手存折与推回窗口的一盘硬币",
+    "arcadia_ev_fair": "玻璃穹顶世界博览会，中央留出一块粉笔划出的空展位和两张长条木凳，左右陈列工艺机器，远处海雾",
+    "arcadia_ev_last_edition": "老报馆的铸铁轮转印刷机已经停转，只剩最后一张纸垂下，前景散落活字托盘，门外港口跳板",
+    "arcadia_ev_margin_boom": "蒸汽轮船售票小亭的窗口堆满带装饰花边的股票，几枚订金币压住一张，背后满港轮船",
+    "arcadia_ev_press_readers": "码头秤房的巨型机械台秤上只有一袋米，前景横放着几只瘪空的麻袋，摊开的报纸一角夹着白信封",
+    "arcadia_ev_press_shipping": "临海报亭悬着大片空白的报纸头版，海面浓雾中一艘搁浅倾斜的橙色货船隐约可见",
+    "arcadia_ev_press_streets": "桌上三块剪报拼成一幅天气海图，太阳、雾带和结冰的轮船图案接缝不合，背后三个无数字挂钟指针不同",
+    "arcadia_ev_reform_vote": "短得快握不住的橙色铅笔头搁在最后一张预算草案上，卷曲木屑，窗边有一只老式玻璃苏打水瓶和议会穹顶",
+    "arcadia_ev_review_boom": "敞亮议会大厅中央新账簿压住斑驳的抵押单，签好的授权书末页空白摊着，日照下窗外一艘白色船扬帆驶出",
+    "arcadia_ev_review_reform": "议会旁听席栏杆上打开的绿色金属饭盒，里面竟塞满卷好的联署请愿书，旁边投票箱的缝边只剩一张白票",
+    "arcadia_ev_route_construction_audit": "大坝工程现场一排青色变压器座之间留下一个空缺的水泥基座，前景红铅笔横在签收簿上，电缆垂落",
+    "arcadia_ev_route_construction_blackout": "一岸钢厂炉火橙亮，另一岸两台吊机却黑着，旧轮船在中间，船舱口吊着一台大型发电机",
+    "arcadia_ev_route_construction_grid": "跨河大坝合龙，架空电网沿河连起远处冒着热气的钢厂与右侧港口塔吊，两端同时点亮，青色河水映出金色灯光",
+    "arcadia_ev_route_employment_revival": "街坊店铺的灯火映在运河里，晚班渡船靠岸，近景店铺橱窗摆出一双新童鞋、蓝边搪瓷杯和满满一罐金桃",
+    "arcadia_ev_route_employment_wages": "罐头厂考勤钟下挂着打卡架，前景摊开的油斑考勤簿上放着半个牛皮工资信封，玻璃窗后停着装卸推车",
+    "arcadia_ev_route_employment_walkout": "清晨罐头厂外的码头长街，近景一张沿中缝撕开一半的工资条，无数浅色半张纸排列沿街道向远处延伸",
+    "arcadia_ev_route_fiscal_bonds": "银行公债发售窗口的木托盘空了，柜台边一张翻至背面的花边债券，几件蓝工装搭在排队的铜栏上",
+    "arcadia_ev_route_fiscal_deadlock": "空旷议会大厅两排相对的长桌之间，中央是一张蓝鹭剪影装饰的公债样票，被红色退件夹夹住，后景高背议长椅",
+    "arcadia_ev_route_fiscal_stamps": "老杂货铺的木柜台，打开的一本邮票簿仅有半页贴满无字的橙绿邮票，几枚散落小硬币，背景糖果玻璃罐",
+    "arcadia_ev_three_receipts": "一只潮湿的麻袋侧翻在听证长桌，麦粒洒向扇形排开的三张相同收据，背景交易所钟楼",
+    "bay_ev_duplicate": "旧铁皮盒在绿色银行灯下打开，两张半透蓝色货单错开一寸，边缘有一模一样的藏蓝墨渍，旁边黄铜回形针",
+    "bay_ev_meal_tickets": "深夜码头食堂桌上蓝色货单副联和一叠有两枚不同印章的饭票并排搁在账本上，旁边煮汤的铝锅和折起的水手帽",
+    "bay_ev_partners": "开场晨光，白色船身朱红烟囱的白鸥号刚刚停靠青绿港湾，左边栈桥木箱上一卷工程图、一只藤饭篮和一本深蓝账簿，天蓝货单压在三件物品前，白鸥掠过",
+    "bay_ev_shipyard": "两岸船坞各有一艘只搭了龙骨的未完工大船，港池中央的驳船只有一摞钢板，码头前两张相同的提货单",
 }
 
 ICON_PATHS = {
@@ -167,7 +270,7 @@ def generate_icons():
 def generate(definition, key, overwrite, stopped):
     identifier = definition["id"]
     output = ROOT / "assets" / "events" if definition.get("_art_kind") == "events" else OUTPUT
-    target = output / f"{identifier}.png"
+    target = output / f"{identifier}.webp"
     if target.exists() and not overwrite:
         return identifier, None
     if stopped.is_set():
@@ -223,10 +326,9 @@ def generate(definition, key, overwrite, stopped):
             time.sleep(3)
     from PIL import Image, ImageOps
     with Image.open(BytesIO(image_data)) as image:
-        temporary = target.with_suffix(".png.part")
         dimensions = (768, 384) if definition.get("_art_kind") == "events" else (512, 288)
-        ImageOps.fit(image.convert("RGB"), dimensions, Image.Resampling.LANCZOS).save(temporary, format="PNG")
-    temporary.replace(target)
+        fitted = ImageOps.fit(image.convert("RGB"), dimensions, Image.Resampling.LANCZOS)
+        save_compressed_webp(fitted, target)
     return identifier, {"model": "glm-image", "style": "flat-print-v1", "prompt": prompt}
 
 

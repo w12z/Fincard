@@ -1,10 +1,9 @@
 {
   "id": "investment_fiscal_overdrive",
   "display_name": "国家总动员拨款",
-  "description": "国库集中拨款，停工的厂房与工地重新响起机器的轰鸣。",
+  "description": "送公文的车陷在泥里。工头卷起裤腿，把盖着红印的信封举过了河。",
   "card_type": "investment",
   "rarity": "legendary",
-  "art_id": "route_fiscal_public_private_investment",
   "cost": 0,
   "political_cost": 2,
   "effects": [

@@ -1,12 +1,12 @@
 {
   "id": "example_event", "title": "国际市场波动",
-  "description": "国际市场价格上涨，进口成本攀升，国内物价承受上行压力。",
+  "description": "进口商换了今天的价目表。面包师傅捏着昨天的订货单，问柜员能不能再照旧价卖他一袋面粉。",
   "choices": [
-    { "label": "加息稳价", "description": "暂时放慢增长。", "effects": [
+    { "label": "请银行调高贴现利率", "description": "请银行经理来议事厅。", "effects": [
       { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": 1.5, "duration": 3, "source": "进口价格波动" } },
       { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -0.5 } }
     ] },
-    { "label": "保持政策稳定", "description": "容忍短期物价压力。", "effects": [
+    { "label": "沿用原来的利率", "description": "把旧告示留在柜台上。", "effects": [
       { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.8 } },
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
     ] }

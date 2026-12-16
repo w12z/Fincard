@@ -3,10 +3,10 @@
     "title":  "农场止赎潮",
     "min_turn":  17,
     "cooldown":  8,
-    "description":  "农产品价格暴跌使大量农户无力偿还抵押贷款，银行开始强行查封农场。",
+    "description":  "银行的人带着封条挨家敲门。有位农妇在地契背面写下了播种日期，问他们能不能等到收割以后再来。",
     "choices":  [
                     {
-                        "label":  "立法暂停农场止赎",
+                        "label":  "将查封令暂缓到秋收后",
                         "effects":  [
                                         {
                                             "kind":  "adjust_indicator",
@@ -24,7 +24,7 @@
                                     ]
                     },
                     {
-                        "label":  "听任市场自行出清",
+                        "label":  "准许银行依约收回农场",
                         "effects":  [
                                         {
                                             "kind":  "adjust_indicator",

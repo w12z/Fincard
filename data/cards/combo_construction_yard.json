@@ -1,0 +1,13 @@
+{
+  "id": "combo_construction_yard",
+  "display_name": "联营料场",
+  "description": "两岸的工头各自带来一把量尺。比到第十尺，刻度已经差了半个指节。",
+  "card_type": "investment",
+  "rarity": "common",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.35, "duration": 3, "source": "联营料场"}},
+    {"kind": "draw_cards", "params": {"count": 1}}
+  ]
+}

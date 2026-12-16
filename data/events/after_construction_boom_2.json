@@ -1,0 +1,109 @@
+{
+  "id": "after_construction_boom_2",
+  "title": "海图上的红线",
+  "act": "第六幕 · 跨海电网",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "海缆必须从老码头上岸。图上的红线正穿过夜校，教室里还坐着一班学生。余岚挪开三角尺，底下露出一条废弃的旧航道。",
+  "choices": [
+    {
+      "label": "取直线，迁校至厂区",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_straight"
+      ],
+      "story_log": "夜校搬进铝厂空出的仓库。少走的海缆省下了整月工钱，走读生却少了一半。",
+      "card_reward": {
+        "cards": [
+          "after_construction_boom_cable",
+          "after_construction_boom_cold_store",
+          "after_construction_boom_substation"
+        ],
+        "option_count": 3,
+        "destination": "hand"
+      }
+    },
+    {
+      "label": "绕过夜校，另建登陆井",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1.5
+          }
+        }
+      ],
+      "set_flags": [
+        "works_bypass"
+      ],
+      "story_log": "苏禾给学生留了一截海缆。新井开挖那天，夜校来了不少学徒。",
+      "card_reward": {
+        "cards": [
+          "after_construction_boom_cable",
+          "after_construction_boom_cold_store",
+          "after_construction_boom_substation"
+        ],
+        "option_count": 3,
+        "destination": "hand"
+      }
+    },
+    {
+      "label": "按复航公约共用航道，交换夜间余电",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
+      ],
+      "set_flags": [
+        "works_link"
+      ],
+      "story_log": "两岸轮班看守航道。余岚把回送电流的时刻也写进了船期表。",
+      "requires_flags": [
+        "story_bay_charter"
+      ],
+      "card_reward": {
+        "cards": [
+          "after_construction_boom_cable",
+          "after_construction_boom_cold_store",
+          "after_construction_boom_substation"
+        ],
+        "option_count": 3,
+        "destination": "hand"
+      },
+      "lock_reason": "需在第35回合签署复航公约"
+    }
+  ]
+}

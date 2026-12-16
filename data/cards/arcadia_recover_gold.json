@@ -2,7 +2,7 @@
   "rarity": "rare",
   "reward_min_turn": 17,
   "id": "arcadia_recover_gold", "display_name": "脱离金本位",
-  "description": "解除货币与黄金储备之间的约束。",
+  "description": "印钞厂送来一匣旧铅字。排字工问，原先印着「凭票兑金」的那行空白，往后填什么？",
   "card_type": "policy", "once_per_run": true, "cost": 3, "political_cost": 3,
   "effects": [
     { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": -3, "duration": -1, "source": "脱离金本位" } },

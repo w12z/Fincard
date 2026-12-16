@@ -80,23 +80,38 @@ static func tooltip(value: String, width: float = 340) -> Control:
 	return panel
 
 
-static func on_button(button: Button, value: String, color: Color = UiTheme.TEXT) -> void:
-	if _regex().search(value) == null:
-		return
-	# Keep Button's plain text for accessibility and its established input layout.
+static func on_choice(button: Button, consequences: String, lock: String) -> void:
+	# Keep the authored action as the native button name. Consequences and
+	# requirements have their own nodes and are never parsed from the prose.
+	button.accessibility_description = "\n".join([consequences, lock]).strip_edges()
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color", "font_focus_color"]:
 		button.add_theme_color_override(state, Color.TRANSPARENT)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 12)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		margin.add_theme_constant_override("margin_" + edge, 10)
 	button.add_child(margin)
-	var body := create(value, color, 16)
-	body.modulate.a = 0.55 if button.disabled else 1.0
-	margin.add_child(body)
-	body.minimum_size_changed.connect(func() -> void:
-		button.custom_minimum_size.y = maxf(44, body.get_combined_minimum_size().y + 24)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 4)
+	margin.add_child(column)
+	var action := Label.new()
+	action.name = "ChoiceAction"
+	action.text = button.text
+	action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	action.add_theme_font_size_override("font_size", 17)
+	action.add_theme_color_override("font_color", UiTheme.MUTED if button.disabled else UiTheme.TEXT)
+	column.add_child(action)
+	if not consequences.is_empty():
+		var rules := create("效果  ·  " + consequences, UiTheme.MUTED if button.disabled else UiTheme.ACCENT_DARK, 15)
+		rules.name = "ChoiceEffects"
+		column.add_child(rules)
+	if not lock.is_empty():
+		var reason := create("锁定  ·  " + lock, UiTheme.CRIMSON, 14)
+		reason.name = "ChoiceLock"
+		column.add_child(reason)
+	UiTheme.ignore_mouse(margin)
+	column.minimum_size_changed.connect(func() -> void:
+		button.custom_minimum_size.y = maxf(44, column.get_combined_minimum_size().y + 20)
 	)
 
 

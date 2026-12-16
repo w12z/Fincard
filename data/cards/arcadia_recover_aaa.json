@@ -2,20 +2,20 @@
   "rarity": "rare",
   "id": "arcadia_recover_aaa",
   "display_name": "农业调整法",
-  "description": "协调农产品收购与生产安排。",
+  "description": "谷仓门口，农场主们把来年的播种图铺在一辆倒扣的马车上。",
   "card_type": "reform",
   "once_per_run": true,
   "cost": 3,
   "political_cost": 2,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1.5 } },
+    { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.8 } },
     {
       "kind": "apply_modifier",
       "params": {
         "scope": "coefficient",
         "target": "gdp_auto",
         "op": "add",
-        "value": 0.15,
+        "value": 0.25,
         "duration": -1,
         "source": "农业调整法"
       }

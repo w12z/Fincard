@@ -1,11 +1,11 @@
 {
     "id":  "route_fiscal_emergency_allocation",
     "display_name":  "紧急拨款",
-    "description":  "从各部委临时抽调应急款项，市场开始担忧财政吃紧。",
+    "description":  "保险柜的两把钥匙分在城东和城西。半夜，两辆自行车在财政部门前撞个正着。",
     "card_type":  "policy",
     "rarity":  "special",
     "cost":  0,
-    "political_cost":  2,
+    "political_cost":  1,
     "recovery_route":  "fiscal",
     "reward_min_turn":  29,
     "effects":  [

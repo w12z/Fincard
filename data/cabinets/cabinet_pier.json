@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_pier",
+  "display_name": "柏伦",
+  "rarity": "common",
+  "specialty": "竣工验收",
+  "rule_text": "每回合结算时，每个自然到期的在建项目带来1预算和1信心，通胀 -0.5个百分点，最多计3个。",
+  "ability": {
+    "on": "completion",
+    "grant": {
+      "budget": 1,
+      "confidence": 1,
+      "inflation": -0.5
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "id": "after_employment_reform_paybook",
+  "display_name": "欠薪兑付簿",
+  "description": "旧饭票一张张钉回工资册。每付清一户，出纳就在票角剪个豁口。",
+  "card_type": "policy",
+  "rarity": "special",
+  "recovery_route": "employment",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "cost": 1,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 7}},
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}}
+  ]
+}

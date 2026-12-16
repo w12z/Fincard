@@ -2,8 +2,8 @@
   "id": "arcadia_ev_black_thursday",
   "title": "黑色星期四",
   "act": "第二幕 · 危机骤临",
-  "story_log": "黑色星期四爆发，虚假繁荣一夜崩塌。",
-  "description": "连日来股市涨势放缓，经济学家还轻描淡写地说只是国际形势的小波动。今天，大盘彻底崩了。交易所门前挤满绝望的抛售者，泡沫在一天之内化为乌有。",
+  "story_log": "交易所停市。林澄把作废的蓝单按船名装箱，留作清算凭据。",
+  "description": "今早九点，交易所第一次拒收蓝单。九点一刻，码头仓库的锁被砸开。林澄从人堆里挤出来，手里攥着三张抵押凭证。纸上那船麦子，昨晚就已经磨成了面粉。",
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -8, "percent": true, "scale_modifier": "market_worry", "amount_per_stack": -3 } },
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -16, "scale_modifier": "market_worry", "amount_per_stack": -3 } },

@@ -1,7 +1,7 @@
 {
   "id": "example_country",
-  "display_name": "新港共和国 · 入门",
-  "description": "新港共和国正推行三年发展计划。基础设施建设与小企业投资带来新的就业机会，财政压力和物价上涨也随之而来。政府需要在经济扩张与财政稳定之间取得平衡。",
+  "display_name": "新港共和国",
+  "description": "每逢周三，白鸥号从新港启航，装着机器零件去阿卡迪亚，换回小麦和汇票。这星期，余岚捎回一张盖了两次章的蓝单。两枚章下面，签的都是她的名字。她说自己只签过一次。",
   "starting_deck": [
     "starter_infrastructure", "starter_infrastructure",
     "starter_small_business", "starter_small_business",
@@ -9,6 +9,9 @@
   ],
   "indicators": { "gdp": 100, "inflation": 3, "unemployment": 7, "confidence": 50, "interest_rate": 3 },
   "event_pool": ["example_event", "starter_export", "starter_supply"],
+  "scheduled_events": [
+    { "turn": 3, "event": "bay_ev_partners" }
+  ],
   "innate_modifiers": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.1, "duration": -1, "source": "国家精神·创业活力" } }
   ],
@@ -20,11 +23,11 @@
     "events": ["example_event_group"]
   },
   "goal": {
-    "description": "三年内实现 GDP ≥ 135、失业率 ≤ 6、通胀 ≤ 6；最早在第二财年获胜。",
+    "description": "三年内实现 GDP ≥ 150、失业率 ≤ 6、通胀 ≤ 6。第 9 回合起可获胜。",
     "deadline_years": 3,
     "after_turn": 8,
     "conditions": [
-      { "indicator": "gdp", "comparator": "ge", "value": 135 },
+      { "indicator": "gdp", "comparator": "ge", "value": 150 },
       { "indicator": "unemployment", "comparator": "le", "value": 6 },
       { "indicator": "inflation", "comparator": "le", "value": 6 }
     ],
@@ -37,20 +40,29 @@
   },
   "endings": [
     {
+      "id": "example_win_bay",
+      "outcome": "won",
+      "priority": 10,
+      "requires_flags": ["story_bay_shared"],
+      "title": "每周三的渡船",
+      "subtitle": "白鹭湾两岸开始共用一本账",
+      "epilogue": "「白鸥号」多了一张小桌，专给两岸理货员对账。林澄带来的最后一张蓝单上只盖了一枚章。余岚笑着把它折成纸船，放进了退潮的海水里。"
+    },
+    {
       "id": "example_win",
       "outcome": "won",
       "priority": 1,
-      "title": "新港三年计划圆满收官",
-      "subtitle": "增长与物价双线告捷",
-      "epilogue": "新港共和国在稳住通胀的前提下顺利完成产值扩建与就业吸纳，三年发展蓝图成为海岸线上稳健治理的典范。"
+      "title": "赶在涨潮以前",
+      "subtitle": "新港的星期三",
+      "epilogue": "修船铺又收了个学徒。星期三一早，他带着刚磨好的零件跑到栈桥上。余岚接过纸包，笑他来得早，潮水还得再等半个钟头。"
     },
     {
       "id": "example_loss",
       "outcome": "lost",
       "priority": 1,
-      "title": "新港发展计划受挫",
-      "subtitle": "宏观平衡未能守住",
-      "epilogue": "过快的刺激或连续外部冲击打乱了三年节奏，新港共和国必须在重新审视财政与通胀约束后整装再出发。"
+      "title": "等船的人",
+      "subtitle": "旧站房的灯",
+      "epilogue": "站长把粉笔放回窗台。时刻表上，白鸥号那一栏空着。有人从家里搬来一把椅子，坐在售票窗外等天亮。"
     }
   ]
 }

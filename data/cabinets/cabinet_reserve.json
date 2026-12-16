@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_reserve",
+  "display_name": "杜兰",
+  "rarity": "common",
+  "specialty": "预备金",
+  "rule_text": "回合结束时，每剩1政治点，获得1预算、通胀 -0.5个百分点，最多计2点。预算随后按跨年规则结转。",
+  "ability": {
+    "on": "reserve",
+    "grant": {
+      "budget": 1,
+      "inflation": -0.5
+    }
+  }
+}

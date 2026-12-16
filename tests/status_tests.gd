@@ -32,6 +32,13 @@ func _grant(sim: Simulation, id: StringName) -> void:
 	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": id, "duration": -1, "stacks": 1}}), sim.state, sim.rng)
 
 
+func _choose_partner(sim: Simulation) -> void:
+	_expect(sim.state.pending_event == &"bay_ev_partners", "The third turn starts with a partner choice")
+	sim.apply_command(Command.resolve_event(0))
+	sim.apply_command(Command.choose_reward([0]))
+	_expect(sim.state.pending_event == &"" and sim.state.pending_rewards.is_empty() and sim.state.cards_played_this_turn == 0, "The partner reward leaves the first-card waiver unused")
+
+
 func _run() -> void:
 	controller = GameController.new()
 	controller.seed_value = 7
@@ -79,6 +86,7 @@ func _test_mandate() -> void:
 	_expect(StatusRules.active_modifiers(sim.state).size() == 1, "Duplicate nonstacking modifiers must not reset uses")
 	# A card whose printed cost is zero still counts as the first card.
 	sim.apply_command(Command.end_turn())
+	_choose_partner(sim)
 	var zero := CardDef.from_dict({"id": "test_zero", "card_type": "policy", "cost": 0, "political_cost": 0})
 	sim.card_db[zero.id] = zero
 	sim.state.hand.assign([zero.id, &"starter_infrastructure"])
@@ -112,6 +120,7 @@ func _test_discount() -> void:
 	sim.apply_command(Command.play_card(&"starter_small_business"))
 	_expect(sim.state.hand.is_empty() and sim.state.budget == 0 and sim.state.political_capital == 0, "Combined free play must not create resources")
 	sim.apply_command(Command.end_turn())
+	_choose_partner(sim)
 	sim.state.political_capital = -2
 	sim.state.hand.assign([&"starter_small_business"])
 	sim.apply_command(Command.play_card(&"starter_small_business"))
@@ -157,6 +166,8 @@ func _test_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
 	_grant(sim, &"executive_mandate")
 	_grant(sim, &"earmarked_funds")
@@ -168,19 +179,24 @@ func _test_ui() -> void:
 		await process_frame
 	var icons := ui._effect_icons
 	_expect(icons.get_child_count() == ModifierDisplay.entries(sim, controller.labels).size(), "Base parameters, innate modifiers and all abilities share one badge bar")
-	_expect(is_equal_approx(icons.get_child(0).position.y, icons.get_child(3).position.y), "Modifier icons should fit in a compact row")
+	_expect(icons.get_child_count() >= 4 and is_equal_approx(icons.get_child(0).position.y, icons.get_child(3).position.y), "Modifier icons should fit in a compact row")
 	_expect(ui._log.get_global_rect().end.x <= root.get_visible_rect().end.x + 1, "Ability badges must not push the game UI outside the viewport")
 	var mandate_badge: Button
 	for icon: Button in icons.get_children():
 		if icon.get_meta("effect_key") == "special:executive_mandate":
 			mandate_badge = icon
 	_expect(mandate_badge != null and "行政授权" in mandate_badge.tooltip_text, "Badges must explain the ability on hover")
-	var card: Button = ui._hand_box.get_child(0)
-	_expect(not card.disabled and card.find_child("PoliticalAmount", true, false).get_node("Amount").text == "0（原1）", "UI must allow the discounted card and show actual costs")
+	var card: CardButton = ui._hand_box.get_child(0)
+	_expect(not card.disabled and card.find_child("PoliticalAmount", true, false).get_node("Amount").text == "0", "The discounted card is playable at zero political cost")
+	var preview: Control = card._make_custom_tooltip(card.tooltip_text)
+	_expect(preview.find_child("PoliticalAmount", true, false).get_node("Amount").text == "0（原1）", "The preview shows both actual and printed political costs")
+	preview.free()
 	if not capture_directory.is_empty() and DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		_expect(root.get_texture().get_image().save_png(capture_directory.path_join("fincard-status-abilities.png")) == OK, "Ability screenshot must save")
 	ui._dispatch(Command.play_card(&"starter_small_business"))
+	while ui._pile_motion_active or ui._flight_active:
+		await process_frame
 	icons = ui._effect_icons
 	var consumed := 0
 	for icon in icons.get_children():
@@ -189,4 +205,7 @@ func _test_ui() -> void:
 			consumed += 1
 	_expect(consumed == 2, "Both cost modifiers update their hover details")
 	_expect(ui._hand_box.get_child(0).disabled, "UI must restore normal costs after the first play")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
+	audio.free()
+	await create_timer(0.15).timeout

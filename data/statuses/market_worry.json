@@ -1,7 +1,7 @@
 {
     "id":  "market_worry",
     "display_name":  "隐约的市场担忧",
-    "flavor_text":  "少数经济学家警告眼前的繁荣不过是泡沫，却立刻被狂热的市场当作无稽之谈。",
+    "flavor_text":  "报纸的财经版上多了一封署名信。隔天，交易所门前卖报的孩子拿它折了只纸船。",
     "description":  "第 9～16 回合结束时，信心 ≥ 90 或增长率 ≥ 1% 各加 1 层（上限 12 层）。每层使黑色星期四额外损失 3% GDP 与 3 信心；股灾后移除。",
     "rule":  "market_overheating",
     "parameters":  {

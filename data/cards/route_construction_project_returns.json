@@ -1,7 +1,7 @@
 {
     "id":  "route_construction_project_returns",
     "display_name":  "工程回款",
-    "description":  "随着在建工程陆续验收，拨付的配套资金开始回流国库。",
+    "description":  "工头拿着盖满印章的验收单，站在银行门口拍了半天靴子上的泥。",
     "card_type":  "policy",
     "rarity":  "special",
     "cost":  0,

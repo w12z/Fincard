@@ -1,9 +1,9 @@
 {
-  "id": "route_employment_community_rebuilding", "display_name": "社区重建", "description": "修复社区设施，为居民提供就近工作。",
-  "card_type": "investment", "rarity": "special", "cost": 3, "political_cost": 1,
+  "id": "route_employment_community_rebuilding", "display_name": "社区重建", "description": "街坊们先把倒下的路牌扶了起来。找不到原来那条街的人，这下知道该往哪儿走了。",
+  "card_type": "investment", "rarity": "special", "cost": 2, "political_cost": 1,
   "recovery_route": "employment", "reward_min_turn": 29,
   "effects": [
-    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}},
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1.8}},
     {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 4}}
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": "arcadia_aid_foreign_loan", "display_name": "外国资金援助",
-  "description": "一次性获得 8 预算和 2 政治行动点。",
+  "description": "来使把密封的信袋放在桌上。缝口还沾着远洋邮船的煤灰。",
   "uses": 1,
   "effects": [
     { "kind": "gain_budget", "params": { "amount": 8 } },

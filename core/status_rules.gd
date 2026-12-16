@@ -46,14 +46,14 @@ static func mark_triggered(modifier: Modifier, state: GameState) -> Event:
 	})
 
 
-static func card_costs(card: CardDef, state: GameState, resolver: EffectResolver) -> Dictionary:
+static func card_costs(card: CardDef, state: GameState, resolver: EffectResolver, skip_first_discount: bool = false) -> Dictionary:
 	var budget := card.cost
 	var political := card.political_cost
 	var sources: Array[StringName] = []
 	for modifier in active_modifiers(state):
 		match modifier.rule:
 			&"first_card_discount":
-				if state.cards_played_this_turn == 0 and (budget > 0 or political > 0):
+				if not skip_first_discount and int(state.flags.get("hand_cards_played_this_turn", 0)) == 0 and (budget > 0 or political > 0):
 					budget = maxi(0, budget - modifier.amount * modifier.stacks)
 					political = maxi(0, political - modifier.amount * modifier.stacks)
 					sources.append(modifier.target)
@@ -101,7 +101,7 @@ static func counter(status: StatusDef, state: GameState) -> String:
 	if not modifier.is_active(state.turn):
 		return "下回合生效"
 	match modifier.rule:
-		&"first_card_discount": return "1/1" if state.cards_played_this_turn == 0 else "0/1"
+		&"first_card_discount": return "1/1" if int(state.flags.get("hand_cards_played_this_turn", 0)) == 0 else "0/1"
 		&"last_card_next_turn": return "下回合自动打出" if modifier.data.has("queued_card") else "待回合结束生效"
 		&"second_card_free": return "1/1" if state.cards_played_this_turn < 2 else "0/1"
 		&"all_types_refund":

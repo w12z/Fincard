@@ -114,6 +114,7 @@ func _run() -> void:
 
 	ui._sidebar_button.button_pressed = true
 	await _frames(6)
+	_expect(not ui._hand_scroll.get_h_scroll_bar().visible, "Five proposals should fit beside the open log: width %s, content %s" % [ui._hand_scroll.size, ui._hand_box.size])
 	await _capture("12-log-open.png")
 	ui._sidebar_button.button_pressed = false
 	if not ui._overlay_root.visible:

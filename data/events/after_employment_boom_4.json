@@ -1,0 +1,41 @@
+{
+  "id": "after_employment_boom_4",
+  "title": "白鸥号借调单",
+  "act": "第七幕 · 省下的两小时",
+  "requires_route": "employment",
+  "requires_flags": ["arc_boom"],
+  "description": "新港要借一批懂机器的人，随船去教对岸的工人。陶铃站在跳板旁，等一份写清了返程日期的合同。她问余岚，船上能不能再捎一箱课本。",
+  "choices": [
+    {
+      "label": "留师傅带本地新班，推迟交货",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
+        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}},
+        {"kind": "gain_card", "params": {"card": "after_employment_boom_short_shift"}}
+      ],
+      "story_log": "留在本地的师傅轮休带徒。工会把空出的班次贴上了招工墙。"
+    },
+    {
+      "label": "凭技校结业证，派带薪教员过海",
+      "effects": [
+        {"kind": "gain_budget", "params": {"amount": -2}},
+        {"kind": "gain_card", "params": {"card": "after_employment_boom_workshop"}}
+      ],
+      "story_log": "陶铃在借调单上签了字。第一批教员各带一名学徒上船。",
+      "requires_flags": ["job_school"],
+      "set_flags": ["job_exchange"],
+      "lock_reason": "先在食堂或短班厂房开办技校。"
+    },
+    {
+      "label": "凭复航公约，派两岸工人换岗带徒",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -2}},
+        {"kind": "gain_card", "params": {"card": "after_employment_boom_dividend"}}
+      ],
+      "story_log": "余岚把往返票订在合同上，船头船尾各挂了一排工装。",
+      "requires_flags": ["story_bay_charter"],
+      "set_flags": ["job_exchange"],
+      "lock_reason": "需在复航谈判中签署两岸公约。"
+    }
+  ]
+}

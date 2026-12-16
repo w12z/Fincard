@@ -2,7 +2,7 @@
   "id": "policy_process_review",
   "display_name": "流程复核",
   "rarity": "common",
-  "description": "核对执行流程，调阅后续政策文件。",
+  "description": "一份公文在走廊两端跑了六趟。第七趟，信差带回来一扇写错门牌的木门。",
   "card_type": "policy",
   "cost": 1,
   "political_cost": 0,

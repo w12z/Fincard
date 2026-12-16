@@ -1,0 +1,33 @@
+{
+  "id": "after_fiscal_boom_exchange",
+  "display_name": "两岸汇兑所",
+  "description": "旧邮局拆掉了分隔两扇窗口的木板。顾客把蓝单从左边递进来，右边的铃就响了。",
+  "card_type": "investment",
+  "rarity": "special",
+  "cost": 2,
+  "political_cost": 1,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "source": "两岸汇兑所",
+        "value": 0.5,
+        "duration": 3,
+        "scale_by": "policy_investment_switches",
+        "per_unit": 0.35,
+        "cap": 1.4
+      }
+    },
+    {
+      "kind": "draw_cards",
+      "params": {
+        "count": 1
+      }
+    }
+  ]
+}

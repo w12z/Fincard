@@ -1,0 +1,82 @@
+{
+  "id": "arcadia_ev_archive",
+  "title": "明天的报纸",
+  "act": "第七年 · 留给后来人",
+  "description": "钟砚把铁盒还给林澄。里面多了一份明天的报纸，头版是历年所有更正，末版空着。临走前她问，往后要是有人想翻这几年的旧账，该上哪儿去找？",
+  "choices": [
+    {
+      "label": "在渡船上开一间两岸阅览室",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
+      ],
+      "set_flags": [
+        "archive_ferry"
+      ],
+      "story_log": "轮机舱上方多出一排书架。第一位读者借走的是白鸥号最早的航海日志。",
+      "requires_flags": [
+        "press_open"
+      ],
+      "lock_reason": "第 46 回合须公开调查结果"
+    },
+    {
+      "label": "重开调查，补发当年撤下的消息",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "archive_reprint"
+      ],
+      "story_log": "晚了整整一年，钟砚把抽屉上的「待查」揭了下来。",
+      "requires_flags": [
+        "press_deferred"
+      ],
+      "lock_reason": "第 46 回合暂缓查证后才能补发"
+    },
+    {
+      "label": "交给各州保管，出售印厂旧址",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "set_flags": [
+        "archive_states"
+      ],
+      "story_log": "七辆邮车把旧报送往各州。旧印厂变成了候船室，地砖缝里还有铅字。"
+    }
+  ]
+}

@@ -5,6 +5,9 @@ var cabinet_id: StringName
 var portrait: TextureRect
 var rarity: StringName
 var rarity_text: String
+var _base_tip: String
+var _counter: Label
+var _flash: Tween
 
 
 func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
@@ -36,12 +39,8 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	rotation = tilt
 	mouse_entered.connect(func() -> void: create_tween().tween_property(self, "rotation", 0.0, 0.14))
 	mouse_exited.connect(func() -> void: create_tween().tween_property(self, "rotation", tilt, 0.14))
-	var lines := PackedStringArray([cabinet.display_name])
-	for effect in cabinet.modifiers:
-		lines.append("· " + TextFormatter.effect_text(labels, effect))
-	for trigger in cabinet.triggers:
-		lines.append("· " + TextFormatter.trigger_text(labels, trigger))
-	tooltip_text = "\n".join(lines)
+	_base_tip = cabinet.display_name + " · " + cabinet.specialty + "\n" + cabinet.rule_text
+	tooltip_text = _base_tip
 	portrait = TextureRect.new()
 	portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	portrait.offset_left = 6
@@ -51,9 +50,7 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var path := "res://assets/portraits/%s.png" % cabinet.id
-	if ResourceLoader.exists(path):
-		portrait.texture = load(path)
+	portrait.texture = ArtAssets.texture("res://assets/portraits/%s.webp" % cabinet.id)
 	add_child(portrait)
 	if portrait.texture == null:
 		var placeholder := Label.new()
@@ -89,3 +86,33 @@ func _make_custom_tooltip(for_text: String) -> Object:
 		body.custom_minimum_size.x = 320
 		content.add_child(body)
 	return panel
+
+
+func show_contribution(stats: Dictionary, pulse: bool) -> void:
+	var count := int(stats.get("count", 0))
+	tooltip_text = _base_tip + "\n\n本届生效 %d 次\n%s\n点击查看内阁贡献" % [count, CabinetRules.summary(stats)]
+	if count < 1:
+		return
+	if not _counter:
+		_counter = Label.new()
+		_counter.name = "ContributionCount"
+		_counter.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_counter.add_theme_font_size_override("font_size", 13)
+		_counter.add_theme_color_override("font_color", Color.WHITE)
+		_counter.add_theme_stylebox_override("normal", UiTheme.panel_style(UiTheme.VERDIGRIS, UiTheme.PARCHMENT, 2, 1, 0))
+		_counter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_counter.custom_minimum_size.x = 20
+		add_child(_counter)
+		_counter.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_counter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		_counter.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_counter.text = str(count)
+	if pulse:
+		if _flash and _flash.is_valid():
+			_flash.kill()
+		_flash = create_tween().set_parallel()
+		portrait.modulate = Color(1.55, 1.45, 1.2)
+		_flash.tween_property(portrait, "modulate", Color.WHITE, 0.52)
+		_counter.pivot_offset = _counter.size / 2.0
+		_counter.scale = Vector2.ONE * 1.38
+		_flash.tween_property(_counter, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

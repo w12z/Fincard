@@ -20,7 +20,9 @@ func _expect(ok: bool, message: String) -> void:
 
 func _all_text(node: Node) -> String:
 	var text := ""
-	if node is Label or node is RichTextLabel or node is BaseButton:
+	if node is RichTextLabel:
+		text += node.get_parsed_text() + "\n"
+	elif node is Label or node is BaseButton:
 		text += node.text + "\n"
 	for child in node.get_children():
 		text += _all_text(child)
@@ -48,21 +50,30 @@ func _test_font_and_license() -> void:
 	for event: EconomyEventDef in controller.events.values():
 		texts.append(event.title + event.act + event.description + event.story_log)
 		for choice: EventChoice in event.choices:
-			texts.append(choice.label + choice.story_log)
+			texts.append(choice.label + choice.description + choice.story_log)
 	for card: CardDef in controller.cards.values():
 		texts.append(card.description)
+	for aid: AidDef in controller.aids.values():
+		texts.append(aid.description)
 	for status: StatusDef in controller.statuses.values():
 		texts.append(status.flavor_text)
+	# These strings are authored prose. Generated mechanics, lock reasons, goals
+	# and hand-written face rules are intentionally outside this corpus.
+	var jargon := RegEx.create_from_string(r"手牌|牌库|抽牌|弃牌|打出卡牌|本回合|下回合|第\s*\d+\s*回合|限时增长|增长加成|政治行动点|政治点|腾飞牌|危机线|目标达成|目标未达|[+-]\s*\d|GDP")
+	var opening: ScenarioDef = controller.scenarios[&"arcadia"]
+	for phrase in ["危机", "挽救", "股灾", "复苏", "救市", "萧条", "评审"]:
+		_expect(phrase not in opening.display_name + opening.description, "Opening anticipates the crash: " + phrase)
 	var seen := {}
 	for text in texts:
+		_expect(jargon.search(text) == null, "Rule language found in narrative: " + text)
 		for index in text.length():
 			var code := text.unicode_at(index)
 			if code < 32 or seen.has(code):
 				continue
 			seen[code] = true
 			_expect(NarrativeText.FONT.has_char(code), "Bundled font covers story character: %s" % text[index])
-	var plain := NarrativeText.create("第16回合，信心+12——故事原文。")
-	_expect(plain.text == "第16回合，信心+12——故事原文。" and not plain.text.contains("[color"), "Numbers inside prose remain ordinary narrative text")
+	var plain := NarrativeText.create("报务员抄下日期，12 月 16 日。")
+	_expect(plain.text == "报务员抄下日期，12 月 16 日。" and not plain.text.contains("[color"), "Numbers inside prose remain ordinary narrative text")
 	_expect(plain.get_theme_font("font") == NarrativeText.FONT, "Narrative uses the distinct font")
 	plain.free()
 	var normal := Label.new()
@@ -74,7 +85,7 @@ func _test_font_and_license() -> void:
 func _test_mixed_previews() -> void:
 	var card: CardDef = controller.cards[&"starter_infrastructure"]
 	var effects := TextFormatter.effects_text(controller.labels, card.effects)
-	for details in [card.display_name + "\n" + card.description + "\n" + effects + "\n★费用减免", "1. " + card.display_name + "\n" + card.description + "\n" + effects]:
+	for details in [card.display_name + "\n" + effects + "\n★费用减免", "1. " + card.display_name + "\n" + effects]:
 		var panel := CardPreview.build(details, "4", "2", card, controller.labels)
 		var stories := _stories(panel)
 		_expect(stories.size() == 1 and stories[0].text == card.description, "Hand and played-card previews isolate exact authored prose")
@@ -95,6 +106,7 @@ func _test_mixed_previews() -> void:
 	for entry in ModifierDisplay.entries(sim, controller.labels):
 		if not entry.has("flavor_text") or entry["flavor_text"] == "":
 			continue
+		_expect(entry.flavor_text not in entry.tooltip, "Status rule text never contains its narrative")
 		var badge := ModifierDisplay.Badge.new()
 		badge.flavor_text = entry["flavor_text"]
 		var tooltip := badge._make_custom_tooltip(entry["tooltip"] + "\n本回合更新") as Control
@@ -139,8 +151,13 @@ func _test_screens() -> void:
 	ui._dispatch(Command.choose_reward([]))
 	await _settle(ui)
 	var sim := controller.simulation
-	for id in [&"arcadia_ev_black_thursday", &"arcadia_ev_recovery_direction", &"arcadia_ev_bank_panic"]:
+	for id in [&"bay_ev_partners", &"arcadia_ev_black_thursday", &"arcadia_ev_recovery_direction", &"arcadia_ev_bank_panic"]:
 		sim.state.pending_event = &""
+		for entry in controller.scenarios[&"arcadia"].scheduled_event_entries:
+			if entry.event == id:
+				sim.state.turn = entry.turn
+				sim.state.year = ceili(float(entry.turn) / 8)
+				sim.state.turn_in_year = (int(entry.turn) - 1) % 8 + 1
 		sim._fire_event(id)
 		ui._overlay_signature = GameUI.UNSET_SIGNATURE
 		ui._render()
@@ -154,6 +171,15 @@ func _test_screens() -> void:
 			_expect(button.get_theme_font("font") != NarrativeText.FONT, "Event choices retain the UI font")
 		_expect(ui._forecast.get_theme_font("normal_font") != NarrativeText.FONT, "Forecast and formulas never inherit the story font")
 		_expect(root.get_visible_rect().encloses(ui._overlay_panel.get_global_rect()), "Long story event still fits the default viewport")
+		if id in [&"bay_ev_partners", &"arcadia_ev_recovery_direction"]:
+			var buttons := ui._overlay_box.find_children("*", "Button", true, false)
+			_expect(buttons.size() == 3, "Three actions for the player")
+			for i in buttons.size():
+				var action := buttons[i].find_child("ChoiceAction", true, false) as Label
+				var effects := buttons[i].find_child("ChoiceEffects", true, false) as ImpactText
+				_expect(action != null and action.text.begins_with(definition.choices[i].label) and "手牌" not in action.text and "获得卡牌" not in action.text, "Action contains only narrative")
+				_expect(effects != null and "获得卡牌" in effects.plain_text and ("手牌" if id == &"bay_ev_partners" else "路线") in effects.plain_text, "Reward and route shown separately")
+			await _capture(String(id) + ".png")
 		if id == &"arcadia_ev_black_thursday":
 			await _capture("fincard-narrative-black-thursday.png")
 	var original_size := root.size

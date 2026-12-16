@@ -1,7 +1,27 @@
 {
   "rarity": "rare",
-  "id": "arcadia_cab_fed", "display_name": "马洛",
-  "description": "每回合开始时额外获得 1 政治点。",
+  "id": "arcadia_cab_fed",
+  "display_name": "马洛",
+  "rule_text": "每回合开始时获得1政治点。每回合首张直接调整利率的牌让你抽1张，含自动出牌。",
   "modifiers": [],
-  "triggers": [ { "on": "turn_started", "effects": [ { "kind": "gain_political_capital", "params": { "amount": 1 } } ] } ]
+  "triggers": [
+    {
+      "on": "turn_started",
+      "effects": [
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ]
+    }
+  ],
+  "specialty": "公开市场",
+  "ability": {
+    "on": "interest",
+    "grant": {
+      "draw": 1
+    }
+  }
 }

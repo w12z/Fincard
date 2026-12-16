@@ -1,10 +1,9 @@
 {
   "id": "policy_confidence_dividend",
   "display_name": "繁荣消费红利",
-  "description": "当家庭不再为明天裁员发愁，储蓄重新化作百货订单与门店扩招，稳预期变成了稳增长。",
+  "description": "百货店橱窗里的童车蒙了半年的灰。今天，店员把它擦干净，系了个红蝴蝶结。",
   "card_type": "policy",
   "rarity": "rare",
-  "art_id": "arcadia_relief_dole",
   "cost": 2,
   "political_cost": 1,
   "effects": [

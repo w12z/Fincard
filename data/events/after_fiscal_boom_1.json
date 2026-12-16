@@ -1,0 +1,100 @@
+{
+  "id": "after_fiscal_boom_1",
+  "title": "一座钟，两种收盘价",
+  "act": "第六幕 · 海峡清算",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "复兴公债如期付息。林澄却在同一张蓝单上看见两个收盘价。新港的钟慢了七分钟，足够票号把刚收的款再借出去一趟。邮局夜班员郁青要一间两岸都认的汇兑所。",
+  "choices": [
+    {
+      "label": "拨款统一报时，逐笔验单",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_exchange"
+          }
+        }
+      ],
+      "story_log": "郁青把两岸时钟校到同一声汽笛上。",
+      "set_flags": [
+        "fiscal_common_clock"
+      ]
+    },
+    {
+      "label": "让票号垫款，次晨对账",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.7
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_exchange"
+          }
+        }
+      ],
+      "story_log": "票号包下清晨前的七分钟，夜里的蓝单也能换到现钱。",
+      "set_flags": [
+        "fiscal_overnight"
+      ]
+    },
+    {
+      "label": "沿用邮政公债的骑缝戳",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_exchange"
+          }
+        }
+      ],
+      "story_log": "小额公债簿上的邮戳成了汇兑所的第一枚验讫章。",
+      "set_flags": [
+        "fiscal_common_clock"
+      ],
+      "requires_flags": [
+        "story_postal_bonds"
+      ],
+      "lock_reason": "此前须委托邮局代售小额公债"
+    }
+  ]
+}

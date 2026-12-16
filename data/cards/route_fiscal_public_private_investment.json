@@ -1,11 +1,11 @@
 {
   "id": "route_fiscal_public_private_investment",
   "display_name": "政企联合投资",
-  "description": "由政府与企业共同出资，恢复生产项目。",
+  "description": "厂门口升起两面旗。起风的时候，它们总缠在同一根绳上。",
   "card_type": "investment",
   "rarity": "special",
-  "cost": 5,
-  "political_cost": 2,
+  "cost": 4,
+  "political_cost": 1,
   "recovery_route": "fiscal",
   "reward_min_turn": 33,
   "effects": [
@@ -14,14 +14,19 @@
       "params": {
         "scope": "coefficient",
         "target": "gdp_auto",
-        "value": 0.7,
+        "value": 0.55,
         "duration": 3,
         "source": "政企联合投资",
-        "scale_by": "policies_played_this_turn",
-        "per_unit": 0.2,
-        "cap": 0.8
+        "scale_by": "policy_investment_switches",
+        "per_unit": 0.55,
+        "cap": 2.2
       }
     },
-    { "kind": "gain_budget", "params": { "amount": 2 } }
+    {
+      "kind": "gain_budget",
+      "params": {
+        "amount": 2
+      }
+    }
   ]
 }

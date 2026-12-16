@@ -2,7 +2,7 @@
   "rarity": "legendary",
   "id": "arcadia_cab_braintrust",
   "display_name": "塞琳",
-  "description": "潜在增长率 +0.2 个百分点，任命时市场信心 +5，稀有奖励权重 +3。",
+  "rule_text": "潜在增长率 +0.2个百分点，任命时信心 +5，稀有奖励权重 +3。每回合首次手动打出改革后获得2政治点。",
   "modifiers": [
     {
       "kind": "apply_modifier",
@@ -33,5 +33,12 @@
       }
     }
   ],
-  "triggers": []
+  "triggers": [],
+  "specialty": "经济智囊",
+  "ability": {
+    "on": "manual_reform",
+    "grant": {
+      "political_capital": 2
+    }
+  }
 }

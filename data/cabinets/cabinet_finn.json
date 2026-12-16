@@ -1,21 +1,20 @@
 {
-    "id":  "cabinet_finn",
-    "display_name":  "芬恩",
-    "rarity":  "common",
-    "description":  "每回合首张打出的牌，预算和政治成本各 -1，最低为 0。",
-    "modifiers":  [
-                      {
-                          "kind":  "apply_modifier",
-                          "params":  {
-                                         "scope":  "special",
-                                         "target":  "first_card_discount",
-                                         "stacks":  1,
-                                         "duration":  -1,
-                                         "source":  "芬恩"
-                                     }
-                      }
-                  ],
-    "triggers":  [
-
-                 ]
+  "id": "cabinet_finn",
+  "display_name": "芬恩",
+  "rarity": "common",
+  "rule_text": "每回合首张手动打出的牌，预算与政治点费用各 -1，最低为0。自动出牌不占用折扣。",
+  "modifiers": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "special",
+        "target": "first_card_discount",
+        "stacks": 1,
+        "duration": -1,
+        "source": "芬恩"
+      }
+    }
+  ],
+  "triggers": [],
+  "specialty": "先行协调"
 }

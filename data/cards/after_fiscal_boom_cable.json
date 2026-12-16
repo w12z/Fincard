@@ -1,0 +1,32 @@
+{
+  "id": "after_fiscal_boom_cable",
+  "display_name": "海底电缆",
+  "description": "铺缆船在海图上绕开沉船。对岸传来的第一句话是「汤还热吗」。",
+  "card_type": "investment",
+  "rarity": "special",
+  "cost": 4,
+  "political_cost": 1,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 0,
+        "percent": true,
+        "scale_by": "policy_investment_switches",
+        "per_unit": 1.25,
+        "cap": 5
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "inflation",
+        "amount": 0.8
+      }
+    }
+  ]
+}

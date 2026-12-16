@@ -1,0 +1,88 @@
+{
+  "id": "arcadia_ev_press_streets",
+  "title": "拼不起来的天气图",
+  "act": "第六年 · 旧报新刊",
+  "description": "各街区的小报拼出一幅奇怪的天气图，港口晴，河口雾，船上却结了冰。钟砚从新港发来电报，三个报时钟差了整整一班潮。",
+  "requires_flags": [
+    "press_streets"
+  ],
+  "choices": [
+    {
+      "label": "给各街区接上报时电线",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        }
+      ],
+      "set_flags": [
+        "press_open"
+      ],
+      "story_log": "小报同一刻截稿。相隔一条街的鱼价，终于能印在同一张纸上。"
+    },
+    {
+      "label": "暂缓查证，把经费留给港务局",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
+      ],
+      "set_flags": [
+        "press_deferred"
+      ],
+      "story_log": "港务局拿走了剩下的纸钱。钟砚在抽屉上贴了张字条，写着「待查」。"
+    },
+    {
+      "label": "请两岸公约的监督员调阅原始记录",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "set_flags": [
+        "press_open"
+      ],
+      "story_log": "公约监督员带来了另一份记录。钟砚把两份原件并排印在同一栏。",
+      "requires_flags": [
+        "story_bay_charter"
+      ],
+      "lock_reason": "第 35 回合须签署复航公约"
+    }
+  ]
+}

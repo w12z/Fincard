@@ -416,7 +416,9 @@ static func _duration_marks(count: int) -> Control:
 
 
 static func _effects(card: CardDef, labels: Dictionary, minimum_height: float, duration: int, aid: bool) -> ImpactText:
-	var text := TextFormatter.card_face_effects_text(labels, card.effects, duration > 0, card.card_type)
+	var text := card.face_text.strip_edges()
+	if text.is_empty():
+		text = TextFormatter.card_face_effects_text(labels, card.effects, duration > 0, card.card_type)
 	if aid:
 		text = "每份：" + text
 	var effects := ImpactText.create(text, UiTheme.TEXT, 16)
@@ -433,6 +435,7 @@ static func _effects(card: CardDef, labels: Dictionary, minimum_height: float, d
 static func aid_card(aid: AidDef, count: int = -1) -> CardDef:
 	var card := CardDef.new()
 	card.id = aid.id
+	card.description = aid.description
 	var quantity := aid.uses if count < 0 else count
 	card.display_name = aid.display_name + (" ×%d" % quantity if aid.uses > 1 else "")
 	card.card_type = &"investment"

@@ -2,10 +2,10 @@
   "id": "arcadia_ev_financial_reorganization",
   "title": "金融重整",
   "act": "第二幕 · 百日抢险",
-  "description": "银行倒闭潮暴露了金融体系的脆弱，财政部门提出新的重整方案。",
+  "description": "封存的金库里找到了成箱的蓝单。林澄把同一条船的单据用棉线串在一起，最长的一串从金库门口拖到了楼梯上。",
   "choices": [
     {
-      "label": "推进金融整顿",
+      "label": "请林澄逐笔核对金库里的货单",
       "card_reward": {
         "cards": ["arcadia_recover_fdic", "arcadia_recover_gold", "arcadia_reform_social_security"],
         "fallback_group": "arcadia_post_crisis",

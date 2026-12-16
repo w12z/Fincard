@@ -1,0 +1,26 @@
+{
+  "id": "bay_ev_shipyard",
+  "title": "一船钢板，两家船厂",
+  "act": "白鹭湾 · 料场回信",
+  "requires_flags": ["story_partner_construction"],
+  "description": "料场里只有一百块钢板，两岸船厂却各拿了一张百块的提货单。余岚提议把两艘船的龙骨一起铺好，等下一船钢板运到再封舱。",
+  "choices": [
+    {
+      "label": "签两岸共用协议，垫付第二船运费",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -2 } },
+        { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "value": 0.7, "duration": 3, "source": "双船开工" } }
+      ],
+      "set_flags": ["story_bay_shared"],
+      "story_log": "两副龙骨同时下铆。余岚把两张提货单钉在同一块钢板上。"
+    },
+    {
+      "label": "先给本港交货，收回订金",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": 3 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -2 } }
+      ],
+      "story_log": "本港提前交货，对岸船厂的夜班取消了。"
+    }
+  ]
+}

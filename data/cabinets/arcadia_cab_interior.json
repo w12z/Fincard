@@ -2,20 +2,40 @@
   "rarity": "rare",
   "id": "arcadia_cab_interior",
   "display_name": "诺兰",
-  "description": "推动地方建设，每回合结束时 GDP +0.3%，每财年失业率 -1。",
+  "rule_text": "每回合结束时 GDP +0.3%，每财年失业率 -1个百分点。每回合首次有在建项目自然到期时再获得1预算。",
   "modifiers": [],
   "triggers": [
     {
       "on": "turn_ended",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 0.3, "percent": true } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 0.3,
+            "percent": true
+          }
+        }
       ]
     },
     {
       "on": "year_started",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        }
       ]
     }
-  ]
+  ],
+  "specialty": "地方工程",
+  "ability": {
+    "on": "first_completion",
+    "grant": {
+      "budget": 1
+    }
+  }
 }

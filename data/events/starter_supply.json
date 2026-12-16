@@ -1,12 +1,12 @@
 {
   "id": "starter_supply", "title": "供应链中断",
-  "description": "港口货物积压，运输延误推高成本，企业生产受到影响。",
+  "description": "船在外港排成了长队，仓栈里连落脚的地方都没有。修船厂的学徒已经第三次来打听那箱铆钉了。",
   "choices": [
-    { "label": "补贴替代物流", "description": "支付 2 预算，避免产出受损。", "effects": [
+    { "label": "雇马车从旧驿道绕行", "description": "派人去城西找车行。", "effects": [
       { "kind": "gain_budget", "params": { "amount": -2 } },
       { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.4 } }
     ] },
-    { "label": "等待恢复", "description": "节省财政，承担短期损失。", "effects": [
+    { "label": "等港口疏通", "description": "请学徒在门房歇一会儿。", "effects": [
       { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1, "percent": true } },
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -2 } }
     ] }

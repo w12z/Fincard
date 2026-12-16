@@ -148,12 +148,12 @@ static func trend_cue(sim: Simulation, id: StringName, current: float, future: f
 static func status_tag(sim: Simulation, id: StringName, value: float) -> Dictionary:
 	match id:
 		&"gdp":
-			var scenario: ScenarioDef = sim._scenario
-			if scenario != null and scenario.goal != null:
-				for cond in scenario.goal.conditions:
+			var goal := sim.current_goal()
+			if goal != null:
+				for cond in goal.conditions:
 					if cond.indicator == &"gdp" and cond.evaluate(sim.state, sim.economy):
 						return {"text": "达标", "color": UiTheme.POSITIVE}
-				for cond in scenario.goal.loss_conditions:
+				for cond in goal.loss_conditions:
 					if cond.indicator == &"gdp" and absf(value - cond.value) <= 15.0:
 						return {"text": "危急", "color": UiTheme.NEGATIVE}
 			return {"text": "", "color": UiTheme.MUTED}
@@ -268,6 +268,10 @@ static func _scale_rule(metric: String, card_type: StringName, short: bool) -> S
 			return "本回合已出的牌" if short else "本回合已打出的牌（含本牌）"
 		"active_growth_mods":
 			return "现有限时潜在增长加成" if short else "现有的限时潜在增长加成（可跨回合）"
+		"relief_plays":
+			return "本回合此前提信心或降失业的牌" if short else "本回合此前直接提高信心或降低失业率的出牌次数（同时做到两项只计一次，重打另计，状态奖励和外援不计）"
+		"policy_investment_switches":
+			return "本回合截至本牌，政策与投资相邻切换" if short else "本回合政策与投资相邻切换的次数（含本牌，改革隔断相邻关系，已得次数保留）"
 		"enacted_reforms":
 			return "此前已颁的改革" if short else "此前已颁布的不同改革"
 		"confidence_tiers":
@@ -289,6 +293,8 @@ static func _amount_effect(target: String, params: Dictionary, short: bool, card
 	var each := "每张"
 	if metric in ["active_growth_mods", "enacted_reforms"]:
 		each = "每项"
+	elif metric == "policy_investment_switches" or (metric == "relief_plays" and not short):
+		each = "每次"
 	elif metric == "confidence_tiers":
 		each = ""
 	var extra := not is_zero_approx(base)
@@ -313,7 +319,7 @@ static func _amount_effect(target: String, params: Dictionary, short: bool, card
 			body += "最多降低 " + limit.trim_prefix("+")
 		else:
 			body += ("额外上限 " if extra else "上限 ") + limit
-	if not short and metric.ends_with("_played_this_turn"):
+	if not short and (metric.ends_with("_played_this_turn") or metric in ["relief_plays", "policy_investment_switches"]):
 		body += "。自动出牌也计入，后续出牌不再追加"
 	return body
 
@@ -350,6 +356,8 @@ static func _modifier_text(labels: Dictionary, params: Dictionary, short: bool, 
 		target = "潜在增长"
 	elif id == &"u_revert" and value > 0:
 		return "每回合失业率超出自然失业率的部分额外回落 %s%%%s" % [fmt(value * 100), window]
+	elif id == &"natural_unemployment" and not short:
+		target += "（回归基准）"
 	elif scope == Modifier.SCOPE_REWARD:
 		target = "卡牌与内阁奖励" + target
 	return _amount_effect(target, params, short, card_type, window)
@@ -398,7 +406,10 @@ static func _effect_body(labels: Dictionary, effect: Effect, short: bool = false
 			return "获得卡牌「%s」" % _lookup(labels, "cards", StringName(params.get("card", "")))
 		Effect.Kind.EXTEND_MODIFIERS:
 			var target_label := modifier_target(labels, StringName(params.get("scope", "coefficient")), StringName(params.get("target", "")))
-			return "现有的限时%s加成各延长 %d 回合" % [target_label, maxi(1, int(params.get("amount", 1)))]
+			var extension := "现有的限时%s加成各延长 %d 回合" % [target_label, maxi(1, int(params.get("amount", 1)))]
+			if params.has("extension_cap"):
+				extension += "（每项累计续建最多 %d 回合）" % int(params["extension_cap"])
+			return extension
 		Effect.Kind.SPEND_BUDGET_SCALE:
 			var step := maxi(1, int(params.get("step", 2)))
 			var max_spend := maxi(0, int(params.get("max_spend", 10)))

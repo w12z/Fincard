@@ -2,7 +2,7 @@
   "rarity": "rare",
   "reward_min_turn": 17,
   "id": "arcadia_reform_social_security", "display_name": "社会保障法",
-  "description": "建立覆盖失业与养老的社会安全网。",
+  "description": "领到第一封邮汇单，老铆工照例在职业一栏写了「船厂」。写完才想起自己已经退休。",
   "card_type": "reform", "once_per_run": true, "cost": 3, "political_cost": 2,
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 12 } }

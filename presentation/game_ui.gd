@@ -4,6 +4,7 @@ extends Control
 signal exit_requested
 
 const LOG_LIMIT := 1000
+const PACE_PATH := "user://pace.cfg"
 const UNSET_SIGNATURE := "__unset__"
 const CARD_FLIGHT_DURATION := 0.2
 const CARD_FLIGHT_SETTLE_FRAMES := 4
@@ -15,91 +16,15 @@ const MOTION_Z := 100
 const MODAL_Z := 200
 const PlayFeedbackScript := preload("res://presentation/play_feedback.gd")
 const ChainFeedbackScript := preload("res://presentation/chain_feedback.gd")
-
-
-## Distance-to-target strip: fill = current value, band = next-turn forecast,
-## zones = where the goal is met (green) and where the run is lost (red).
-class GoalBar extends Control:
-	var ratio := 0.0
-	var ghost := -1.0
-	var ghost_color := Color("94a3b8")
-	var zones: Array = []
-	var fill := Color("2f6fed")
-	var _shown := 0.0:
-		set(value):
-			_shown = value
-			queue_redraw()
-	var _glow := 0.0:
-		set(value):
-			_glow = value
-			queue_redraw()
-	var _tween: Tween
-	var _key := ""
-
-	func _init() -> void:
-		custom_minimum_size = Vector2(0, 11)
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	func _pill(color: Color) -> StyleBoxFlat:
-		var box := StyleBoxFlat.new()
-		box.bg_color = color
-		box.set_corner_radius_all(int(size.y * 0.5))
-		return box
-
-	func set_state(p_ratio: float, p_ghost: float, p_ghost_color: Color, p_zones: Array, p_fill: Color, celebrate: bool = false) -> void:
-		var key := "%s|%s|%s|%s|%s" % [p_ratio, p_ghost, p_ghost_color.to_html(false), p_fill.to_html(false), var_to_str(p_zones)]
-		if key == _key and not celebrate:
-			return
-		_key = key
-		ratio = p_ratio
-		ghost = p_ghost
-		ghost_color = p_ghost_color
-		zones = p_zones
-		fill = p_fill
-		if _tween != null and _tween.is_valid():
-			_tween.kill()
-		_tween = create_tween().set_parallel(true)
-		_tween.tween_property(self, "_shown", p_ratio, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		_glow = 1.0 if celebrate else 0.0
-		if celebrate:
-			_tween.tween_property(self, "_glow", 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		queue_redraw()
-
-	func _draw() -> void:
-		if _glow > 0.0:
-			var glow := fill
-			glow.a = 0.35 * _glow
-			draw_style_box(_pill(glow), Rect2(Vector2.ZERO, size).grow(2.0 + 4.0 * (1.0 - _glow)))
-		draw_style_box(_pill(Color(0.12, 0.16, 0.23, 0.10)), Rect2(Vector2.ZERO, size))
-		for zone: Dictionary in zones:
-			var from := size.x * clampf(float(zone["from"]), 0.0, 1.0)
-			var to := size.x * clampf(float(zone["to"]), 0.0, 1.0)
-			if to - from < 1.0:
-				continue
-			var tint: Color = zone["color"]
-			tint.a = 0.22
-			draw_rect(Rect2(Vector2(from, 0), Vector2(to - from, size.y)), tint)
-		var current := size.x * clampf(_shown, 0.0, 1.0)
-		if current > 0.0:
-			draw_style_box(_pill(fill), Rect2(0, 2, current, size.y - 4))
-		for zone: Dictionary in zones:
-			var edge := size.x * clampf(float(zone["edge"]), 0.0, 1.0)
-			draw_rect(Rect2(Vector2(edge - 1.0, -1.0), Vector2(2.0, size.y + 2.0)), zone["color"])
-		if ghost >= 0.0:
-			# Draw above the fill, including when the forecast moves to the left.
-			var end := size.x * clampf(ghost, 0.0, 1.0)
-			var band := Rect2(minf(current, end), 2, absf(current - end), size.y - 4)
-			draw_rect(band, UiTheme.PARCHMENT)
-			draw_rect(band, Color(ghost_color, 0.38))
-			var tip := Vector2(end, size.y * 0.5)
-			draw_circle(tip, 5.5, UiTheme.PARCHMENT)
-			draw_circle(tip, 4.0, ghost_color)
-			draw_circle(tip, 1.8, UiTheme.PARCHMENT)
+const ComboBar := preload("res://presentation/combo_bar.gd")
+const OfficeSurface := preload("res://presentation/office_surface.gd")
+const GoalBar := preload("res://presentation/goal_bar.gd")
 
 
 ## Each driver has its own row. The common zero and scale compare opposing effects.
 class TermBar extends Control:
 	signal activated
+	const ROW := 24.0
 	var terms: Array = []
 	var total := 0.0
 	var _hover := -1
@@ -117,14 +42,14 @@ class TermBar extends Control:
 	func set_terms(p_terms: Array, p_total: float) -> void:
 		terms = p_terms
 		total = p_total
-		custom_minimum_size.y = 30.0 * (terms.size() + 1)
+		custom_minimum_size.y = ROW * (terms.size() + 1)
 		tooltip_text = _tooltip_for(-1)
 		_hover = -1
 		queue_redraw()
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventMouseMotion:
-			var index := floori(event.position.y / 30.0)
+			var index := floori(event.position.y / ROW)
 			if index != _hover:
 				_hover = index
 				tooltip_text = _tooltip_for(index)
@@ -147,13 +72,13 @@ class TermBar extends Control:
 		var zero := size.x - half - 5.0
 		for i in terms.size() + 1:
 			var sum_row := i == terms.size()
-			var y := 15.0 + i * 30.0
+			var y := (i + 0.5) * ROW
 			var amount := total if sum_row else float(terms[i]["value"])
 			var title := "净增长" if sum_row else String(terms[i]["title"])
 			if sum_row:
-				draw_line(Vector2(0, y - 15), Vector2(size.x, y - 15), UiTheme.PANEL_BORDER)
+				draw_line(Vector2(0, i * ROW), Vector2(size.x, i * ROW), UiTheme.PANEL_BORDER)
 			if i == _hover:
-				draw_rect(Rect2(0, y - 14, size.x, 28), Color(UiTheme.BRASS, 0.12))
+				draw_rect(Rect2(0, i * ROW, size.x, ROW), Color(UiTheme.BRASS, 0.12))
 			draw_string(get_theme_default_font(), Vector2(0, y + 5), title, HORIZONTAL_ALIGNMENT_LEFT, 96, 15, UiTheme.INK)
 			draw_line(Vector2(zero - half, y), Vector2(zero + half, y), UiTheme.PANEL_BORDER, 1)
 			var width := half * amount / span
@@ -260,6 +185,16 @@ var _pile_motion_active := false
 var _pending_pile_batch: Dictionary = {}
 var _manual_play_orders: Array[int] = []
 var _played_table: CardTable
+var _gdp_timeline: GdpTimeline
+var remember_pace := false
+var _fast_play := false
+var _fast_settlement := false
+var _save_notice: Label
+var _cabinet_report: CabinetLedger
+var _ledger_button: Button
+var _cabinet_counts := {}
+var _decree_board: OfficeSurface
+var _combo_bar: ComboBar
 var _deck_label: Label
 var _end_turn_button: Button
 var _log: RichTextLabel
@@ -273,6 +208,7 @@ var _pending_forecast_change: Dictionary = {}
 var _calculation_map: CalculationMap
 var _parameters: RichTextLabel
 var _overlay_root: CenterContainer
+var _overlay_scroll: ScrollContainer
 var _overlay_box: VBoxContainer
 var _overlay_panel: PanelContainer
 var _flight_layer: Control
@@ -320,6 +256,8 @@ var _hover_immediate: GameState = null
 var _formula_details: VBoxContainer
 var _indicator_rows: Array[Dictionary] = []
 var _log_rendered_lines: int = 0
+var _chronicle: RichTextLabel
+var _chronicle_size := -1
 var _built: bool = false
 
 var _goal_signature: String = UNSET_SIGNATURE
@@ -335,7 +273,7 @@ var _forecast_build_count: int = 0
 var _modifier_recency := ModifierRecency.new()
 
 
-func setup(p_controller: GameController, scenario_id: StringName) -> void:
+func setup(p_controller: GameController, scenario_id: StringName, resuming: bool = false) -> void:
 	_presentation_generation += 1
 	_pile_motion_active = false
 	_pending_pile_batch.clear()
@@ -350,6 +288,7 @@ func setup(p_controller: GameController, scenario_id: StringName) -> void:
 		_impact_layer.clear()
 	_announced_effects.clear()
 	_announced_cabinets.clear()
+	_cabinet_counts.clear()
 	_announced_aids.clear()
 	_amount_tweens.clear()
 	_last_budget = NAN
@@ -374,8 +313,28 @@ func setup(p_controller: GameController, scenario_id: StringName) -> void:
 	_hover_immediate = null
 	_build()
 	_reset_section_signatures()
-	_play_events(controller.start_run(scenario_id))
+	if resuming:
+		_restore_presentation()
+	else:
+		_play_events(controller.start_run(scenario_id))
 	_render()
+
+
+func _restore_presentation() -> void:
+	_state = controller.simulation.state
+	for event: Event in controller.replayed_events:
+		if event.kind == Event.Kind.TURN_ENDED:
+			_cleared_turn = event.params.turn
+		elif event.kind == Event.Kind.TURN_STARTED:
+			_manual_play_orders.clear()
+		elif event.kind == Event.Kind.CARD_PLAYED and not event.params.get("automatic", false):
+			_manual_play_orders.append(int(event.params.play_order))
+		var line := _describe(event)
+		if line != "":
+			_append_log_line(line)
+	controller.replayed_events.clear()
+	for member in _state.cabinets:
+		_announced_cabinets[member.id] = true
 
 
 func _reset_section_signatures() -> void:
@@ -427,38 +386,40 @@ func _build() -> void:
 	root.add_child(split)
 
 	var left_wrap := Control.new()
-	left_wrap.custom_minimum_size = Vector2(304, 0)
+	left_wrap.custom_minimum_size = Vector2(314, 0)
 	split.add_child(left_wrap)
 	var left_wash := UiTheme.soft_wash(Color(1.0, 0.985, 0.955, 0.34), Color(1.0, 0.985, 0.955, 0.0), true)
 	left_wrap.add_child(left_wash)
 	var left_scroll := ScrollContainer.new()
+	left_scroll.name = "EconomySidebar"
 	left_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	left_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left_wrap.add_child(left_scroll)
 	split.add_child(UiTheme.hairline(true, Color(0.11, 0.14, 0.19, 0.14)))
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 8)
+	left.add_theme_constant_override("separation", 5)
 	left_scroll.add_child(left)
 	_indicators_box = _make_section(left, "经济指标")
-	_indicators_box.add_theme_constant_override("separation", 13)
-	var forecast_section := _make_section(left, "增长构成")
+	_indicators_box.add_theme_constant_override("separation", 6)
+	var forecast_parts := _make_section_parts(left, "增长构成")
+	var forecast_section: VBoxContainer = forecast_parts["content"]
 	_growth_bar = TermBar.new()
 	_growth_bar.activated.connect(func() -> void: _calculation_map.open_overview())
 	forecast_section.add_child(_growth_bar)
-	var forecast_content := VBoxContainer.new()
-	forecast_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	forecast_content.add_theme_constant_override("separation", 4)
-	forecast_section.add_child(forecast_content)
 	var formula_button := Button.new()
 	formula_button.name = "ForecastDetails"
 	formula_button.text = "精确预测与公式 ▸"
 	formula_button.toggle_mode = true
-	forecast_content.add_child(formula_button)
+	formula_button.flat = true
+	formula_button.add_theme_font_size_override("font_size", 15)
+	formula_button.add_theme_color_override("font_color", UiTheme.ACCENT_DARK)
+	formula_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	forecast_parts["header"].add_child(formula_button)
 	_formula_details = VBoxContainer.new()
 	_formula_details.visible = false
 	_formula_details.add_theme_constant_override("separation", 6)
-	forecast_content.add_child(_formula_details)
+	forecast_section.add_child(_formula_details)
 	_forecast = RichTextLabel.new()
 	_forecast.bbcode_enabled = true
 	_forecast.fit_content = true
@@ -477,57 +438,60 @@ func _build() -> void:
 		_formula_details.visible = pressed
 		formula_button.text = "精确预测与公式 ▾" if pressed else "精确预测与公式 ▸"
 	)
+	_calculation_map = CalculationMap.new()
+	_calculation_map.open_button.custom_minimum_size = Vector2(278, 148)
+	forecast_section.add_child(_calculation_map)
+	_calculation_map.attach(self)
+	_forecast_change = ForecastChangePanel.new()
+	forecast_section.add_child(_forecast_change)
 	_goal_button = Button.new()
 	_goal_button.text = "最终目标 ▸"
 	_goal_button.toggle_mode = true
 	left.add_child(_goal_button)
-	var goal_parts := _make_section_parts(left, "最终目标")
+	var goal_parts := _make_section_parts(left, "执政目标")
 	_goal_box = goal_parts["content"]
 	_goal_section = goal_parts["panel"]
 	_goal_section.visible = false
 	_goal_button.toggled.connect(func(pressed: bool) -> void:
 		_goal_section.visible = pressed
-		_goal_button.text = "最终目标 ▾" if pressed else "最终目标 ▸"
+		_goal_button.text = _goal_caption() + (" ▾" if pressed else " ▸")
+		if pressed:
+			# The added graph puts this disclosure at the foot of the sidebar.
+			left.sort_children.connect(left_scroll.ensure_control_visible.bind(_goal_section), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	)
 
 	var center := VBoxContainer.new()
 	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	center.add_theme_constant_override("separation", 6)
 	split.add_child(center)
-	var table_section := _make_section(center, "本回合出牌", true, 0, true)
+	var table_parts := _make_section_parts(center, "政令板", true, 0, true, UiTheme.VERDIGRIS)
+	var table_section: VBoxContainer = table_parts["content"]
+	_combo_bar = ComboBar.new(controller.cards)
+	table_parts["header"].add_child(_combo_bar)
 	table_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var table_lane := HBoxContainer.new()
-	table_lane.name = "TableAndDependencyPreview"
-	table_lane.add_theme_constant_override("separation", 12)
-	table_lane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	table_lane.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	table_section.add_child(table_lane)
+	table_section.add_theme_constant_override("separation", 8)
+	var board := _office_panel(table_section, true)
 	var table_scroll := ScrollContainer.new()
-	table_scroll.custom_minimum_size.x = CardTable.CARD_SIZE.x
+	table_scroll.custom_minimum_size = Vector2(CardTable.CARD_SIZE.x, 196)
+	table_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	table_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	table_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	table_lane.add_child(table_scroll)
+	board.add_child(table_scroll)
 	_played_table = CardTable.new()
 	_played_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_played_table.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	table_scroll.add_child(_played_table)
-	var rail := Control.new()
-	rail.custom_minimum_size = Vector2(304, 296)
-	table_lane.add_child(rail)
-	var outlook := VBoxContainer.new()
-	rail.add_child(outlook)
-	outlook.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	outlook.add_theme_constant_override("separation", 8)
-	_calculation_map = CalculationMap.new()
-	_calculation_map.open_button.custom_minimum_size = Vector2(304, 168)
-	outlook.add_child(_calculation_map)
-	_calculation_map.attach(self)
-	_forecast_change = ForecastChangePanel.new()
-	outlook.add_child(_forecast_change)
-	var hand_section := _make_section(center, "手牌", false, 0, true)
+	_gdp_timeline = GdpTimeline.new()
+	table_section.add_child(_gdp_timeline)
+	table_section.resized.connect(func() -> void:
+		# Share vertical space without letting the graph push the hand off-screen.
+		_gdp_timeline.custom_minimum_size.y = clampf(roundf(table_section.size.y * 0.30), 84, 146)
+	)
+	var hand_section := _make_section(center, "桌上提案", false, 0, true)
+	var desk := _office_panel(hand_section, false)
 	var hand_lane := HBoxContainer.new()
-	hand_lane.add_theme_constant_override("separation", 12)
-	hand_section.add_child(hand_lane)
+	hand_lane.add_theme_constant_override("separation", 6)
+	desk.add_child(hand_lane)
 	_discard_pile = CardPileView.new()
 	_discard_pile.setup(false)
 	hand_lane.add_child(_discard_pile)
@@ -541,12 +505,13 @@ func _build() -> void:
 	_hand_box = Control.new()
 	_hand_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hand_box.resized.connect(_layout_hand_fan)
+	_hand_scroll.resized.connect(_layout_hand_fan)
 	var hand_margin := MarginContainer.new()
 	hand_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hand_margin.add_theme_constant_override("margin_left", 12)
 	hand_margin.add_theme_constant_override("margin_right", 12)
 	hand_margin.add_theme_constant_override("margin_top", 20)
-	hand_margin.add_theme_constant_override("margin_bottom", 12)
+	hand_margin.add_theme_constant_override("margin_bottom", 4)
 	_hand_scroll.add_child(hand_margin)
 	hand_margin.add_child(_hand_box)
 	_game_page.resized.connect(_layout_hand_height)
@@ -558,6 +523,10 @@ func _build() -> void:
 	_deck_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_deck_label.add_theme_color_override("font_color", UiTheme.MUTED)
 	footer.add_child(_deck_label)
+	_save_notice = _colored("", UiTheme.MUTED)
+	_save_notice.add_theme_font_size_override("font_size", 14)
+	footer.add_child(_save_notice)
+	_build_pace_control(footer)
 	_sidebar_button = Button.new()
 	_sidebar_button.text = "显示日志"
 	_sidebar_button.toggle_mode = true
@@ -591,6 +560,30 @@ func _build() -> void:
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.custom_minimum_size = Vector2(240, 0)
 	log_section.add_child(_log)
+	_chronicle = RichTextLabel.new()
+	_chronicle.name = "Chronicle"
+	_chronicle.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_chronicle.add_theme_font_override("normal_font", NarrativeText.FONT)
+	_chronicle.add_theme_font_size_override("normal_font_size", 16)
+	_chronicle.add_theme_constant_override("line_separation", 4)
+	_chronicle.hide()
+	_chronicle_size = -1
+	log_section.add_child(_chronicle)
+	var history := Button.new()
+	history.name = "ChronicleToggle"
+	history.text = "执政纪要"
+	history.toggle_mode = true
+	history.toggled.connect(func(pressed: bool) -> void:
+		_log.visible = not pressed
+		_chronicle.visible = pressed
+		history.text = "事件日志" if pressed else "执政纪要"
+		log_parts["title"].text = "执政纪要" if pressed else "事件日志"
+		if pressed:
+			_sync_chronicle()
+		else:
+			_scroll_log_to_end()
+	)
+	log_parts["header"].add_child(history)
 
 	_flight_layer = Control.new()
 	_flight_layer.name = "CardFlightLayer"
@@ -608,6 +601,8 @@ func _build() -> void:
 	_meeting_page.exit_requested.connect(func() -> void: exit_requested.emit())
 	add_child(_meeting_page)
 	_build_overlay()
+	_cabinet_report = CabinetLedger.new()
+	add_child(_cabinet_report)
 	_turn_settlement = TurnSettlement.new()
 	add_child(_turn_settlement)
 	_pile_motion = CardPileMotion.new()
@@ -617,6 +612,30 @@ func _build() -> void:
 		layer.z_index = MOTION_Z
 	_effect_feedback.z_index += 1
 	_built = true
+
+
+func _build_pace_control(footer: HBoxContainer) -> void:
+	var pace := OptionButton.new()
+	pace.name = "Pace"
+	pace.tooltip_text = "快速出牌省去飞牌和抽牌等待，快速结算直接进入下一步。所有选择仍由你决定。"
+	for caption in ["标准速度", "快速出牌", "快速结算", "全部加速"]:
+		pace.add_item(caption)
+	var settings := ConfigFile.new()
+	if remember_pace and settings.load(PACE_PATH) == OK:
+		pace.select(clampi(int(settings.get_value("playback", "mode", 0)), 0, 3))
+	_set_pace(pace.selected)
+	pace.item_selected.connect(func(index: int) -> void:
+		_set_pace(index)
+		settings.set_value("playback", "mode", index)
+		if remember_pace and settings.save(PACE_PATH) != OK:
+			pace.tooltip_text = "速度已切换，偏好未能保存。"
+	)
+	footer.add_child(pace)
+
+
+func _set_pace(mode: int) -> void:
+	_fast_play = (mode & 1) != 0
+	_fast_settlement = (mode & 2) != 0
 
 
 func _build_header_contents() -> void:
@@ -714,6 +733,15 @@ func _build_cabinet_bar(parent: VBoxContainer) -> void:
 	top.add_theme_constant_override("separation", 12)
 	parent.add_child(top)
 	var cabinet_parts := _make_section_parts(top, "内阁", false, 220, false, UiTheme.BRASS)
+	_ledger_button = Button.new()
+	_ledger_button.name = "CabinetSummary"
+	_ledger_button.text = "贡献明细  ›"
+	_ledger_button.flat = true
+	_ledger_button.add_theme_font_size_override("font_size", 14)
+	_ledger_button.add_theme_color_override("font_color", UiTheme.VERDIGRIS)
+	_ledger_button.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	_ledger_button.pressed.connect(_open_ledger)
+	cabinet_parts["header"].add_child(_ledger_button)
 	_cabinet_bar = cabinet_parts["panel"]
 	_cabinet_bar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	var cabinet_section: VBoxContainer = cabinet_parts["content"]
@@ -761,7 +789,9 @@ func _build_overlay() -> void:
 	add_child(_overlay_root)
 
 	var scroll := ScrollContainer.new()
+	_overlay_scroll = scroll
 	scroll.custom_minimum_size = Vector2(660, 650)
+	_overlay_root.resized.connect(_fit_overlay)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_overlay_root.add_child(scroll)
 	var panel := PanelContainer.new()
@@ -781,6 +811,23 @@ func _build_overlay() -> void:
 	_overlay_box.custom_minimum_size = Vector2(460, 0)
 	_overlay_box.add_theme_constant_override("separation", 8)
 	margin.add_child(_overlay_box)
+
+
+func _office_panel(parent: Control, is_board: bool) -> MarginContainer:
+	var host := PanelContainer.new()
+	host.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(host)
+	var surface := OfficeSurface.new(is_board)
+	host.add_child(surface)
+	if is_board:
+		_decree_board = surface
+	var inset := MarginContainer.new()
+	for side in ["left", "right"]:
+		inset.add_theme_constant_override("margin_" + side, 32 if is_board else 26)
+	host.add_child(inset)
+	return inset
 
 
 func _make_section(parent: Control, title: String, expand: bool = false, minimum_width: float = 0, framed: bool = false) -> VBoxContainer:
@@ -811,7 +858,7 @@ func _make_section_parts(parent: Control, title: String, expand: bool = false, m
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation", 4)
 	box.add_child(content)
-	return {"panel": panel, "title": header["title"], "content": content}
+	return {"panel": panel, "header": header["row"], "title": header["title"], "content": content}
 
 
 func _render() -> void:
@@ -819,6 +866,9 @@ func _render() -> void:
 		return
 	_state = controller.simulation.state
 	var meeting := _is_annual_meeting()
+	_save_notice.visible = controller.save_error != "" or controller.has_save()
+	_save_notice.text = "保存失败" if controller.save_error != "" else "已自动保存"
+	_save_notice.tooltip_text = controller.save_error
 	_game_page.visible = not meeting
 	_flight_layer.visible = not meeting
 	_effect_feedback.visible = not meeting
@@ -842,13 +892,15 @@ func _render() -> void:
 	var shown_history: Array[StringName] = []
 	if _state.turn != _cleared_turn:
 		shown_history.assign(_state.played_cards_this_turn)
+	_decree_board.set_empty(shown_history.is_empty())
 	_played_table.render(shown_history, controller.cards, _labels(), _state.flags.get("automatic_play_orders", []))
+	_combo_bar.refresh(controller.simulation)
 	if _flight_active and _flight_target != null \
 		and (not is_instance_valid(_flight_target) or _flight_target.get_parent() != _played_table):
 		# The table rebuilt mid-flight; drop the temporary card instead of ghosting it.
 		_cancel_flight(true)
 	# Pile counts already sit under their own stacks; only the hand size is new here.
-	var deck_text := "手牌 %d" % _state.hand.size()
+	var deck_text := "待审 %d 份    /    已签发 %d 份" % [_state.hand.size(), shown_history.size()]
 	if _deck_label.text != deck_text:
 		_deck_label.text = deck_text
 	_draw_pile.set_count(_state.deck.size())
@@ -946,13 +998,37 @@ func _flash_resource(display: ResourceAmount, value: int, slot: String) -> void:
 	display.flash(Color(0.72, 1.0, 0.8) if value > int(previous) else Color(1.0, 0.86, 0.78))
 
 
+func _goal_caption() -> String:
+	var sim := controller.simulation
+	var goal := sim.current_goal()
+	if goal == null or sim._scenario.goal.review.is_empty():
+		return "最终目标"
+	if _state.flags.has("arc_intervention") and not goal.review.is_empty():
+		return "临时托管 · 将转改革"
+	if not goal.review.is_empty():
+		return "复苏评审 · 第 %d 回合" % int(goal.review.turn)
+	return "%s · 第 %d 回合终审" % [goal.description, goal.after_turn + 1]
+
+
 func _render_goal() -> void:
 	var rows: Array[Dictionary] = []
-	var scenario: ScenarioDef = controller.scenarios.get(_state.scenario_id)
-	if scenario == null or scenario.goal == null:
+	var goal := controller.simulation.current_goal()
+	_goal_button.text = _goal_caption() + (" ▾" if _goal_button.button_pressed else " ▸")
+	if goal == null:
 		rows.append({"text": "（无）", "plain": true})
 	else:
-		var goal := scenario.goal
+		if not goal.review.is_empty():
+			var hint := "通过进入腾飞篇，未通过转入改革篇。"
+			if _state.flags.has("arc_intervention"):
+				hint = "议会已接管，评审后必须改革。"
+			elif _state.flags.has("recovery_route"):
+				hint += "首次触线将由议会接管。"
+			rows.append({"text": hint, "color": UiTheme.ACCENT_DARK, "wrap": true})
+		elif _state.flags.has("review_gdp"):
+			rows.append({"text": "评审时 GDP  %s" % TextFormatter.fmt(_state.flags.review_gdp), "color": UiTheme.ACCENT_DARK, "wrap": true})
+			if _state.flags.has("arc_boom"):
+				var count := mini(2, _state.flags.get("demonstrated_projects", {}).size())
+				rows.append({"text": "特别议案 · 已试行 %d/2 种腾飞牌。第 46 回合公开调查，第 53 回合开办渡船阅览室。" % count, "color": UiTheme.ACCENT_DARK, "wrap": true})
 		for condition in goal.conditions:
 			var achieved := condition.evaluate(_state, controller.simulation.economy)
 			rows.append({
@@ -961,10 +1037,10 @@ func _render_goal() -> void:
 				"wrap": true,
 			})
 		for condition in goal.loss_conditions:
-			rows.append({"text": "失败：%s" % TextFormatter.condition_text(_labels(), condition), "color": UiTheme.NEGATIVE, "wrap": true})
+			rows.append({"text": "危机线  %s" % TextFormatter.condition_text(_labels(), condition), "color": UiTheme.NEGATIVE, "wrap": true})
 		if goal.deadline_years > 0:
 			rows.append({"text": "期限：第 %d 财年" % goal.deadline_years, "color": UiTheme.WARNING})
-		if goal.after_turn > 0:
+		if goal.after_turn > 0 and goal.review.is_empty():
 			rows.append({"text": "第 %d 回合起可达成胜利" % (goal.after_turn + 1), "color": UiTheme.WARNING})
 	var signature := _rows_signature(rows)
 	if signature == _goal_signature:
@@ -1104,22 +1180,8 @@ func _add_indicator_row(id: StringName) -> void:
 
 ## Goal and failure lines per indicator, read from the scenario definition.
 func _goal_marks() -> Dictionary:
-	var marks := {}
-	var scenario: ScenarioDef = controller.scenarios.get(_state.scenario_id)
-	if scenario == null or scenario.goal == null:
-		return marks
-	var economy := controller.simulation.economy
-	for condition in scenario.goal.conditions:
-		marks[condition.indicator] = {
-			"goals": [{"value": condition.value, "above": condition.comparator in [Condition.Comparator.GE, Condition.Comparator.GT], "text": TextFormatter.condition_text(_labels(), condition)}],
-			"losses": [],
-			"met": condition.evaluate(_state, economy),
-		}
-	for condition in scenario.goal.loss_conditions:
-		var entry: Dictionary = marks.get(condition.indicator, {"goals": [], "losses": [], "met": false})
-		entry["losses"].append({"value": condition.value, "above": condition.comparator in [Condition.Comparator.GE, Condition.Comparator.GT], "text": TextFormatter.condition_text(_labels(), condition)})
-		marks[condition.indicator] = entry
-	return marks
+	var sim := controller.simulation
+	return GoalBar.marks_for(sim.current_goal(), _labels(), _state, sim.economy)
 
 
 ## One glance per indicator: where the value sits, and where the next
@@ -1133,58 +1195,13 @@ func _update_goal_bar(row: Dictionary, value: float, marks: Dictionary, forecast
 		forecast = controller.simulation.economy.value(forecast_state, id)
 	(row["row"] as Control).tooltip_text = _goal_tooltip(id, value, mark, forecast)
 	var has_forecast := not is_nan(forecast) and not is_zero_approx(forecast - value)
-	var goals: Array = mark.get("goals", [])
-	var losses: Array = mark.get("losses", [])
-	# A fixed reference range stops tiny forecasts expanding to fill an entire bar.
-	var ranges := {&"growth": [-2.0, 4.0], &"confidence": [0.0, 100.0], &"interest_rate": [0.0, 10.0], &"unemployment": [0.0, 12.0], &"inflation": [-4.0, 8.0]}
-	var points: Array = [value]
-	points.append_array(ranges.get(id, []))
-	if _forecast_next != null:
-		points.append(controller.simulation.economy.value(_forecast_next, id))
-	if has_forecast:
-		points.append(forecast)
-	for goal: Dictionary in goals:
-		points.append(float(goal["value"]))
-	for loss: Dictionary in losses:
-		points.append(float(loss["value"]))
-	var low := float(points[0])
-	var high := float(points[0])
-	for point: float in points:
-		low = minf(low, point)
-		high = maxf(high, point)
-	var span := high - low
-	if span < 0.001:
-		low -= 1.0
-		high += 1.0
-		span = high - low
-	var pad := span * 0.08
-	var window_low := low - pad
-	var window_span := span + pad * 2.0
-	# A goal paints the side that satisfies it green; a failure line paints the
-	# side that loses the run red. No legend needed.
-	var zones: Array = []
-	for goal: Dictionary in goals:
-		var at := (float(goal["value"]) - window_low) / window_span
-		zones.append({"from": at if bool(goal["above"]) else 0.0, "to": 1.0 if bool(goal["above"]) else at, "edge": at, "color": UiTheme.POSITIVE})
-	for loss: Dictionary in losses:
-		var at := (float(loss["value"]) - window_low) / window_span
-		zones.append({"from": at if bool(loss["above"]) else 0.0, "to": 1.0 if bool(loss["above"]) else at, "edge": at, "color": UiTheme.NEGATIVE})
-	var fill := UiTheme.ACCENT
-	if goals.is_empty():
-		# Only a failure line exists: neutral fill, the red zone carries the meaning.
-		fill = Color("637992")
-	elif bool(mark.get("met", false)):
-		fill = UiTheme.POSITIVE
-	var ghost := -1.0
-	var ghost_color := UiTheme.MUTED
-	if has_forecast:
-		ghost = (forecast - window_low) / window_span
-		ghost_color = EconomyForecast.change_color(controller.simulation, id, value, forecast)
+	var baseline := NAN if _forecast_next == null else controller.simulation.economy.value(_forecast_next, id)
+	var tint := EconomyForecast.change_color(controller.simulation, id, value, forecast) if has_forecast else UiTheme.MUTED
 	var met := bool(mark.get("met", false))
 	var celebrate := met and not bool(row.get("met", false)) and bar.visible
 	row["met"] = met
 	bar.visible = true
-	bar.set_state((value - window_low) / window_span, ghost, ghost_color, zones, fill, celebrate)
+	bar.display(id, value, mark, forecast if has_forecast else NAN, baseline, tint, celebrate)
 
 
 func _goal_tooltip(id: StringName, value: float, mark: Dictionary, forecast: float) -> String:
@@ -1197,7 +1214,7 @@ func _goal_tooltip(id: StringName, value: float, mark: Dictionary, forecast: flo
 		var gap := absf(target - value)
 		lines.append("目标  %s  %s" % [goal["text"], "已达标" if mark["met"] else "差 %s" % TextFormatter.fmt(gap)])
 	for loss: Dictionary in mark.get("losses", []):
-		lines.append("失败线  " + str(loss["text"]))
+		lines.append("危机线  " + str(loss["text"]))
 	return "\n".join(lines)
 
 
@@ -1340,12 +1357,28 @@ func _statuses_signature(entries: Array[Dictionary]) -> String:
 	return "\n".join(parts)
 
 
+func _open_ledger(selected: StringName = &"") -> void:
+	_cabinet_report.show_members(_state, _labels(), selected)
+
+
+func _update_contribution(badge: CabinetPortrait) -> void:
+	var stats: Dictionary = _state.cabinet_stats.get(badge.cabinet_id, {})
+	var count := int(stats.get("count", 0))
+	var previous := int(_cabinet_counts.get(badge.cabinet_id, count))
+	badge.show_contribution(stats, count > previous)
+	_cabinet_counts[badge.cabinet_id] = count
+
+
 func _render_cabinets() -> void:
+	_ledger_button.visible = not _state.cabinets.is_empty()
 	var ids := PackedStringArray()
 	for cabinet in _state.cabinets:
 		ids.append(String(cabinet.id))
 	var signature := "|".join(ids)
 	if signature == _cabinet_signature:
+		for badge in _cabinets_box.get_children():
+			if badge is CabinetPortrait:
+				_update_contribution(badge)
 		return
 	_cabinet_signature = signature
 	_clear(_cabinets_box)
@@ -1360,6 +1393,9 @@ func _render_cabinets() -> void:
 		var badge := CabinetPortrait.new()
 		badge.setup(cabinet, _labels())
 		_cabinets_box.add_child(badge)
+		badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		badge.pressed.connect(_open_ledger.bind(cabinet.id))
+		_update_contribution(badge)
 		if not _announced_cabinets.has(cabinet.id):
 			_announced_cabinets[cabinet.id] = true
 			_pop_control(badge, 0.7, 0.26)
@@ -1397,6 +1433,7 @@ func _render_aids() -> void:
 		var definition: AidDef = entry["def"]
 		var use := ImpactButton.new()
 		use.text = definition.display_name
+		use.prose = definition.description
 		use.custom_minimum_size = Vector2(110, 64)
 		use.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		use.theme_type_variation = "AidButton"
@@ -1423,7 +1460,7 @@ func _render_hand() -> void:
 	_clear(_hand_box)
 	if _state.hand.is_empty():
 		_hand_box.custom_minimum_size = Vector2.ZERO
-		_hand_box.add_child(_label("（无手牌）"))
+		_hand_box.add_child(_label("（暂无待审提案）"))
 		_hand_scroll.custom_minimum_size.y = 340
 		return
 	for card_id in _state.hand:
@@ -1440,7 +1477,7 @@ func _render_hand() -> void:
 		var button := CardButton.new()
 		button.preview_card = card
 		button.preview_labels = _labels()
-		button.tooltip_text = "%s\n%s" % [card.display_name, _detail_text(card)]
+		button.tooltip_text = "%s\n%s" % [card.display_name, TextFormatter.effects_text(_labels(), card.effects, card.card_type)]
 		if not costs.get("hand_requirement_met", true):
 			button.tooltip_text += "\n还需 1 张手牌"
 		button.preview_budget = budget_text
@@ -1478,9 +1515,14 @@ func _layout_hand_fan() -> void:
 	for card in cards:
 		card.size = card.get_combined_minimum_size()
 		card_width = maxf(card_width, card.size.x)
-	var available := maxf(_hand_box.size.x, card_width + 40.0)
-	var step := minf(card_width + 16.0, maxf(132.0, (available - card_width) / maxf(1, count - 1)))
-	var total := card_width + step * (count - 1)
+	# Use the actual viewport, since the box can still be as wide as the
+	# previous fan when the log opens. Its two inner margins are 12px each.
+	var width := _hand_scroll.size.x - 24.0
+	if _hand_scroll.get_v_scroll_bar().visible:
+		width -= _hand_scroll.get_v_scroll_bar().size.x
+	var available := maxf(width, card_width + 40.0)
+	var step := clampf((available - card_width) / maxf(1, count - 1), 116.0, card_width + 16.0)
+	var total := floorf(card_width + step * (count - 1))
 	_hand_box.custom_minimum_size.x = total
 	var start := maxf(0.0, (available - total) * 0.5)
 	var middle := (count - 1) * 0.5
@@ -1489,7 +1531,9 @@ func _layout_hand_fan() -> void:
 		var jitter := sin(float(index) * 2.1 + 0.6) * 0.008
 		var angle := deg_to_rad(t * 2.0) + jitter
 		var offset := absf(t)
-		cards[index].position = Vector2(start + index * step, 12.0 * offset * offset + float(index % 2) * 2.0).round()
+		var lift_room := maxf(0.0, _hand_scroll.size.y - cards[index].size.y - 28.0)
+		var arc := minf(lift_room, 9.0 * offset * offset + float(index % 2) * 2.0)
+		cards[index].position = Vector2(start + index * step, arc).round()
 		cards[index].set_rest_pose(angle, index + 1)
 
 
@@ -1541,8 +1585,11 @@ func _layout_hand_height() -> void:
 			tallest = maxf(tallest, child.get_combined_minimum_size().y)
 	# Long descriptions should not clip every card's bottom merely because one
 	# reform needs a few extra lines. Retain scrolling for truly oversized text.
-	_hand_box.custom_minimum_size.y = tallest + 14
-	_hand_scroll.custom_minimum_size.y = clampf(tallest + 46, 348, maxf(348, get_viewport_rect().size.y - 608))
+	var height := clampf(tallest + 46, 348, maxf(348, get_viewport_rect().size.y - 608))
+	# Reserve space for the fan only where it fits. Taller cards already sit
+	# higher in the arc. Preserve their full height for vertical scrolling.
+	_hand_box.custom_minimum_size.y = tallest + clampf(height - tallest - 24, 0, 11)
+	_hand_scroll.custom_minimum_size.y = height
 
 
 func _hand_content_signature() -> String:
@@ -1577,7 +1624,20 @@ func _hand_card_disabled(costs: Dictionary) -> bool:
 
 func _render_log() -> void:
 	_sync_log()
+	if _chronicle.visible:
+		_sync_chronicle()
 	_render_forecast()
+
+
+func _sync_chronicle() -> void:
+	var entries: Array = _state.flags.get("story_chronicle", [])
+	if entries.size() == _chronicle_size:
+		return
+	_chronicle_size = entries.size()
+	var recent := entries.duplicate()
+	recent.reverse()
+	_chronicle.text = "尚无记事。" if recent.is_empty() else "\n\n".join(recent)
+	_chronicle.scroll_to_line(0)
 
 
 func _sync_log() -> void:
@@ -1630,6 +1690,7 @@ func _render_forecast() -> void:
 		return
 	var next := controller.simulation.forecast_next_turn()
 	_forecast_next = next
+	_gdp_timeline.update_series(_state.gdp_history, controller.simulation.economy.value(next, &"gdp") if next != null else 0.0, _fast_play or _fast_settlement)
 	_hover_cache.clear()
 	_forecast.text = EconomyForecast.from_state(controller.simulation, _labels(), next, false, true)
 	_calculation_map.render(controller.simulation, next)
@@ -1723,6 +1784,11 @@ func _reward_container() -> VBoxContainer:
 	return _meeting_page.content if _is_annual_meeting() else _overlay_box
 
 
+func _fit_overlay() -> void:
+	var desired := 810.0 if _state != null and _state.pending_event_choices.size() >= 3 else 650.0
+	_overlay_scroll.custom_minimum_size.y = minf(desired, maxf(1.0, _overlay_root.size.y - 48.0))
+
+
 func _render_overlay() -> void:
 	if _settlement_active or _pile_motion_active:
 		_overlay_root.hide()
@@ -1740,6 +1806,8 @@ func _render_overlay() -> void:
 	if signature == _overlay_signature:
 		return
 	_overlay_signature = signature
+	_overlay_scroll.scroll_vertical = 0
+	_fit_overlay()
 	_clear(_overlay_box)
 	_clear(_meeting_page.content)
 	if _state.run_status != GameState.RunStatus.RUNNING:
@@ -1838,6 +1906,48 @@ func _show_hand_choice(retain: bool, discard_draw: bool = false) -> void:
 	_overlay_root.visible = true
 
 
+func _review_summary() -> String:
+	var sim := controller.simulation
+	var goal := sim.current_goal()
+	var lines := PackedStringArray()
+	var first_term := sim._scenario.goal
+	var route := str(sim._scenario.recovery_routes.get(String(_state.flags.get("recovery_route", "")), "复苏评审"))
+	if _state.flags.has("review_ending"):
+		for ending in sim._scenario.endings:
+			if ending.id == _state.flags.review_ending:
+				lines.append("%s · %s" % [route, ending.title])
+				break
+	elif _state.flags.has("arc_intervention"):
+		lines.append("%s · 临时托管期满，转入改革" % route)
+	else:
+		var missed := PackedStringArray()
+		for condition in first_term.conditions:
+			if not condition.evaluate(_state, sim.economy):
+				missed.append(TextFormatter.condition_text(_labels(), condition))
+		lines.append("%s · 未达标项  %s" % [route, "、".join(missed)])
+	var targets := PackedStringArray()
+	for condition in goal.conditions:
+		targets.append(TextFormatter.condition_text(_labels(), condition))
+	lines.append("评审 GDP  %s    ·    %s" % [TextFormatter.fmt(_state.flags.review_gdp), goal.description])
+	lines.append("第 %d 回合终审  %s" % [goal.after_turn + 1, "、".join(targets)])
+	return "\n".join(lines)
+
+
+func _choice_rules(choice: EventChoice) -> String:
+	var parts := PackedStringArray()
+	if not choice.requires_cabinets.is_empty():
+		parts.append("内阁专属")
+	if choice.recovery_route != &"":
+		var routes := controller.simulation._scenario.recovery_routes
+		parts.append("路线「%s」" % routes.get(String(choice.recovery_route), choice.recovery_route))
+	for effect in controller.simulation.event_effects(choice.effects):
+		parts.append(TextFormatter.effect_text(_labels(), effect))
+	if not choice.card_reward.is_empty():
+		var destination := "手牌" if choice.card_reward.get("destination", "hand") == "hand" else "牌库"
+		parts.append("自选 1 张 → " + destination)
+	return "  ·  ".join(parts)
+
+
 func _show_event() -> void:
 	var definition: EconomyEventDef = controller.events.get(_state.pending_event)
 	var title := Label.new()
@@ -1851,7 +1961,7 @@ func _show_event() -> void:
 	_overlay_box.add_child(byline)
 	byline.add_child(_ink_stamp("机密"))
 	var header := Label.new()
-	header.text = "财政与内务部 · 第 %d 财年 · 第 %d 回合" % [_state.year, _state.turn_in_year]
+	header.text = "财政与内务部 · 第 %d 财年 · 总第 %d 回合" % [_state.year, _state.turn]
 	header.add_theme_font_size_override("font_size", 15)
 	header.add_theme_color_override("font_color", UiTheme.MUTED)
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -1868,6 +1978,12 @@ func _show_event() -> void:
 		var story := NarrativeText.create(definition.description, UiTheme.TEXT, 18)
 		story.custom_minimum_size.x = 460
 		_overlay_box.add_child(story)
+	if _state.flags.has("review_gdp") and _state.turn == int(controller.simulation._scenario.goal.review.get("turn", -1)):
+		_overlay_box.add_child(HSeparator.new())
+		_overlay_box.add_child(_colored("评审结果与新目标", UiTheme.ACCENT_DARK))
+		var review := _wrapped(_review_summary(), UiTheme.ACCENT_DARK, 460)
+		review.name = "ReviewSummary"
+		_overlay_box.add_child(review)
 	if _state.pending_event_choices.is_empty():
 		if definition != null and not definition.effects.is_empty():
 			_overlay_box.add_child(_colored("影响", UiTheme.CRIMSON))
@@ -1882,24 +1998,17 @@ func _show_event() -> void:
 			var choice: Dictionary = _state.pending_event_choices[index]
 			var button := Button.new()
 			button.theme_type_variation = "EventChoice"
-			var text := str(choice.get("label", "..."))
-			if definition != null and index < definition.choices.size() and not definition.choices[index].requires_cabinets.is_empty():
-				text = "【内阁专属】" + text
-			if StringName(choice.get("recovery_route", "")) != &"" and str(choice.get("description", "")) != "":
-				text += "\n" + str(choice["description"])
-			if definition != null and index < definition.choices.size() and not definition.choices[index].effects.is_empty():
-				var effects := controller.simulation.event_effects(definition.choices[index].effects)
-				var outcomes := PackedStringArray()
-				for effect in effects:
-					outcomes.append(TextFormatter.effect_text(_labels(), effect))
-				var line := "  ·  ".join(outcomes)
-				text += "\n" + (line if line.length() <= 36 and not line.contains("\n") else TextFormatter.effects_text(_labels(), effects))
-			button.text = text
+			button.text = str(choice.get("label", "..."))
+			if str(choice.get("description", "")) != "":
+				button.text += "  " + str(choice.description)
 			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			button.disabled = not controller.simulation.event_choice_available(index)
 			if button.disabled:
 				button.tooltip_text = controller.simulation.event_choice_lock_reason(index)
-			ImpactText.on_button(button, text, UiTheme.TEXT)
+			var rules := ""
+			if definition != null and index < definition.choices.size():
+				rules = _choice_rules(definition.choices[index])
+			ImpactText.on_choice(button, rules, button.tooltip_text)
 			var choice_index := index
 			button.pressed.connect(func() -> void: _dispatch(Command.resolve_event(choice_index)))
 			_overlay_box.add_child(button)
@@ -2028,15 +2137,37 @@ func _show_reward_options(group_index: int) -> void:
 			var cabinet: CabinetDef = controller.cabinets.get(reward.id)
 			if cabinet == null:
 				continue
+			var file := PanelContainer.new()
+			file.custom_minimum_size.x = 272
+			file.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.BONE, UiTheme.PANEL_BORDER, 12, 1, 16))
+			row.add_child(file)
 			var column := VBoxContainer.new()
-			row.add_child(column)
+			column.add_theme_constant_override("separation", 10)
+			file.add_child(column)
+			var identity := HBoxContainer.new()
+			identity.add_theme_constant_override("separation", 12)
+			column.add_child(identity)
 			var portrait := CabinetPortrait.new()
 			portrait.setup(cabinet, _labels())
+			portrait.custom_minimum_size = Vector2(78, 78)
+			portrait.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			portrait.pressed.connect(func() -> void: _claim_reward(group_index, pick, token))
-			column.add_child(portrait)
+			identity.add_child(portrait)
+			var headline := VBoxContainer.new()
+			headline.alignment = BoxContainer.ALIGNMENT_CENTER
+			identity.add_child(headline)
+			var member := _colored(cabinet.display_name, UiTheme.INK, 22)
+			member.add_theme_font_override("font", NarrativeText.FONT)
+			headline.add_child(member)
+			headline.add_child(_colored(TextFormatter.rarity_name(_labels(), cabinet.rarity) + " · " + cabinet.specialty, UiTheme.rarity_color(cabinet.rarity), 15))
+			column.add_child(UiTheme.hairline(false, UiTheme.PANEL_BORDER))
+			var rule := _wrapped(cabinet.rule_text, UiTheme.INK, 236)
+			rule.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			rule.name = "CabinetAbility"
+			column.add_child(rule)
 			var appoint := ImpactButton.new()
-			appoint.text = cabinet.display_name
-			appoint.tooltip_text = _reward_detail(reward)
+			appoint.text = "任命" + cabinet.display_name
+			appoint.tooltip_text = cabinet.rule_text
 			appoint.pressed.connect(func() -> void: _claim_reward(group_index, pick, token))
 			column.add_child(appoint)
 			continue
@@ -2045,6 +2176,7 @@ func _show_reward_options(group_index: int) -> void:
 			continue
 		var button := CardButton.new()
 		button.preview_card = card
+		button.preview_aid = reward.type == Reward.Type.AID
 		button.preview_enabled = false
 		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
 		button.disabled = not controller.simulation.reward_option_available(group, reward)
@@ -2103,7 +2235,19 @@ func _show_result() -> void:
 		_overlay_box.add_child(_colored("执政纪要", UiTheme.ACCENT_DARK))
 		var start_index := maxi(0, chronicle.size() - 4)
 		for index in range(start_index, chronicle.size()):
-			_overlay_box.add_child(_wrapped("· " + str(chronicle[index]), UiTheme.MUTED, 520.0))
+			_overlay_box.add_child(NarrativeText.create("· " + str(chronicle[index]), UiTheme.MUTED, 16))
+		if start_index > 0:
+			var earlier := NarrativeText.create("\n\n".join(chronicle.slice(0, start_index)), UiTheme.MUTED, 16)
+			var expand := Button.new()
+			expand.text = "回顾此前 %d 条纪要" % start_index
+			expand.toggle_mode = true
+			earlier.hide()
+			expand.toggled.connect(func(pressed: bool) -> void:
+				earlier.visible = pressed
+				expand.text = "收起往事" if pressed else "回顾此前 %d 条纪要" % start_index
+			)
+			_overlay_box.add_child(expand)
+			_overlay_box.add_child(earlier)
 	_overlay_box.add_child(HSeparator.new())
 	_overlay_box.add_child(_wrapped("第 %d 财年 · 总回合 %d · %s" % [_state.year, _state.turn, _indicator_summary()], UiTheme.TEXT, 520.0))
 	var actions := HBoxContainer.new()
@@ -2115,6 +2259,11 @@ func _show_result() -> void:
 	retry.theme_type_variation = "PrimaryButton"
 	retry.pressed.connect(func() -> void: setup(controller, _state.scenario_id))
 	actions.add_child(retry)
+	if not _state.cabinets.is_empty():
+		var report := Button.new()
+		report.text = "内阁贡献"
+		report.pressed.connect(_open_ledger)
+		actions.add_child(report)
 	var back := Button.new()
 	back.text = "返回菜单"
 	back.custom_minimum_size = Vector2(140, 36)
@@ -2275,12 +2424,18 @@ func _run_pile_batch() -> void:
 
 func _apply_command_events(events: Array, before: GameState = null, context: Dictionary = {}) -> void:
 	_track_forecast_change(events, context)
+	var settled := false
 	if before != null:
 		for event: Event in events:
 			if event.kind == Event.Kind.TURN_ENDED:
-				_animate_turn_settlement(events, before, context)
-				return
-	var batch := _pile_batch(events, before, context)
+				if not _fast_settlement:
+					_animate_turn_settlement(events, before, context)
+					return
+				_cleared_turn = before.turn
+				settled = true
+				break
+	var skip_motion := _fast_settlement if settled or context.get("settled", false) else _fast_play
+	var batch := {} if skip_motion else _pile_batch(events, before, context)
 	if not batch.is_empty():
 		var notifications: Array[Event] = []
 		for event: Event in events:
@@ -2292,11 +2447,15 @@ func _apply_command_events(events: Array, before: GameState = null, context: Dic
 	if not events.is_empty():
 		_forecast_dirty = true
 	_render()
-	_pending_effect_feedback.append_array(EffectFeedback.batches(events, controller.simulation, _labels()))
+	var batches := EffectFeedback.batches(events, controller.simulation, _labels())
+	if skip_motion and _state.run_status == GameState.RunStatus.RUNNING:
+		ChainFeedbackScript.play_compact(self, batches)
+	_pending_effect_feedback.append_array(batches)
 	if not _flight_active:
 		# Direct commands have no hand flight. Automatic copies still wait for landing.
-		_flush_effect_feedback()
-	_queue_automatic_flights(events)
+		_flush_effect_feedback(_state.cards_played_this_turn if skip_motion else 0)
+	if not skip_motion:
+		_queue_automatic_flights(events)
 	if not batch.is_empty():
 		_prepare_pile_batch(batch)
 
@@ -2374,7 +2533,7 @@ func _animate_turn_settlement(events: Array, before: GameState, context: Diction
 	_end_turn_button.text = "结束本回合"
 	# All draws in a newly started turn are appended after a retained card. Do not
 	# rediscard the old hand when presenting the post-settlement event batch.
-	_apply_command_events(events, null, {"deck_count": before.deck.size()})
+	_apply_command_events(events, null, {"deck_count": before.deck.size(), "settled": true})
 
 
 func _flush_effect_feedback(landed_order: int = 0) -> void:
@@ -2410,6 +2569,8 @@ func _flush_effect_feedback(landed_order: int = 0) -> void:
 			var target := _effect_feedback_target(cue["key"], cue.get("modifier", false))
 			if target == null:
 				continue
+			if play.get("compact", false) and not play.sources.is_empty():
+				cue["compact"] = true
 			if delay > 0:
 				cue["linked"] = true
 			_effect_feedback.fly(cue, origin, target, delay + index * 0.10)
@@ -2429,10 +2590,13 @@ func _play_chain(play: Dictionary, card: CardButton) -> float:
 		if source != null and source.is_visible_in_tree() and not sources.has(source):
 			sources.append(source)
 	if sources.is_empty():
+		# The contributor may be an off-board project from an earlier turn.
+		if play.get("capped", false) and not play.get("compact", false):
+			SfxAudio.play(self, ChainFeedbackScript.accent_for(play))
 		return 0.0
 	var chain := ChainFeedbackScript.new()
 	_impact_layer.add_child(chain)
-	return chain.play(sources, card, play["automatic"]) + 0.08
+	return chain.play(sources, card, play) + 0.08
 
 
 func _effect_feedback_target(key: String, modifier: bool = false) -> Control:
@@ -2486,7 +2650,7 @@ func _start_next_automatic_flight() -> void:
 		# Automatic plays originate at the far-left edge of the deck/hand area,
 		# never take a real card out of the hand or create another deck copy.
 		_begin_card_flight(button, Rect2(_hand_scroll.global_position, Vector2(CardFace.WIDTH, CardFace.HEIGHT)))
-		SfxAudio.play(self, &"card_play")
+		SfxAudio.play(self, &"card_replay")
 		_flight_active = true
 		_end_turn_button.disabled = true
 		_animate_card_flight(card_id, order)
@@ -2497,6 +2661,9 @@ func _start_next_automatic_flight() -> void:
 
 func _play_card_from_hand(card_id: StringName, button: CardButton) -> void:
 	if _settlement_active or _pile_motion_active or _flight_active or not is_instance_valid(button) or button.disabled:
+		return
+	if _fast_play:
+		_dispatch(Command.play_card(card_id))
 		return
 	var before := controller.simulation.state.snapshot()
 	var context := _capture_pile_context(Command.play_card(card_id))
@@ -2600,6 +2767,7 @@ func _on_card_flight_finished() -> void:
 	if is_instance_valid(_flight_target):
 		_flight_target.visible = true
 		_land_card(_flight_target)
+		SfxAudio.play(self, &"card_land", 1.0 + 0.015 * (int(_flight_target.get_meta("play_order")) % 3))
 		_flush_effect_feedback(_flight_target.get_meta("play_order"))
 	if is_instance_valid(_flight_card):
 		_flight_card.queue_free()
@@ -2622,6 +2790,8 @@ func _land_card(card: Control) -> void:
 func _on_effect_arrived(target: Control, cue: Dictionary) -> void:
 	if not is_instance_valid(_impact_layer) or not is_instance_valid(target) or not target.is_inside_tree():
 		return
+	if cue.get("key") == "indicator:gdp" and cue.get("turn") == _state.turn:
+		_combo_bar.show_payout(cue["card_id"], cue["text"])
 	if not bool(cue.get("modifier", false)) or not target.has_meta("effect_key"):
 		return
 	_impact_layer.gain(target.get_global_rect(), cue.get("color", UiTheme.ACCENT))
@@ -2718,9 +2888,19 @@ func _play_events(events: Array, postpone_notifications: bool = false) -> void:
 
 
 func _describe(event: Event) -> String:
+	var line := _describe_effect(event)
+	var id := StringName(event.params.get("cabinet_id", &""))
+	if line != "" and controller.cabinets.has(id):
+		return "%s · %s" % [controller.cabinets[id].display_name, line]
+	return line
+
+
+func _describe_effect(event: Event) -> String:
 	var params := event.params
 	var name := TextFormatter.event_name(_labels(), Event.name_of(event.kind))
 	match event.kind:
+		Event.Kind.CUSTOM:
+			return str(params.get("chapter", ""))
 		Event.Kind.RUN_STARTED:
 			return "[b]%s：%s[/b]" % [name, _display_name(controller.scenarios, params.get("scenario", &""))]
 		Event.Kind.YEAR_STARTED:
@@ -2834,8 +3014,10 @@ func _labels() -> Dictionary:
 	return controller.labels
 
 
-func _colored(text: String, color: Color) -> Label:
+func _colored(text: String, color: Color, font_size: int = 0) -> Label:
 	var label := _label(text)
+	if font_size > 0:
+		label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
 
@@ -2851,26 +3033,12 @@ func _reward_detail(reward: Reward) -> String:
 		Reward.Type.CABINET:
 			var cabinet: CabinetDef = controller.cabinets.get(reward.id)
 			if cabinet != null:
-				var parts := PackedStringArray()
-				if not cabinet.modifiers.is_empty():
-					parts.append(TextFormatter.effects_text(_labels(), cabinet.modifiers))
-				for trigger in cabinet.triggers:
-					parts.append(TextFormatter.trigger_text(_labels(), trigger))
-				return "\n".join(parts)
+				return cabinet.rule_text
 		Reward.Type.AID:
 			var aid: AidDef = controller.aids.get(reward.id)
 			if aid != null:
 				return TextFormatter.effects_text(_labels(), aid.effects)
 	return ""
-
-
-func _detail_text(card: CardDef) -> String:
-	var parts := PackedStringArray()
-	if card.description != "":
-		parts.append(card.description)
-	if not card.effects.is_empty():
-		parts.append(TextFormatter.effects_text(_labels(), card.effects, card.card_type))
-	return "\n".join(parts)
 
 
 func _label(text: String) -> Label:

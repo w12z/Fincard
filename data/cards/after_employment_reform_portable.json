@@ -1,0 +1,16 @@
+{
+  "id": "after_employment_reform_portable",
+  "display_name": "工龄互认法",
+  "description": "老钳工把两本工龄簿并排递进窗口。柜员找来一根结实的棉线，把它们缝在了一起。",
+  "card_type": "reform",
+  "rarity": "special",
+  "recovery_route": "employment",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.55, "duration": -1, "source": "工龄互认法"}},
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "natural_unemployment", "value": -1, "duration": -1, "source": "工龄互认法"}}
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "rarity": "rare",
   "id": "arcadia_reform_tax_wealth", "display_name": "财富税",
-  "description": "向高收入群体征收特别税款。",
+  "description": "港区最贵的那栋宅子，今年的申报人是一家远在外海的空壳公司。",
   "card_type": "reform", "once_per_run": true, "cost": 0, "political_cost": 3,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "fiscal", "target": "annual_income", "op": "add", "value": 4, "duration": -1, "source": "财富税" } }

@@ -1,7 +1,7 @@
 {
     "id":  "arcadia_aid_gold",
     "display_name":  "动用黄金储备",
-    "description":  "出售黄金储备，财政预算 +6，市场信心 +3。",
+    "description":  "金库的门轴多年没上过油。门一开，楼上值夜的人都听见了。",
     "uses":  1,
     "effects":  [
                     {

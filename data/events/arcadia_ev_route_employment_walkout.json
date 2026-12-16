@@ -1,0 +1,28 @@
+{
+  "id": "arcadia_ev_route_employment_walkout",
+  "title": "半张工资条",
+  "act": "第四幕 · 就业与消费",
+  "requires_route": "employment",
+  "requires_flags": ["story_half_wages"],
+  "description": "罐头厂一直没在公约上签字。今天一早，工人把工资条沿中线撕开，在码头铺了半条街。最后半条街留给厂主来走。",
+  "choices": [
+    {
+      "label": "先付欠薪，再签集体合同",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -5 } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+      ],
+      "set_flags": ["story_consumer_revived"],
+      "story_log": "厂主走完了后半条街，工人拿到了补发的薪水。"
+    },
+    {
+      "label": "允许工人接管闲置车间",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 2, "percent": true } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+      ],
+      "story_log": "罐头厂仍有欠薪，工人合办的小车间倒先开了张。"
+    }
+  ]
+}

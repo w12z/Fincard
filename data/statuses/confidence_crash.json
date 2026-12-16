@@ -1,7 +1,7 @@
 {
     "id":  "confidence_crash",
     "display_name":  "信心崩盘",
-    "flavor_text":  "股市崩盘抽干了市场对金融体系的信心，工厂接连停工，失业的工人挤满街头。寒冬才刚刚降临。",
+    "flavor_text":  "白鹭湾的工厂一座接着一座熄了灯。等活的人把饭盒排在厂门外，自己躲进屋檐下避雪。",
     "description":  "经济结算时，GDP 每下降 1%，额外降低 2 信心；第 24 回合起减半，第 32 回合开始时移除。",
     "rule":  "negative_growth_confidence",
     "parameters":  {

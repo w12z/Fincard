@@ -83,8 +83,11 @@ func _test_automatic_triggers() -> void:
 	_expect(continuity.data["queued_card"] == &"policy_asset_disposal", "Later manual plays do not replace the recorded card")
 	events = sim.apply_command(Command.end_turn())
 	_expect(_automatic_count(events) == 1 and sim.state.flags["policies_played_this_turn"] == 1, "Automatic policy counts toward policy triggers")
+	_expect(sim.state.pending_event == &"bay_ev_partners", "Turn three offers a partner after the automatic policy")
+	sim.apply_command(Command.resolve_event(0))
+	sim.apply_command(Command.choose_reward([0]))
 	events = sim.apply_command(Command.end_turn())
-	_expect(_automatic_count(events) == 0, "No new hand play means no infinite automatic chain")
+	_expect(sim.state.turn == 4 and _automatic_count(events) == 0, "No new hand play means no infinite automatic chain")
 
 
 func _test_repeat_counts_as_play() -> void:
@@ -144,7 +147,7 @@ func _test_aid_and_hand_only_repeat() -> void:
 	var political := sim.state.political_capital
 	var events := _manual(&"arcadia_relief_dole")
 	_expect(sim.state.cards_played_this_turn == 2 and sim.state.investments_played_this_turn == 2 and _automatic_count(events) == 1, "Deposit insurance grants two counted plays")
-	_expect(sim.economy.value(sim.state, &"confidence") == confidence + 10 and sim.state.budget == budget - 2 and sim.state.political_capital == political - 1, "Deposit insurance plays twice while charging once")
+	_expect(sim.economy.value(sim.state, &"confidence") == confidence + 14 and sim.state.budget == budget - 2 and sim.state.political_capital == political - 1, "Deposit insurance plays twice while charging once")
 	sim._gain_aid(&"arcadia_aid_fireside")
 	sim.apply_command(Command.use_aid(&"arcadia_aid_fireside"))
 	_expect(StatusRules.find_modifier(sim.state, &"replay") == null, "Second aid in one turn does not grant another repeat")
@@ -214,8 +217,10 @@ func _test_automatic_animation() -> void:
 	for frame in 6:
 		await process_frame
 	_expect(ui._played_table._cards.is_empty(), "A subsequent turn with no queued card has a clean table")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _run() -> void:

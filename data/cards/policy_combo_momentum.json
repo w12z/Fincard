@@ -1,10 +1,9 @@
 {
   "id": "policy_combo_momentum",
   "display_name": "政令连动",
-  "description": "一连串密集合拍的行政命令让各部委迅速进入战时状态，随后续协调一同拉高执行惯性。",
+  "description": "林澄抱着一摞已经盖章的文件走进会场。还没等他开口，最后一位委员先举了手。",
   "card_type": "policy",
   "rarity": "common",
-  "art_id": "policy_agenda_sorting",
   "cost": 0,
   "political_cost": 0,
   "effects": [
@@ -27,12 +26,6 @@
           "value": 2
         },
         "then": [
-          {
-            "kind": "draw_cards",
-            "params": {
-              "count": 1
-            }
-          },
           {
             "kind": "gain_political_capital",
             "params": {

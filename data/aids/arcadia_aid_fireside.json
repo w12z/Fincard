@@ -1,7 +1,7 @@
 {
     "id":  "arcadia_aid_fireside",
     "display_name":  "炉边谈话",
-    "description":  "通过全国广播安抚民众，可使用 2 次，每次市场信心 +7。",
+    "description":  "收音机里传来两声轻咳。余岚认得那声音，示意轮机长把音量再调高一点。",
     "uses":  2,
     "effects":  [
                     {

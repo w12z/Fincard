@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_tracks",
+  "display_name": "洛岚",
+  "rarity": "common",
+  "specialty": "投资接力",
+  "rule_text": "每回合首次连续打出两张投资，获得2预算，通胀 -0.6个百分点。含自动出牌。",
+  "ability": {
+    "on": "investment_pair",
+    "grant": {
+      "budget": 2,
+      "inflation": -0.6
+    }
+  }
+}

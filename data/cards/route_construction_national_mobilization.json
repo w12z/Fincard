@@ -1,11 +1,11 @@
 {
   "id": "route_construction_national_mobilization",
   "display_name": "全国基建动员",
-  "description": "集中工程力量，展开全国性基础设施建设。",
+  "description": "火车站的行李房堆满了铁锹。站长只好照着目的地，把它们一捆捆系上不同颜色的布条。",
   "card_type": "investment",
   "rarity": "special",
-  "cost": 6,
-  "political_cost": 3,
+  "cost": 5,
+  "political_cost": 2,
   "recovery_route": "construction",
   "reward_min_turn": 33,
   "effects": [
@@ -14,11 +14,20 @@
       "params": {
         "scope": "coefficient",
         "target": "gdp_auto",
-        "value": 1.1,
-        "duration": 4,
-        "source": "全国基建动员"
+        "value": 0.65,
+        "duration": 3,
+        "source": "全国基建动员",
+        "scale_by": "active_growth_mods",
+        "per_unit": 0.45,
+        "cap": 1.8
       }
     },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -2
+      }
+    }
   ]
 }

@@ -1,10 +1,9 @@
 {
   "id": "reform_institutional_dividend",
   "display_name": "制度红利汇编",
-  "description": "历次分散通过的法案与机构改革终于在统一法典下相互衔接，化作支撑长远发展的制度底座。",
+  "description": "装订匠拆开几十本厚薄不一的小册子。缝最后一针时，窗外已响起早班汽笛。",
   "card_type": "reform",
   "rarity": "legendary",
-  "art_id": "special_national_strategy",
   "once_per_run": true,
   "cost": 3,
   "political_cost": 2,

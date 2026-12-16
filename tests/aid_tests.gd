@@ -85,8 +85,10 @@ func _test_ui() -> void:
 	_expect(button.text == "炉边谈话" and button.tooltip_text == "炉边谈话\n" + TextFormatter.effects_text(controller.labels, controller.aids[reward.id].effects), "Aid buttons show only the name and effects")
 	button.pressed.emit()
 	_expect(sim.aid_count() == 1 and ui._aids_title.text == "外部援助 1/3", "Actual aid button consumes one bottle and refreshes capacity")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _run() -> void:

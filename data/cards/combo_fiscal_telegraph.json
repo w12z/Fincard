@@ -1,0 +1,13 @@
+{
+  "id": "combo_fiscal_telegraph",
+  "display_name": "加急电汇",
+  "description": "报房连响三声铃。船主顾不上穿外套，趿着拖鞋跑过了半条街。",
+  "card_type": "policy",
+  "rarity": "rare",
+  "cost": 2,
+  "political_cost": 0,
+  "effects": [
+    {"kind": "gain_political_capital", "params": {"amount": 1}},
+    {"kind": "draw_cards", "params": {"count": 1}}
+  ]
+}

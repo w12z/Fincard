@@ -1,0 +1,70 @@
+{
+  "id": "after_employment_boom_5",
+  "title": "谁来拨钟",
+  "act": "第七幕 · 省下的两小时",
+  "requires_route": "employment",
+  "requires_flags": ["arc_boom"],
+  "description": "工厂要换一座大钟。拆下来的旧钟比港务局的慢了整整两小时。工人们把几份章程摊在钟面上，等议会决定下一季由谁排班。",
+  "choices": [
+    {
+      "label": "工会凭停线权排班，推行全薪短班",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -2, "percent": true}},
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}}
+      ],
+      "story_log": "陶铃把停机钥匙交给下一班代表。全薪短班写进了厂规。",
+      "requires_flags": ["job_safety"],
+      "set_flags": ["job_union_clock"],
+      "lock_reason": "召回桃罐头或按劳资协议授予工会停线权。"
+    },
+    {
+      "label": "让借调教员合办两岸工学院",
+      "effects": [
+        {"kind": "gain_budget", "params": {"amount": -3}},
+        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 1.5, "duration": 2, "source": "两岸工学院"}}
+      ],
+      "story_log": "两岸教员共同签下校历，余岚为第一批学生留了铺位。",
+      "requires_flags": ["job_exchange"],
+      "set_flags": ["job_college"],
+      "lock_reason": "先派教员过海或按复航公约换岗带徒。"
+    },
+    {
+      "label": "厂方照常排班，按产量分红",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 4, "percent": true}},
+        {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 1}}
+      ],
+      "story_log": "厂主买下新钟。下班时刻照旧，工资袋里多了一张分红券。",
+      "set_flags": ["job_bonus"]
+    },
+    {
+      "label": "让工人带着工艺簿轮流去各厂讲课",
+      "requires_flags": [
+        "story_demonstrated",
+        "archive_ferry"
+      ],
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "set_flags": [
+        "story_public_record"
+      ],
+      "story_log": "陶铃把拆下的封罐机机头装进木箱，明早去对岸上第一堂课。"
+    }
+  ]
+}

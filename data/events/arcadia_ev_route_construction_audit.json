@@ -2,9 +2,8 @@
   "id": "arcadia_ev_route_construction_audit",
   "title": "工程审计风暴",
   "act": "第四幕 · 公共建设",
-  "art_id": "arcadia_ev_congress_block",
   "requires_route": "construction",
-  "description": "各大基建工地全速推进之际，几家承包商虚报建材账目与延误工期的丑闻被报界曝光，议会要求暂停拨款接受调查。",
+  "description": "林澄在大坝工地数出七台变压器，签收簿上却有八台。少的那台原该供电给白鹭湾。再不清点，下月合闸时就得在钢厂和港口之间选一个。",
   "choices": [
     {
       "label": "全面停工清查，改组项目指挥部",
@@ -12,7 +11,8 @@
         { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -3, "percent": true } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } }
       ],
-      "story_log": "内阁忍痛停工肃贪，虽短期放慢工程进度，却保住了民众信任。"
+      "set_flags": ["story_clean_construction"],
+      "story_log": "工地停工复核。失踪的变压器在承包商的私人仓库里找到了。"
     },
     {
       "label": "由内政部派驻特别督察组边干边查",
@@ -25,12 +25,13 @@
       "story_log": "内政部督察组进驻一线追回虚报款项，重大工程未停一天。"
     },
     {
-      "label": "压下风声，先把主干工程保下来",
+      "label": "保住主干工期，暂缓港区供电",
       "effects": [
-        { "kind": "gain_political_capital", "params": { "amount": -1 } },
+        { "kind": "gain_budget", "params": { "amount": 3 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } }
       ],
-      "story_log": "工程进度保住了，但流言与不满仍在市井间发酵。"
+      "set_flags": ["story_grid_shortage"],
+      "story_log": "海关夜里改用煤油灯。苏禾把港区那把闸刀锁了起来。"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "rarity": "rare",
   "id": "reform_executive_mandate",
   "display_name": "行政授权法",
-  "description": "简化政策审批，明确行政部门的决策权限。",
+  "description": "远在山里的邮局收到一枚新公章。邮差把它和那张磨破了的进城车票放在一起。",
   "card_type": "reform", "cost": 4, "political_cost": 3, "once_per_run": true,
   "effects": [ { "kind": "apply_modifier", "params": { "scope": "special", "target": "executive_mandate", "stacks": 1, "duration": -1 } } ]
 }

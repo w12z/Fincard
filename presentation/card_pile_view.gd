@@ -2,7 +2,7 @@ class_name CardPileView
 extends VBoxContainer
 
 var _count: Label
-var _back: Panel
+var _prop: TextureRect
 var _bump: Tween
 var draw_pile := false
 
@@ -10,72 +10,43 @@ var draw_pile := false
 func setup(is_draw_pile: bool) -> void:
 	draw_pile = is_draw_pile
 	name = "DrawPile" if draw_pile else "DiscardPile"
-	custom_minimum_size.x = 84
+	custom_minimum_size.x = 128
 	size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 6)
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	mouse_default_cursor_shape = Control.CURSOR_HELP
+	tooltip_text = "抽牌堆 · 新提案从公文包中取出。" if draw_pile else "弃牌堆 · 本回合已签发的提案，下回合起才能洗回公文包。"
+	add_theme_constant_override("separation", 8)
 
-	var stack := Control.new()
-	stack.custom_minimum_size = Vector2(74, 102)
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(stack)
+	_prop = TextureRect.new()
+	_prop.name = "Briefcase" if draw_pile else "ArchiveTray"
+	_prop.texture = UiTheme.texture_of("briefcase" if draw_pile else "archive_tray")
+	_prop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_prop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_prop.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_prop.custom_minimum_size = Vector2(128, 128)
+	_prop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_prop)
 
-	# Tactile stacked sheets subtly fanned underneath the top card.
-	for layer in [-0.075, 0.052]:
-		var sheet := Panel.new()
-		sheet.custom_minimum_size = Vector2(68, 96)
-		sheet.position = Vector2(3.0, 3.0)
-		sheet.pivot_offset = Vector2(34.0, 48.0)
-		sheet.rotation = layer
-		sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var bg := Color("1d324d") if draw_pile else Color("d6cfc2")
-		var bdr := Color(UiTheme.BRASS.r, UiTheme.BRASS.g, UiTheme.BRASS.b, 0.45) if draw_pile else Color(0.11, 0.14, 0.19, 0.18)
-		var st := UiTheme.asymmetric_panel_style(bg, bdr, 1, 0, 2)
-		sheet.add_theme_stylebox_override("panel", st)
-		stack.add_child(sheet)
-
-	_back = Panel.new()
-	_back.custom_minimum_size = Vector2(68, 96)
-	_back.position = Vector2(3.0, 2.0)
-	_back.pivot_offset = Vector2(34.0, 48.0)
-	_back.rotation = -0.022 if draw_pile else 0.024
-	var style := UiTheme.asymmetric_panel_style(
-		Color("223c5e") if draw_pile else Color("ebe5d8"),
-		UiTheme.BRASS if draw_pile else Color(0.11, 0.14, 0.19, 0.28),
-		2 if draw_pile else 1,
-		0,
-		6
-	)
-	_back.add_theme_stylebox_override("panel", style)
-	_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stack.add_child(_back)
-	var mark := Label.new()
-	mark.text = "FIN\nCARD" if draw_pile else "弃牌"
-	mark.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	mark.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mark.add_theme_color_override("font_color", Color("f4c150") if draw_pile else UiTheme.MUTED)
-	mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_back.add_child(mark)
 	_count = Label.new()
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_count.add_theme_color_override("font_color", UiTheme.INK)
+	_count.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_count.add_theme_color_override("font_color", UiTheme.MUTED)
+	_count.add_theme_font_size_override("font_size", 17)
+	var tag := UiTheme.button_style(Color(1.0, 0.995, 0.97, 0.83), Color(UiTheme.INK, 0.16), 4, 10, 4)
+	tag.shadow_size = 0
+	_count.add_theme_stylebox_override("normal", tag)
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_count)
 	set_count(0)
 
 
 func set_count(count: int) -> void:
-	var text := "%s %d" % ["牌库" if draw_pile else "弃牌", count]
-	_back.modulate.a = 0.55 if count == 0 else 1.0
+	var text := "%s  %d" % ["公文包" if draw_pile else "归档盘", count]
+	_prop.modulate = Color.WHITE if count > 0 else Color(1, 1, 1, 0.60)
 	if _count.text == text:
 		return
 	_count.text = text
-	_bump_count()
-
-
-func _bump_count() -> void:
 	if not is_inside_tree() or _count.size.x <= 0.0:
 		return
 	if _bump != null and _bump.is_valid():
@@ -87,4 +58,8 @@ func _bump_count() -> void:
 
 
 func card_rect() -> Rect2:
-	return _back.get_global_rect()
+	# The animation targets the opening between folders, never the count tag.
+	var prop := _prop.get_global_rect()
+	var center := prop.position + prop.size * Vector2(0.49, 0.36 if draw_pile else 0.48)
+	var document := Vector2(54, 74)
+	return Rect2(center - document * 0.5, document)

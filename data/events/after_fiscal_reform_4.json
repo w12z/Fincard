@@ -1,0 +1,87 @@
+{
+  "id": "after_fiscal_reform_4",
+  "title": "一人几票",
+  "act": "第七幕 · 旧债新约",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "联营厂第一次开股东会。船东把厚厚一摞蓝单压在投票箱旁，老船工手里只有一张工资条。郁青指着纸箱上的小口，问林澄究竟要数纸，还是数人。",
+  "choices": [
+    {
+      "label": "出资补齐分户凭证，每户一票",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "story_log": "老船工从口袋里掏出自己的债簿，在船东后面投下一票。",
+      "set_flags": [
+        "fiscal_one_vote"
+      ]
+    },
+    {
+      "label": "按股表决，保留职工否决权",
+      "effects": [
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "source": "联营厂新订单",
+            "value": 0.8,
+            "duration": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        }
+      ],
+      "story_log": "票号同意继续供煤，条件是重大投资按股计票。工人保住了停工否决权。",
+      "set_flags": [
+        "fiscal_veto"
+      ]
+    },
+    {
+      "label": "凭复航公约，让船员直接登记投票",
+      "effects": [
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
+      ],
+      "story_log": "余岚在新港验过工资条。船员们用分户凭证换回选票。",
+      "set_flags": [
+        "fiscal_one_vote"
+      ],
+      "requires_flags": [
+        "story_bay_charter",
+        "fiscal_workers"
+      ],
+      "lock_reason": "须签复航公约，并凭工资条为船员分户"
+    }
+  ]
+}

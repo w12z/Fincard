@@ -1,0 +1,29 @@
+{
+  "id": "after_fiscal_boom_offset",
+  "display_name": "差额交割",
+  "description": "原本往返运银的两艘船都空了出来，余岚给它们装上冷藏舱。",
+  "card_type": "policy",
+  "rarity": "special",
+  "cost": 1,
+  "political_cost": 0,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "gain_budget",
+      "params": {
+        "amount": 0,
+        "scale_by": "policy_investment_switches",
+        "per_unit": 1,
+        "cap": 4
+      }
+    },
+    {
+      "kind": "gain_political_capital",
+      "params": {
+        "amount": 1
+      }
+    }
+  ]
+}

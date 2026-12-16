@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_clearing",
+  "display_name": "米拉",
+  "rarity": "rare",
+  "specialty": "联合清算",
+  "rule_text": "每回合政策与投资相邻切换第3次时，抽2张，GDP +3，通胀 -0.4个百分点。含自动出牌。",
+  "ability": {
+    "on": "third_switch",
+    "grant": {
+      "draw": 2,
+      "gdp": 3,
+      "inflation": -0.4
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_overtime",
+  "display_name": "乔安",
+  "rarity": "rare",
+  "specialty": "赶工订单",
+  "rule_text": "每回合第3张直接改善就业或信心的牌使GDP +6、信心 -2。含自动出牌，每张只计1次。",
+  "ability": {
+    "on": "third_relief",
+    "grant": {
+      "gdp": 6,
+      "confidence": -2
+    }
+  }
+}

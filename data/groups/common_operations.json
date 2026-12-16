@@ -1,1 +1,27 @@
-{"id":"common_operations","type":"cards","members":["investment_capacity_update","investment_local_procurement","investment_inventory_restock","policy_asset_disposal","policy_procedural_motion","policy_agenda_sorting","policy_process_review","policy_special_approval","policy_combo_momentum"]}
+{
+  "id": "common_operations",
+  "type": "cards",
+  "members": [
+    "investment_capacity_update",
+    "investment_local_procurement",
+    "investment_inventory_restock",
+    "policy_asset_disposal",
+    "policy_procedural_motion",
+    "policy_agenda_sorting",
+    "policy_process_review",
+    "policy_special_approval",
+    "policy_combo_momentum",
+    "combo_construction_yard",
+    "combo_construction_launch",
+    "combo_construction_cranes",
+    "combo_construction_salvage",
+    "combo_employment_canteen",
+    "combo_employment_payday",
+    "combo_employment_night_shift",
+    "combo_employment_orders",
+    "combo_fiscal_manifest",
+    "combo_fiscal_clearing",
+    "combo_fiscal_telegraph",
+    "combo_fiscal_drydock"
+  ]
+}

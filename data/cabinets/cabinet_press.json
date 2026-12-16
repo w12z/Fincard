@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_press",
+  "display_name": "海因",
+  "rarity": "common",
+  "specialty": "晨报社论",
+  "rule_text": "每回合首张直接提升信心的政策使GDP +2、通胀 -0.6个百分点，含自动出牌。",
+  "ability": {
+    "on": "confidence_policy",
+    "grant": {
+      "gdp": 2,
+      "inflation": -0.6
+    }
+  }
+}

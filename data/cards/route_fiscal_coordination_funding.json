@@ -1,5 +1,5 @@
 {
-  "id": "route_fiscal_coordination_funding", "display_name": "协调资金", "description": "拨付协商经费，争取政策执行支持。",
+  "id": "route_fiscal_coordination_funding", "display_name": "协调资金", "description": "渡船靠岸，财政部的会计亲自来接人。代表们一上车，他就掏出了那本磨旧的旅费簿。",
   "card_type": "policy", "rarity": "special", "cost": 3, "political_cost": 0,
   "recovery_route": "fiscal", "reward_min_turn": 29,
   "effects": [{"kind": "gain_political_capital", "params": {"amount": 3}}]

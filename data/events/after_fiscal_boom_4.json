@@ -1,0 +1,86 @@
+{
+  "id": "after_fiscal_boom_4",
+  "title": "谁能接入海缆",
+  "act": "第七幕 · 海峡清算",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "新海缆多出一条专线。郁青带来了沿岸邮局的联名信，票号则搬来一箱预付租金。议长把两张申请书并排挂在墙上，只留一处签名格。",
+  "choices": [
+    {
+      "label": "给邮局开通专线，沿岸各局轮值",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_counter"
+          }
+        }
+      ],
+      "story_log": "郁青把汇兑所的夜窗搬到了邮局。邮差开始背着兑付簿上船。",
+      "set_flags": [
+        "fiscal_postal_line"
+      ]
+    },
+    {
+      "label": "卖给远洋票号，承诺优先传送大单",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_cable"
+          }
+        }
+      ],
+      "story_log": "票号接下专线和铺缆船。远洋贸易开出了全天报价。",
+      "set_flags": [
+        "fiscal_merchant_line"
+      ]
+    },
+    {
+      "label": "依复航公约，两岸合管专线",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_boom_offset"
+          }
+        }
+      ],
+      "story_log": "两岸从此只交割每天的差额，账册一式两份。",
+      "set_flags": [
+        "fiscal_joint_line"
+      ],
+      "requires_flags": [
+        "story_bay_charter"
+      ],
+      "lock_reason": "此前须签署复航公约"
+    }
+  ]
+}

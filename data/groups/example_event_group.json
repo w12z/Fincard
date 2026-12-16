@@ -1,1 +1,8 @@
-{"id":"example_event_group","type":"events","members":["example_event","starter_export","starter_supply"]}
+{
+  "id": "example_event_group",
+  "type": "events",
+  "members": [
+    "example_event", "starter_export", "starter_supply",
+    "bay_ev_partners", "bay_ev_shipyard", "bay_ev_meal_tickets", "bay_ev_duplicate"
+  ]
+}

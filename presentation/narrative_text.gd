@@ -19,24 +19,16 @@ static func create(value: String, color: Color = UiTheme.TEXT, font_size: int = 
 	return label
 
 
-static func add_mixed(parent: Control, text: String, prose: String, width: float = 340) -> void:
-	# Separate the exact authored prose, never infer it from digits or line
-	# positions: surrounding mechanics may also contain ordinary Chinese text.
-	var index := text.find(prose) if not prose.is_empty() else -1
-	if index < 0:
-		_add_rules(parent, text, width)
+static func add_sections(parent: Control, prose: String, rules: String, width: float = 340) -> void:
+	if not prose.is_empty():
+		var story := create(prose, UiTheme.TEXT, 16)
+		story.custom_minimum_size.x = width
+		parent.add_child(story)
+	if rules.is_empty():
 		return
-	_add_rules(parent, text.substr(0, index).strip_edges(), width)
-	var story := create(prose, UiTheme.TEXT, 16)
-	story.custom_minimum_size.x = width
-	parent.add_child(story)
-	_add_rules(parent, text.substr(index + prose.length()).strip_edges(), width)
-
-
-static func _add_rules(parent: Control, text: String, width: float) -> void:
-	if text.is_empty():
-		return
-	var label := ImpactText.create(text)
+	if not prose.is_empty():
+		parent.add_child(HSeparator.new())
+	var label := ImpactText.create(rules)
 	label.name = "Description"
 	label.custom_minimum_size.x = width
 	parent.add_child(label)

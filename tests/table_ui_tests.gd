@@ -142,8 +142,12 @@ func _run() -> void:
 	while ui._pile_motion_active or ui._settlement_active:
 		await process_frame
 	var sim := controller.simulation
-	for cabinet: CabinetDef in controller.cabinets.values():
-		sim._appoint_cabinet(cabinet.id)
+	# Hold the original nine-person layout fixture constant. New cabinet replays
+	# would add automatic cards to this test of one table entry per manual play.
+	for id in [&"arcadia_cab_agriculture", &"arcadia_cab_braintrust", &"arcadia_cab_fed",
+		&"arcadia_cab_interior", &"arcadia_cab_labor", &"arcadia_cab_treasury",
+		&"cabinet_finn", &"cabinet_rowan", &"example_cabinet"]:
+		sim._appoint_cabinet(id)
 	for id in [&"executive_mandate", &"earmarked_funds", &"policy_synergy", &"deficit_spending"]:
 		sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": id, "duration": -1}}), sim.state, sim.rng)
 	for id in controller.aids:

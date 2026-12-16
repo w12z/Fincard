@@ -1,12 +1,12 @@
 {
   "id": "arcadia_ev_congress_block", "title": "国会阻挠", "cooldown": 8,
-  "description": "反对派阻挠改革法案，要求政府作出让步。强行推动表决将消耗额外的政治支持。",
+  "description": "议长已经第三次敲槌。反对派把修正案摊在过道上，领头的议员说，今天总得有人把它从头念一遍。",
   "choices": [
-    { "label": "与反对派妥协", "effects": [
+    { "label": "休会协商修正案", "effects": [
       { "kind": "gain_political_capital", "params": { "amount": 2 } },
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -1 } }
     ] },
-    { "label": "强硬推进改革", "effects": [
+    { "label": "请议长立即表决", "effects": [
       { "kind": "gain_political_capital", "params": { "amount": -3 } },
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
       { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 1, "percent": true } }

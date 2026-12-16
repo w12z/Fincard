@@ -2,28 +2,27 @@
   "id": "arcadia_ev_central_bank_debate",
   "title": "银根松紧之争",
   "act": "第一幕 · 浮华盛世",
-  "art_id": "arcadia_ev_congress_block",
-  "description": "工业产能开始过剩，农牧区早已入不敷出，股市却还在屡创新高。央行理事会为是否收紧信贷吵得不可开交，内阁必须表态。",
+  "description": "麦仓里堆满了去年的粮食，仓单在交易所却又涨了一倍。联储理事带来两份抵押契约，只有一份留出了验货员签字的地方。",
   "choices": [
     {
-      "label": "压低利率保增长，维持宽松信贷",
+      "label": "准许银行凭仓单放款",
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "interest_rate", "amount": -1 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1 } }
       ],
       "set_flags": ["story_loose_credit"],
-      "story_log": "央行选择维持低利率保繁荣，实体隐忧被继续推迟。"
+      "story_log": "柜员收下仓单，连粮仓的地址也没问。赶在午钟前，柜台上的空白契约就用完了。"
     },
     {
-      "label": "温和加息并收拢商业信贷",
+      "label": "放款前须附验货记录",
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "interest_rate", "amount": 1 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
       ],
       "set_flags": ["story_tight_credit"],
-      "story_log": "央行顶住资本市场压力收紧银根，为暴风雨留出一点余地。"
+      "story_log": "联储派来的验货员天没亮就到了。守仓人翻了半天，才找到后仓的钥匙。"
     }
   ]
 }

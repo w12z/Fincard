@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_institutions",
   "title": "复苏制度",
-  "act": "第三幕 · 路线定型",
-  "description": "新确立的复苏路线需要配套立法撑腰，核心法案已摆上内阁议事桌。",
+  "act": "第三幕 · 议事厅",
+  "description": "议长给三份法案各系了一根红绳。书记员替他找来剪刀时，旁听席上忽然静了下来。",
   "choices": [
     {
-      "label": "提交配套法案",
+      "label": "把法案交付表决",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_core",

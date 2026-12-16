@@ -1,0 +1,102 @@
+{
+  "id": "after_fiscal_reform_1",
+  "title": "剪不下来的息票",
+  "act": "第六幕 · 旧债新约",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "付息日到了，财政部却没能凑齐款子。杂货铺老板把贴满邮票的旧簿子递给郁青。她握着剪刀，不知道剪下这张息票以后，拿什么交到老人的手里。林澄提议换发记名新债。",
+  "choices": [
+    {
+      "label": "先兑小额票，大额债权延期",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1.5,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 8
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_reform_registry"
+          }
+        }
+      ],
+      "story_log": "报纸登出小额优先名单。几家大票号撤回了给码头的贷款。",
+      "set_flags": [
+        "fiscal_small_first"
+      ]
+    },
+    {
+      "label": "以欠息换股，债主派代表进厂",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_reform_registry"
+          }
+        }
+      ],
+      "story_log": "船厂多了一排债权人席位。有人当场把新股折价卖掉了。",
+      "set_flags": [
+        "fiscal_shares"
+      ]
+    },
+    {
+      "label": "由邮局核对旧簿，按户兑付",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_fiscal_reform_registry"
+          }
+        }
+      ],
+      "story_log": "邮政公债的旧存根帮郁青找回了散落在渔村的债主。",
+      "set_flags": [
+        "fiscal_small_first"
+      ],
+      "requires_flags": [
+        "story_postal_bonds"
+      ],
+      "lock_reason": "此前须委托邮局代售小额公债"
+    }
+  ]
+}

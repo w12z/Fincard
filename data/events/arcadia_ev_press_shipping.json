@@ -1,0 +1,81 @@
+{
+  "id": "arcadia_ev_press_shipping",
+  "title": "头版的空白",
+  "act": "第六年 · 旧报新刊",
+  "description": "货轮在雾里搁了浅，船东要求撤稿。钟砚依约撤下新闻，整张头版只留日期和潮汐表。岸上的家属挤在报亭前，问今天这份报纸卖多少钱。",
+  "requires_flags": [
+    "press_shipping"
+  ],
+  "choices": [
+    {
+      "label": "赎回头版，刊登全船平安名单",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 7
+          }
+        }
+      ],
+      "set_flags": [
+        "press_open"
+      ],
+      "story_log": "名单在两岸同时排印。船东收回广告费，码头上排队的人终于散了。"
+    },
+    {
+      "label": "暂缓查证，把经费留给港务局",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
+      ],
+      "set_flags": [
+        "press_deferred"
+      ],
+      "story_log": "港务局拿走了剩下的纸钱。钟砚在抽屉上贴了张字条，写着「待查」。"
+    },
+    {
+      "label": "请两岸公约的监督员调阅原始记录",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "set_flags": [
+        "press_open"
+      ],
+      "story_log": "公约监督员带来了另一份记录。钟砚把两份原件并排印在同一栏。",
+      "requires_flags": [
+        "story_bay_charter"
+      ],
+      "lock_reason": "第 35 回合须签署复航公约"
+    }
+  ]
+}

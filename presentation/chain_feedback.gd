@@ -6,6 +6,15 @@ const GOLD := Color("ffc866")
 const LIGHT := Color("fff9df")
 const TRAVEL := 0.35
 const AFTERGLOW := 0.58
+# D major pentatonic, one attack per contributing proposal.
+const STEPS := [0, 4, 7, 9, 12, 14, 16, 19]
+const FINALES := {
+	&"combo_construction_launch": &"chain_launch",
+	&"combo_employment_payday": &"chain_payday",
+	&"combo_fiscal_clearing": &"chain_clearing",
+}
+var _accent: StringName
+var _gain := 1.0
 
 static var _glow: GradientTexture2D
 var _sources: Array[Control]
@@ -35,10 +44,33 @@ func _init() -> void:
 		_glow.gradient = gradient
 
 
-func play(sources: Array[Control], target: CardButton, automatic: bool) -> float:
+static func accent_for(batch: Dictionary) -> StringName:
+	if batch.get("capped", false):
+		return FINALES.get(batch.card_id, &"chain_burst")
+	return &"chain_burst" if batch.sources.size() >= 3 else &"chain_hit"
+
+
+static func play_compact(context: Node, batches: Array[Dictionary]) -> void:
+	# Fast mode can rebuild the table before the next frame. Sound the strongest
+	# resolved link immediately and leave the delayed visual trails silent.
+	var chosen := &""
+	for batch in batches:
+		batch["compact"] = true
+		if batch.sources.is_empty() and not batch.get("capped", false):
+			continue
+		var accent := accent_for(batch)
+		if chosen == &"" or SfxAudio.PRIORITY[accent] > SfxAudio.PRIORITY[chosen]:
+			chosen = accent
+	if chosen != &"":
+		SfxAudio.play(context, chosen, 1.08, 0.85)
+
+
+func play(sources: Array[Control], target: CardButton, batch: Dictionary) -> float:
 	_sources = sources
 	_target = target
-	_automatic = automatic
+	_automatic = batch.automatic
+	_gain = 0.78 if _automatic else 1.0
+	_accent = &"" if batch.get("compact", false) else accent_for(batch)
 	_interval = minf(0.12, 0.34 / maxf(1, sources.size() - 1))
 	impact_time = TRAVEL + _interval * (sources.size() - 1)
 	return impact_time
@@ -47,6 +79,10 @@ func play(sources: Array[Control], target: CardButton, automatic: bool) -> float
 func _process(delta: float) -> void:
 	_elapsed += delta
 	if not is_instance_valid(_target) or not _target.is_visible_in_tree() or _elapsed >= impact_time + AFTERGLOW:
+		# A new card can replace the old table during the wind-up. Resolve its
+		# accent once, even when its destination has just disappeared.
+		if _beat <= _sources.size() and _accent != &"":
+			SfxAudio.play(self, _accent, 1.0, _gain * 0.8)
 		queue_free()
 		return
 	while _beat < _sources.size() and _elapsed >= _beat * _interval:
@@ -54,11 +90,19 @@ func _process(delta: float) -> void:
 		if is_instance_valid(source) and source.is_visible_in_tree():
 			if source is CardButton:
 				source.chain_pulse(false)
-			SfxAudio.play(self, &"chain_tick", 0.85 + 0.13 * mini(_beat, 5))
+			# Compress very long chains into a bounded register, including the
+			# last note. Keep individual tick levels below the final downbeat.
+			var note := floori(_beat * minf(1.0, float(STEPS.size() - 1) / maxi(1, _sources.size() - 1)))
+			var pitch := pow(2.0, STEPS[note] / 12.0)
+			if _accent != &"":
+				SfxAudio.play(self, &"chain_tick", pitch, _gain * (0.72 + note * 0.034))
+			if _beat == _sources.size() - 1 and _accent not in [&"", &"chain_hit"]:
+				SfxAudio.play(self, &"chain_lift", 1.0, _gain)
 		_beat += 1
 	if _beat == _sources.size() and _elapsed >= impact_time:
 		_target.chain_pulse(true)
-		SfxAudio.play(self, &"chain_hit", 0.88)
+		if _accent != &"":
+			SfxAudio.play(self, _accent, 1.0, _gain)
 		_beat += 1
 	queue_redraw()
 

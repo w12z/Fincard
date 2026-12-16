@@ -1,0 +1,115 @@
+{
+  "id": "after_construction_boom_5",
+  "title": "电表的钥匙",
+  "act": "第七幕 · 跨海电网",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "新电网第一次有了盈余。铝厂拿来续约书，沿岸各镇也送来一只挂满铜钥匙的铁环。退休前的最后一班，苏禾得把总闸室的钥匙交出去。",
+  "choices": [
+    {
+      "label": "交给联邦电业局，拍卖远售时段",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_auction"
+      ],
+      "story_log": "拍卖槌落下，外港报出了创纪录的电价。苏禾将总闸室交给了电业局。"
+    },
+    {
+      "label": "交给沿岸各镇，按户分配盈余",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 7
+          }
+        }
+      ],
+      "set_flags": [
+        "works_towns"
+      ],
+      "story_log": "镇长们把钥匙一把把挂回铁环。晚潮过后，家家窗下都有抄表员。"
+    },
+    {
+      "label": "两岸各持一把钥匙，轮流调度",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
+      ],
+      "set_flags": [
+        "works_joint"
+      ],
+      "story_log": "余岚和苏禾在同一张海图上签字。从此每次拉闸，两岸都得有人应答。",
+      "requires_flags": [
+        "works_reverse"
+      ],
+      "lock_reason": "需在第51回合向新港借机抢修"
+    },
+    {
+      "label": "把接线图交给各镇的值班电工",
+      "requires_flags": [
+        "story_demonstrated",
+        "archive_ferry"
+      ],
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "set_flags": [
+        "story_public_record"
+      ],
+      "story_log": "苏禾把接线图钉在阅览室的玻璃下，背面留给下一班电工改。"
+    }
+  ]
+}

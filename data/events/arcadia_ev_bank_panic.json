@@ -2,11 +2,11 @@
   "id": "arcadia_ev_bank_panic",
   "title": "恐慌蔓延·银行倒闭潮",
   "act": "第二幕 · 危机骤临",
-  "description": "储户蜂拥提现，多家银行濒临倒闭。",
+  "description": "白鹭湾储蓄行门外，队伍从码头排到了食堂。经理摊开账簿，库里的现银只够付到今天中午。余岚排在最后，她替全船人来取这个月的工钱。",
   "choices": [
     {
       "label": "紧急注资救助银行",
-      "description": "支付预算，阻止恐慌扩散。",
+      "description": "请经理留在柜台前。",
       "effects": [
         { "kind": "gain_budget", "params": { "amount": -8 } },
         { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 3 } },
@@ -14,11 +14,11 @@
       ],
       "set_flags": ["story_saved_banks"],
       "followup_events": [{ "event": "arcadia_ev_depositor_relief", "delay": 4 }],
-      "story_log": "财政紧急注资托住银行柜台，避免了储户挤兑失控。"
+      "story_log": "运钞车从后巷进了银行。天黑前，经理把「暂停兑付」的木牌收回柜台下。"
     },
     {
-      "label": "放任银行倒闭",
-      "description": "不支付救助资金，但引发全面恐慌。",
+      "label": "让银行停业清算",
+      "description": "请清算员接管金库。",
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -14 } },
         { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -6, "percent": true } },
@@ -26,7 +26,7 @@
       ],
       "set_flags": ["story_banks_failed"],
       "followup_events": [{ "event": "arcadia_ev_depositor_anger", "delay": 4 }],
-      "story_log": "内阁拒绝动用财政救市，大批储户陷入漫长清算与焦虑。"
+      "story_log": "经理交出了钥匙。余岚让水手们在存折上写好住址，等清算员来信。"
     }
   ]
 }

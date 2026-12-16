@@ -3,10 +3,10 @@
     "title":  "银行挤兑",
     "min_turn":  17,
     "cooldown":  8,
-    "description":  "恐慌情绪在街巷间蔓延，储户排起长队要求兑付全部存款。",
+    "description":  "银行刚开门，队尾已经排到了码头。一个老人托人捎话给柜员，他昨天来过，今天还算不算排在前头？",
     "choices":  [
                     {
-                        "label":  "提供公共担保",
+                        "label":  "由联邦为存款作保",
                         "effects":  [
                                         {
                                             "kind":  "gain_budget",
@@ -24,7 +24,7 @@
                                     ]
                     },
                     {
-                        "label":  "听任市场自行出清",
+                        "label":  "交由各行自行兑付",
                         "effects":  [
                                         {
                                             "kind":  "adjust_indicator",

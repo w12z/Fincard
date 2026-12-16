@@ -1,0 +1,93 @@
+{
+  "id": "after_construction_boom_3",
+  "title": "停电的四十分钟",
+  "act": "第六幕 · 跨海电网",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "热浪中，港区跳闸四十分钟。铝厂按合同索赔，鱼市却把一筐坏鱼抬进了听证厅。苏禾指着配电图问，下一次负荷过高，究竟该先拉哪道闸？",
+  "choices": [
+    {
+      "label": "保住出口合同，给鱼商补偿券",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1.2
+          }
+        }
+      ],
+      "set_flags": [
+        "works_furnace"
+      ],
+      "story_log": "铝厂的炉子没有熄火。鱼商把补偿券贴在了涨价牌的背面。"
+    },
+    {
+      "label": "保住冷库，钢厂错峰停炉",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1.5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_ice"
+      ],
+      "story_log": "钢厂让出晚班电力，码头重新按箱卖鱼。"
+    },
+    {
+      "label": "按沿岸保留条款，向铝厂收取调峰费",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_tariff"
+      ],
+      "story_log": "听证员念出保留条款，鱼市头一次拿到了铝厂开出的支票。",
+      "requires_flags": [
+        "works_shore"
+      ],
+      "lock_reason": "需在第41回合保留沿岸电量"
+    }
+  ]
+}

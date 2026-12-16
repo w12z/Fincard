@@ -2,7 +2,7 @@
   "id": "policy_procedural_motion",
   "display_name": "程序动议",
   "rarity": "common",
-  "description": "通过议会程序性动议打破僵局，为接下来的法案争取支持。",
+  "description": "议长的木槌已经举了起来。最后一排有人起身，翻开议事规则里折了角的那一页。",
   "card_type": "policy",
   "cost": 2,
   "political_cost": 0,

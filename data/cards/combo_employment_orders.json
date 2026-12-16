@@ -1,0 +1,13 @@
+{
+  "id": "combo_employment_orders",
+  "display_name": "街坊团购",
+  "description": "搪瓷厂的门卫接过订货单，翻到背面，密密麻麻全是街坊的签名。",
+  "card_type": "investment",
+  "rarity": "legendary",
+  "cost": 3,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.2, "duration": 3, "scale_by": "relief_plays", "per_unit": 0.55, "cap": 1.65, "source": "街坊团购"}},
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 3}}
+  ]
+}

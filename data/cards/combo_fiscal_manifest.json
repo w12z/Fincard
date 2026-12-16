@@ -1,0 +1,13 @@
+{
+  "id": "combo_fiscal_manifest",
+  "display_name": "蓝单贴现",
+  "description": "货船尚在雾里，印着蓝鹭的提货单已经过了三家钱庄。",
+  "card_type": "policy",
+  "rarity": "common",
+  "cost": 0,
+  "political_cost": 0,
+  "effects": [
+    {"kind": "gain_budget", "params": {"amount": 2}},
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -1}}
+  ]
+}

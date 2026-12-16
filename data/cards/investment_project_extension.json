@@ -1,11 +1,10 @@
 {
   "id": "investment_project_extension",
   "display_name": "重点项目续建",
-  "description": "在原有工程队伍与施工设备基础上追加配套工段，让在建项目不必推倒重来即可延续产出。",
+  "description": "开春后，工人们从桥墩上刮掉一层河泥，露出去年入冬前画的那道线。",
   "card_type": "investment",
   "rarity": "rare",
-  "art_id": "starter_infrastructure",
-  "cost": 3,
+  "cost": 2,
   "political_cost": 1,
   "effects": [
     {
@@ -14,7 +13,8 @@
         "scope": "coefficient",
         "target": "gdp_auto",
         "positive_only": true,
-        "amount": 1
+        "amount": 1,
+        "extension_cap": 2
       }
     },
     {

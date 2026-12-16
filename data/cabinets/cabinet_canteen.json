@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_canteen",
+  "display_name": "玛塔",
+  "rarity": "common",
+  "specialty": "工地配餐",
+  "rule_text": "每回合首张直接改善就业或信心的牌让你抽1张，信心 +2。含自动出牌。",
+  "ability": {
+    "on": "relief",
+    "grant": {
+      "draw": 1,
+      "confidence": 2
+    }
+  }
+}

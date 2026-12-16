@@ -83,6 +83,15 @@ static func batches(events: Array, sim: Simulation, labels: Dictionary) -> Array
 			sources[origin if origin > 0 else "%s:%s" % [p["scope"], p["target"]]] = true
 		if event.kind == Event.Kind.INDICATOR_CHANGED and is_zero_approx(p["delta"]):
 			continue
+		# A full combo is earned by this specific resolved payout. The current
+		# HUD meter can already include subsequent automatic plays.
+		if p.get("indicator") == &"gdp" and p.has("scale_by") and float(p.get("delta", 0)) > 0:
+			var card: CardDef = sim.card_db[plays[owner].card_id]
+			for effect in card.effects:
+				if effect.params.get("target") == "gdp" and effect.params.get("scale_by") == p.scale_by and effect.params.has("cap"):
+					if float(p.delta) >= float(effect.params.cap):
+						plays[owner]["capped"] = true
+					break
 		if p.get("scale_by") == "confidence_tiers":
 			sources["indicator:confidence"] = true
 		for source: int in p.get("source_orders", []):
@@ -208,7 +217,11 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 func _pulse(target: Control, color: Color, cue: Dictionary = {}) -> void:
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
-	SfxAudio.play(self, &"effect_arrive")
+	if not cue.get("compact", false):
+		if not cue.get("linked", false):
+			SfxAudio.play(self, &"effect_arrive")
+		elif cue.get("key") == "indicator:gdp" and str(cue.get("text", "")).begins_with("+"):
+			SfxAudio.play(self, &"payout")
 	var pulse := Panel.new()
 	pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()

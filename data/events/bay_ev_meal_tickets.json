@@ -1,0 +1,27 @@
+{
+  "id": "bay_ev_meal_tickets",
+  "title": "饭票上的另一枚章",
+  "act": "白鹭湾 · 食堂回信",
+  "requires_flags": ["story_partner_employment"],
+  "description": "一班从对岸来的水手拿着蓝单副联，在食堂门口排到打烊。船东说工资已经随货结清。厨娘翻开账本，问林澄能不能替他们签个字。",
+  "choices": [
+    {
+      "label": "签两岸饭票互认协议，先付欠薪",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+      ],
+      "set_flags": ["story_bay_shared"],
+      "story_log": "食堂把两岸水手写进同一本账。夜班有了热饭，渡船也加开一趟。"
+    },
+    {
+      "label": "由船东补发，工会出面交涉",
+      "effects": [
+        { "kind": "gain_political_capital", "params": { "amount": 2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -1 } }
+      ],
+      "story_log": "工会取得了谈判席位。饭票兑付前，水手们又等了两个夜班。"
+    }
+  ]
+}

@@ -62,7 +62,7 @@ func _test_comparison() -> void:
 	var confidence_driver := false
 	for driver: Dictionary in change["drivers"]:
 		if driver["name"] == "当前信心":
-			confidence_driver = is_equal_approx(driver["delta"], 10)
+			confidence_driver = is_equal_approx(driver["delta"], 14)
 	_expect(confidence_driver, "Immediate double-play effect is included without double-attributing follow-up changes")
 	sim = _prepare()
 	before = ForecastChange.capture(sim)
@@ -155,7 +155,9 @@ func _test_ui() -> void:
 	await _settle(ui)
 	_expect(ui._calculation_map.get_child_count() == 1, "No separate four-indicator shortcut row remains beneath the forecast")
 	var preview := ui._calculation_map.open_button
-	_expect(preview is DependencyThumbnail and preview.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x, "Live graph preview sits on the right side of the played-card area")
+	_expect(preview is DependencyThumbnail and preview.get_global_rect().end.x <= ui._decree_board.global_position.x, "The live graph fits in the left column")
+	_expect(preview.global_position.y >= ui._growth_bar.get_global_rect().end.y, "Growth transmission sits below the indicators and their drivers")
+	_check_table_space(ui)
 	_expect(root.get_visible_rect().encloses(preview.get_global_rect()) and preview.size.x <= 310 and preview.node_rects.size() >= 5, "Thumbnail is compact, visible, and actually draws a small relationship graph")
 	var thumbnail_point := preview.get_global_rect().get_center()
 	for pressed in [true, false]:
@@ -301,11 +303,25 @@ func _test_ui() -> void:
 	ui._sidebar_button.button_pressed = true
 	await _settle(ui)
 	_expect(root.get_visible_rect().encloses(preview.get_global_rect()) and ui._played_table.get_parent().size.x >= CardTable.CARD_SIZE.x, "Narrow layout with the log open keeps thumbnail and a playable card table visible")
-	_expect(preview.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x and not preview.get_global_rect().intersects(ui._hand_scroll.get_global_rect()), "Thumbnail stays to the right without covering the table or hand")
+	_expect(preview.get_global_rect().end.x <= ui._decree_board.global_position.x and not preview.get_global_rect().intersects(ui._hand_scroll.get_global_rect()), "The sidebar thumbnail stays clear of the hand and table")
+	_check_table_space(ui)
 	await _capture("fincard-thumbnail-compact.png")
+	ui._goal_button.button_pressed = true
+	await _settle(ui)
+	var sidebar := ui.find_child("EconomySidebar", true, false) as ScrollContainer
+	_expect(sidebar.get_global_rect().encloses(ui._goal_section.get_global_rect()), "Expanding goals reveals them even below the chart")
+	ui._goal_button.button_pressed = false
 	root.size = original_size
 	ui.free()
 	await process_frame
+
+
+func _check_table_space(ui: GameUI) -> void:
+	var board := ui._decree_board.get_global_rect()
+	var plot := ui._gdp_timeline.get_global_rect()
+	_expect(is_equal_approx(board.position.x, plot.position.x) and is_equal_approx(board.size.x, plot.size.x), "Chart spans the entire board")
+	_expect(board.end.y + 6 <= plot.position.y and plot.end.y < ui._hand_scroll.global_position.y, "Board, timeline and hand have independent, separated rows")
+	_expect(plot.size.x >= 1000 and plot.size.y >= 90, "The growth curve retains a legible drawing area")
 
 
 func _run() -> void:

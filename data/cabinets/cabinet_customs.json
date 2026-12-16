@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_customs",
+  "display_name": "塔恩",
+  "rarity": "common",
+  "specialty": "关税减免",
+  "rule_text": "每回合首次在投资后紧接着打出政策，获得1政治点，通胀 -0.7个百分点。含自动出牌。",
+  "ability": {
+    "on": "policy_after_investment",
+    "grant": {
+      "political_capital": 1,
+      "inflation": -0.7
+    }
+  }
+}

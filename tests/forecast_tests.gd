@@ -44,9 +44,15 @@ func _assert_prediction(sim: Simulation) -> void:
 		_expect(sim.state.modifiers[i].remaining_turns == durations[i], "Forecast must not consume live modifier duration")
 	_expect(next.indicators == repeated.indicators and next.budget == repeated.budget, "Repeated previews must be stable")
 	sim.apply_command(Command.end_turn())
-	# Match the forecast's no-new-reward assumption at the annual boundary.
+	if sim.state.pending_event in [&"arcadia_ev_review_boom", &"arcadia_ev_review_reform"]:
+		_expect(sim.state.flags.has("arc_boom") == next.flags.has("arc_boom"), "Forecast matches the review without consuming the real announcement")
+		sim.apply_command(Command.resolve_event(-1))
+	# A periodic reward precedes the annual meeting on year boundaries.
+	if not sim.state.pending_rewards.is_empty() and sim.state.pending_rewards[0].get("turn_reward", false):
+		sim.apply_command(Command.choose_reward([]))
 	if not sim.state.pending_rewards.is_empty():
 		sim.apply_command(Command.choose_reward([]))
+	_expect(next.turn == sim.state.turn and next.year == sim.state.year, "Actual play reaches the forecast turn and fiscal year")
 	for id in sim.economy.indicator_ids + sim.economy.derived_ids:
 		_expect(is_equal_approx(sim.economy.value(next, id), sim.economy.value(sim.state, id)), "Forecast must match actual next-turn effective value: %s" % id)
 	_expect(next.budget == sim.state.budget and next.political_capital == sim.state.political_capital, "Forecast includes actual per-turn and annual resource transitions")
@@ -81,15 +87,17 @@ func _test_forecast() -> void:
 	_expect(sim.state.pending_event == &"arcadia_ev_bank_panic" and sim.forecast_next_turn() == null, "Forecast waits for unresolved events, without guessing choices")
 	sim = _prepare()
 	sim.state.turn = 40
+	sim.state.flags.recovery_route = &"construction"
 	sim.state.turn_in_year = 8
 	sim.state.year = 5
 	_assert_prediction(sim)
 	sim = _prepare()
-	sim.state.turn = 25
-	sim.state.turn_in_year = 1
-	sim.state.year = 4
-	sim.state.indicators[&"gdp"] = 250
+	sim.state.turn = 35
+	sim.state.turn_in_year = 3
+	sim.state.year = 5
+	sim.state.indicators[&"gdp"] = 350
 	_assert_prediction(sim)
+	_expect(sim.state.run_status == GameState.RunStatus.RUNNING, "A good result at the charter cannot skip the review")
 	sim = _prepare()
 	sim.state.indicators[&"confidence"] = 0
 	_assert_prediction(sim)
@@ -141,6 +149,12 @@ func _test_ui() -> void:
 	ui.setup(controller, &"arcadia")
 	_expect(not ui._sidebar.visible and not ui._sidebar_button.button_pressed, "Sidebar starts hidden")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
+	var parameter_button := ui.find_child("ForecastDetails", true, false) as Button
+	_expect(parameter_button != null and not ui._formula_details.visible, "Forecast details start collapsed with a formula toggle")
+	if parameter_button != null:
+		parameter_button.button_pressed = true
 	await _settle()
 	var closed_width: float = ui._played_table.get_parent().size.x
 	await _capture("fincard-forecast-collapsed.png")
@@ -184,23 +198,17 @@ func _test_ui() -> void:
 		forecast_scroll = ancestor
 	_expect(forecast_scroll != null and forecast_scroll.size.y > 150 and forecast_scroll.get_global_rect().intersects(ui._forecast.get_global_rect()), "Forecast text must have a nonzero visible scroll viewport")
 	await _capture("fincard-forecast-expanded.png")
-	var parameter_button: Button = null
-	for child in ui._parameters.get_parent().get_children():
-		if child is Button:
-			parameter_button = child
-	_expect(parameter_button != null, "Forecast section exposes its formula toggle")
-	if parameter_button != null:
-		parameter_button.button_pressed = true
-	await _settle()
 	if forecast_scroll != null:
 		forecast_scroll.scroll_vertical = int(forecast_scroll.get_v_scroll_bar().max_value)
 	await _settle()
-	_expect(ui._parameters.is_visible_in_tree() and "指标上下限" in ui._parameters.text, "Rules and numeric bounds are accessible in the sidebar")
+	_expect(ui._parameters.is_visible_in_tree() and "指标上下限" in ui._parameters.text, "Rules and numeric bounds are accessible in forecast details")
 	_expect(forecast_scroll != null and forecast_scroll.get_global_rect().intersects(ui._parameters.get_global_rect()), "Expanded parameter list is reachable by scrolling")
 	await _capture("fincard-forecast-parameters.png")
 	root.size = original_size
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _run() -> void:

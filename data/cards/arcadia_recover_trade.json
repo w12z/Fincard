@@ -2,7 +2,7 @@
   "rarity": "rare",
   "id": "arcadia_recover_trade",
   "display_name": "互惠贸易协定",
-  "description": "与贸易伙伴协商互惠条款，开放出口市场。",
+  "description": "两岸代表各带来一张不肯退让的清单。午饭后，有人把两张纸并在一起，先划掉了盐。",
   "card_type": "policy",
   "once_per_run": true,
   "cost": 3,
@@ -14,7 +14,7 @@
         "scope": "coefficient",
         "target": "gdp_auto",
         "op": "add",
-        "value": 0.2,
+        "value": 0.3,
         "duration": -1,
         "source": "互惠贸易协定"
       }

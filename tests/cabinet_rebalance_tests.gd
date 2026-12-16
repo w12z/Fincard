@@ -43,6 +43,13 @@ func _automatic_ids(events: Array[Event]) -> Array[StringName]:
 	return ids
 
 
+func _finish_partnership(sim: Simulation) -> void:
+	_expect(sim.state.pending_event == &"bay_ev_partners", "Turn three offers the partnership after automatic plays")
+	sim.apply_command(Command.resolve_event(0))
+	sim.apply_command(Command.choose_reward([0]))
+	_expect(sim.state.pending_event == &"" and sim.state.pending_rewards.is_empty(), "Partnership resumes the same turn")
+
+
 func _grant(sim: Simulation, id: StringName) -> Modifier:
 	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {
 		"scope": "special", "target": id, "duration": -1,
@@ -58,13 +65,14 @@ func _test_existing_cabinets() -> void:
 	var confidence := sim.economy.value(sim.state, &"confidence")
 	sim._appoint_cabinet(&"arcadia_cab_braintrust")
 	_expect(sim.rarity_weight(&"rare") == 5 and sim.rarity_weight(&"common") == 5 and sim.rarity_weight(&"legendary") == 1, "Celine adds exactly three rare weight")
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.1) and sim.economy.value(sim.state, &"confidence") == confidence + 2, "Celine retains her growth and appointment confidence effects")
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.2) and sim.economy.value(sim.state, &"confidence") == confidence + 5, "Celine grants growth and appointment confidence")
 	sim = _prepare()
 	var baseline := sim.forecast_next_turn()
 	sim._appoint_cabinet(&"arcadia_cab_labor")
 	var forecast := sim.forecast_next_turn()
-	_expect(is_equal_approx(float(forecast.indicators[&"unemployment"]), float(baseline.indicators[&"unemployment"])), "Vera no longer changes unemployment")
-	_expect(is_equal_approx(float(forecast.indicators[&"confidence"]), float(baseline.indicators[&"confidence"]) + 1), "Vera grants one confidence after settlement")
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"natural_unemployment"), 5.5), "Vera lowers natural unemployment by half a point")
+	_expect(is_equal_approx(float(forecast.indicators[&"unemployment"]), float(baseline.indicators[&"unemployment"]) - 0.5 / 10.0), "Unemployment moves towards Vera's lower target")
+	_expect(is_equal_approx(float(forecast.indicators[&"confidence"]), float(baseline.indicators[&"confidence"]) + 1 - 0.5 / 5.0), "Vera grants one confidence after the wider employment gap is charged")
 	sim.apply_command(Command.end_turn())
 	_expect(sim.state.indicators == forecast.indicators, "Vera's actual settlement matches forecast")
 	sim = _prepare()
@@ -82,6 +90,7 @@ func _test_existing_cabinets() -> void:
 		sim.apply_command(Command.end_turn())
 		_expect(sim.state.budget == budget + 1 and sim.state.political_capital == sim.political_capital_per_turn() + 1, "Irene and Marlo grant one resource on each turn start")
 		_expect(sim.state.budget == forecast.budget and sim.state.political_capital == forecast.political_capital, "Per-turn resource grants match forecast")
+	_finish_partnership(sim)
 	sim.state.turn = 8
 	sim.state.turn_in_year = 8
 	sim.state.budget = 10
@@ -115,7 +124,7 @@ func _test_first_card_discount() -> void:
 	costs = sim.card_costs(&"starter_infrastructure")
 	_expect(costs["budget"] == 3 and costs["political"] == 0, "Finn stacks safely with first-card political waiver")
 	sim._resolve_played_card(&"starter_small_business", true)
-	_expect(sim.card_costs(&"starter_infrastructure")["budget"] == 4, "An automatic first play occupies the first-card slot")
+	_expect(sim.card_costs(&"starter_infrastructure")["budget"] == 3, "Automatic plays preserve Finn's first manual card discount")
 
 
 func _test_last_card_replay() -> void:
@@ -134,10 +143,11 @@ func _test_last_card_replay() -> void:
 	_expect(forecast.cards_played_this_turn == 1 and forecast.played_cards_this_turn == [&"policy_procedural_motion"], "Forecast replays the last card, not the first")
 	events = sim.apply_command(Command.end_turn())
 	_expect(_automatic_ids(events) == [&"policy_procedural_motion"], "Next turn emits exactly one automatic last-card play")
-	_expect(sim.state.budget == budget and sim.state.political_capital == sim.political_capital_per_turn() + 1, "Last-card play is free and still resolves the policy's political gain")
+	_expect(sim.state.budget == budget and sim.state.political_capital == sim.political_capital_per_turn() + 2, "Last-card play is free and still resolves the policy's political gain")
 	_expect(sim.state.cards_played_this_turn == 1 and sim.state.flags["policies_played_this_turn"] == 1 and sim.state.flags["political_policies_played_this_turn"] == 1, "Automatic last-card play advances all applicable counters")
 	_expect(sim.state.deck.size() + sim.state.hand.size() + sim.state.discard.size() == copies and not modifier.data.has("queued_card"), "Replay consumes its queue once and adds no card copies")
 	_expect(sim.state.budget == forecast.budget and sim.state.political_capital == forecast.political_capital and sim.state.hand == forecast.hand, "Real next turn matches forecast resources and piles")
+	_finish_partnership(sim)
 	events = sim.apply_command(Command.end_turn())
 	_expect(_automatic_ids(events) == [&"policy_procedural_motion"], "An automatic-only turn still has a last played card, replayed once next turn")
 
@@ -180,7 +190,7 @@ func _test_replay_triggers_and_rewards() -> void:
 	while not sim.state.pending_rewards.is_empty():
 		automatic.append_array(_automatic_ids(sim.apply_command(Command.choose_reward([]))))
 	_expect(sim.state.turn == 9 and automatic == [&"starter_efficiency"], "Even a one-time reform can be automatically played once across the year boundary")
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.1), "Automatic reform resolves its effect without paying again")
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.2), "Automatic reform resolves its effect without paying again")
 	_expect(not sim.state.hand.has(&"starter_efficiency") and not sim.state.deck.has(&"starter_efficiency") and not sim.state.discard.has(&"starter_efficiency"), "Automatic reform does not recreate its removed card")
 
 

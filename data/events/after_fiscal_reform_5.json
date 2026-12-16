@@ -1,0 +1,85 @@
+{
+  "id": "after_fiscal_reform_5",
+  "title": "剪刀又回到柜台",
+  "act": "第七幕 · 旧债新约",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "第一笔盈余送到了邮局。杂货铺老板仍排在队首，身后是当年没领到息票的船员。郁青把剪刀放在柜台中央。这回，等着决定的是钱该留下来做什么。",
+  "choices": [
+    {
+      "label": "逐户补发欠息，把旧簿还给主人",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 8
+          }
+        }
+      ],
+      "story_log": "郁青剪下了那张迟到的息票。老人把空下来的位置留给了孙女。",
+      "set_flags": [
+        "fiscal_repaid"
+      ],
+      "requires_flags": [
+        "fiscal_one_vote"
+      ],
+      "lock_reason": "须让船员取得分户表决权"
+    },
+    {
+      "label": "以新股抵息，添置第二条生产线",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 4,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.6
+          }
+        }
+      ],
+      "story_log": "船厂和搪瓷厂互换了第一批股份，扩建图纸上压着一把旧剪刀。",
+      "set_flags": [
+        "fiscal_reinvest"
+      ]
+    },
+    {
+      "label": "暂缓分红，设立欠薪准备金",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -0.5
+          }
+        }
+      ],
+      "story_log": "下一次停炉时，留在邮局的钱足够先发两周工钱。",
+      "set_flags": [
+        "fiscal_wage_fund"
+      ]
+    }
+  ]
+}

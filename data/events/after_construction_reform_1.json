@@ -1,0 +1,79 @@
+{
+  "id": "after_construction_reform_1",
+  "title": "封条贴上了总闸",
+  "act": "第六幕 · 旧港重组",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "工程总局欠了三个月工钱。债主给老码头贴上封条，电工苏禾却还得每天去摇一次排水泵。今晚退潮之前，议会得决定由谁接下这笔债。",
+  "choices": [
+    {
+      "label": "拆分总局，各工段由工人合作社承接",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_reform_section"
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "fiscal",
+            "target": "annual_income",
+            "value": -3,
+            "duration": -1,
+            "source": "工段清偿金"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 8
+          }
+        }
+      ],
+      "set_flags": [
+        "works_coop"
+      ],
+      "story_log": "工人收下各段图纸，推选苏禾保管总闸钥匙。联邦承诺从明年起分担清偿费用。"
+    },
+    {
+      "label": "拍卖经营权，让承租人承担旧债",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_reform_section"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 7
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.8
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
+      ],
+      "set_flags": [
+        "works_lease"
+      ],
+      "story_log": "仓栈主垫付了一部分欠薪。码头挂出了新的过路费表。"
+    }
+  ]
+}

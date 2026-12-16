@@ -1,0 +1,27 @@
+{
+  "id": "after_fiscal_boom_counter",
+  "display_name": "通宵票房",
+  "description": "最后一班渡轮靠岸时，报务员才给夜窗换上新灯芯。",
+  "card_type": "policy",
+  "rarity": "special",
+  "cost": 2,
+  "political_cost": 0,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "draw_cards",
+      "params": {
+        "count": 2
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 3
+      }
+    }
+  ]
+}

@@ -1,7 +1,21 @@
 {
   "rarity": "rare",
-  "id": "example_cabinet", "display_name": "艾琳",
-  "description": "每回合开始时预算 +1。",
+  "id": "example_cabinet",
+  "display_name": "艾琳",
+  "rule_text": "每回合开始时获得1预算。",
   "modifiers": [],
-  "triggers": [ { "on": "turn_started", "effects": [ { "kind": "gain_budget", "params": { "amount": 1 } } ] } ]
+  "triggers": [
+    {
+      "on": "turn_started",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 1
+          }
+        }
+      ]
+    }
+  ],
+  "specialty": "港务拨款"
 }

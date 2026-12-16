@@ -9,8 +9,17 @@ const SOUNDS := {
 	&"ui_click": "res://assets/audio/sfx/ui_click.wav",
 	&"card_play": "res://assets/audio/sfx/card_play.wav",
 	&"effect_arrive": "res://assets/audio/sfx/effect_arrive.wav",
-	&"chain_tick": "res://assets/audio/sfx/effect_arrive.wav",
-	&"chain_hit": "res://assets/audio/sfx/turn_settle.wav",
+	&"card_land": "res://assets/audio/sfx/card_land.wav",
+	&"card_deal": "res://assets/audio/sfx/card_deal.wav",
+	&"card_replay": "res://assets/audio/sfx/card_replay.wav",
+	&"chain_tick": "res://assets/audio/sfx/chain_tick.wav",
+	&"chain_lift": "res://assets/audio/sfx/chain_lift.wav",
+	&"chain_hit": "res://assets/audio/sfx/chain_hit.wav",
+	&"chain_burst": "res://assets/audio/sfx/chain_burst.wav",
+	&"chain_launch": "res://assets/audio/sfx/chain_launch.wav",
+	&"chain_payday": "res://assets/audio/sfx/chain_payday.wav",
+	&"chain_clearing": "res://assets/audio/sfx/chain_clearing.wav",
+	&"payout": "res://assets/audio/sfx/payout.wav",
 	&"turn_settle": "res://assets/audio/sfx/turn_settle.wav",
 	&"reward_gain": "res://assets/audio/sfx/reward_gain.wav",
 	&"event_alert": "res://assets/audio/sfx/event_alert.wav",
@@ -18,10 +27,20 @@ const SOUNDS := {
 	&"defeat": "res://assets/audio/sfx/defeat.wav",
 }
 const COOLDOWN_MS := {&"ui_click": 60, &"card_play": 65, &"effect_arrive": 280,
-	&"chain_tick": 65, &"chain_hit": 160,
+	&"card_land": 85, &"card_deal": 145, &"card_replay": 95,
+	&"chain_tick": 40, &"chain_lift": 280, &"chain_hit": 150, &"chain_burst": 220,
+	&"chain_launch": 210, &"chain_payday": 210, &"chain_clearing": 210, &"payout": 240,
 	&"turn_settle": 200, &"reward_gain": 140, &"event_alert": 450,
 	&"victory": 1200, &"defeat": 1200}
 const CHANNELS := 6
+# When a rapid repeat fills all voices, retire a quiet transient before a payoff.
+const PRIORITY := {
+	&"ui_click": 0, &"card_deal": 0, &"effect_arrive": 0,
+	&"chain_tick": 1, &"chain_lift": 1, &"card_land": 1,
+	&"chain_hit": 3, &"chain_burst": 3, &"chain_launch": 4,
+	&"chain_payday": 4, &"chain_clearing": 4, &"event_alert": 5,
+	&"defeat": 6, &"victory": 6,
+}
 const SETTINGS_PATH := "user://audio.cfg"
 const SERVICE_META := &"_fincard_sfx_service"
 
@@ -62,10 +81,10 @@ func _attach(root_ref: WeakRef) -> void:
 	root.add_child(self)
 
 
-static func play(context: Node, id: StringName, pitch: float = 1.0) -> void:
+static func play(context: Node, id: StringName, pitch: float = 1.0, gain: float = 1.0) -> void:
 	var audio := ensure(context)
 	if audio != null:
-		audio.play_sound(id, true, pitch)
+		audio.play_sound(id, true, pitch, gain)
 
 
 static func play_events(context: Node, events: Array) -> void:
@@ -145,7 +164,7 @@ func _click_after_action(frame: int) -> void:
 		play_sound(&"ui_click", false)
 
 
-func play_sound(id: StringName, semantic: bool = true, pitch: float = 1.0) -> bool:
+func play_sound(id: StringName, semantic: bool = true, pitch: float = 1.0, gain: float = 1.0) -> bool:
 	if not _streams.has(id) or _streams[id] == null:
 		return false
 	if semantic:
@@ -156,21 +175,26 @@ func play_sound(id: StringName, semantic: bool = true, pitch: float = 1.0) -> bo
 	if now - int(_last_played.get(id, -100000)) < int(COOLDOWN_MS.get(id, 100)):
 		return false
 	var free: AudioStreamPlayer
+	var priority := int(PRIORITY.get(id, 2))
+	var lowest := priority
 	for player in _players:
 		if not player.playing:
 			free = player
 			break
-	# Drop tiny notifications instead of accumulating a noisy playback backlog.
+		var active := int(player.get_meta("priority", 2))
+		if priority >= 3 and active < lowest:
+			lowest = active
+			free = player
 	if free == null:
-		if id not in [&"victory", &"defeat", &"event_alert"]:
-			return false
-		free = _players[0]
+		return false
+	free.set_meta("priority", priority)
+	free.set_meta("gain", gain)
 	if id in [&"victory", &"defeat"]:
 		for player in _players:
 			player.stop()
 	free.stream = _streams[id]
 	free.pitch_scale = pitch
-	free.volume_db = linear_to_db(maxf(volume, 0.0001))
+	free.volume_db = linear_to_db(maxf(volume * gain, 0.0001))
 	free.play()
 	_last_played[id] = now
 	sound_played.emit(id)
@@ -189,7 +213,7 @@ func set_volume(value: float, persist: bool = true) -> void:
 
 func _update_settings(persist: bool = true) -> void:
 	for player in _players:
-		player.volume_db = linear_to_db(maxf(volume, 0.0001))
+		player.volume_db = linear_to_db(maxf(volume * float(player.get_meta("gain", 1.0)), 0.0001))
 		if muted or volume <= 0.0:
 			player.stop()
 	if persist:

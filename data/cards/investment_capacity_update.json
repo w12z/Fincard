@@ -2,7 +2,7 @@
   "id": "investment_capacity_update",
   "display_name": "产能更新",
   "rarity": "common",
-  "description": "汰换老旧机床以提升远期产能，但短期阵痛让市场心生疑虑。",
+  "description": "拆走旧车床那天，老师傅从机座底下摸出一枚硬币。那是他进厂头一天掉的。",
   "card_type": "investment",
   "cost": 3,
   "political_cost": 1,

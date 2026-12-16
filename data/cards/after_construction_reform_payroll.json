@@ -1,0 +1,31 @@
+{
+  "id": "after_construction_reform_payroll",
+  "display_name": "工钱抵债券",
+  "description": "房东把那张欠薪凭条翻来覆去看了几遍，终于把铺门钥匙放进苏禾掌心。",
+  "card_type": "policy",
+  "rarity": "special",
+  "cost": 2,
+  "political_cost": 1,
+  "recovery_route": "construction",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "amount": 0,
+        "scale_by": "active_growth_mods",
+        "per_unit": 4,
+        "cap": 12,
+        "target": "gdp"
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -1.5
+      }
+    }
+  ]
+}

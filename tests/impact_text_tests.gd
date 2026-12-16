@@ -64,7 +64,7 @@ func _run() -> void:
 		var fee: Label = button.find_child("BudgetAmount", true, false).get_node("Amount")
 		_expect(fee.get_theme_font("font") == ImpactText.NUMBER_FONT and fee.get_theme_color("font_color") == ImpactText.GOLD, "Card costs share gold bold numeric styling")
 	var captured := EffectFeedback.capture(ui._hand_box.get_child(0))
-	_expect(captured["tokens"].size() == 1 and captured["tokens"][0]["text"] == "+5", "Number-flight origins still work with rich effect text")
+	_expect(captured["tokens"].size() == 1 and captured["tokens"][0]["text"] == "+7", "Number-flight origins still work with rich effect text")
 	_expect(ui._forecast.text.contains("[color=#%s]" % UiTheme.POSITIVE.to_html(false)), "Forecast green/red cues are preserved, not all replaced with gold")
 	await _capture("fincard-gold-card-values.png")
 	var definition: EconomyEventDef = main.controller.events[&"arcadia_ev_bank_panic"]

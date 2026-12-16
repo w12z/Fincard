@@ -1,0 +1,16 @@
+{
+  "id": "after_employment_boom_dividend",
+  "display_name": "工人分红券",
+  "description": "发薪日的下午，林澄看见一个老钳工拿分红买走了橱窗里的小提琴。",
+  "card_type": "policy",
+  "rarity": "special",
+  "recovery_route": "employment",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 0, "scale_by": "confidence_tiers", "per_unit": 2.5, "cap": 12.5}},
+    {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.6}}
+  ]
+}

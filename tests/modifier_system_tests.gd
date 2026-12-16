@@ -84,7 +84,7 @@ func _test_aid_replay() -> void:
 	var confidence := float(sim.state.indicators[&"confidence"])
 	var budget := sim.state.budget
 	_play(sim, &"arcadia_relief_dole")
-	_expect(sim.state.indicators[&"confidence"] == confidence + 10 and sim.state.budget == budget - 2, "Replay plays twice but pays only once")
+	_expect(sim.state.indicators[&"confidence"] == confidence + 14 and sim.state.budget == budget - 2, "Replay plays twice but pays only once")
 	_expect(StatusRules.find_modifier(sim.state, &"replay") == null and sim.state.cards_played_this_turn == 2 and sim.state.played_cards_this_turn.size() == 2, "Replay consumes its modifier and counts the free second play")
 	sim.apply_command(Command.use_aid(&"arcadia_aid_fireside"))
 	_expect(StatusRules.find_modifier(sim.state, &"replay") == null, "A second aid in the same turn does not grant another replay")
@@ -112,11 +112,13 @@ func _test_types_and_cross_turn_counter() -> void:
 	var sim := _prepare()
 	_grant(sim, &"rotation_execution", true)
 	_play(sim, &"starter_small_business")
+	_expect(sim.state.political_capital == 19, "An investment alone does not trigger rotation")
 	_play(sim, &"arcadia_policy_bond_yield")
+	_expect(sim.state.political_capital == 19, "An investment and a policy refund one point immediately")
 	_play(sim, &"arcadia_reform_austerity")
-	_expect(sim.state.political_capital == 18, "Playing all three types refunds two points once")
+	_expect(sim.state.political_capital == 17, "A second policy does not trigger another refund")
 	_play(sim, &"arcadia_reform_austerity")
-	_expect(sim.state.political_capital == 16, "The all-types refund cannot retrigger in the same turn")
+	_expect(sim.state.political_capital == 15, "The rotation refund cannot retrigger in the same turn")
 	sim = _prepare()
 	var counter := _grant(sim, &"investment_research", true)
 	for i in 2:
@@ -124,12 +126,14 @@ func _test_types_and_cross_turn_counter() -> void:
 	_expect(counter.data.get("progress") == 2, "Investment draw tracks its first two cards")
 	sim.apply_command(Command.end_turn())
 	_expect(counter.data.get("progress") == 2, "Investment progress survives a turn boundary")
+	# _play replaces the hand. Supply a draw target independent of the played discard pile.
+	sim.state.deck.assign([&"starter_training"])
 	var events := _play(sim, &"starter_small_business")
 	var draws := 0
 	for event in events:
 		if event.kind == Event.Kind.CARDS_DRAWN:
 			draws += int(event.params["count"])
-	_expect(draws == 1 and counter.data.get("progress") == 0, "The third investment draws one card and resets the counter")
+	_expect(draws == 1 and sim.state.hand == [&"starter_training"] and counter.data.get("progress") == 0, "The third investment draws one card and resets the counter")
 
 
 func _test_card_choices_and_political_reserve() -> void:
@@ -157,6 +161,9 @@ func _test_card_choices_and_political_reserve() -> void:
 	sim.state.turn_in_year = 8
 	sim.apply_command(Command.end_turn())
 	_expect(int(reserve.data.get("saved", 0)) == 2, "Political reserve stores at most two points across annual preparation")
+	_expect(sim.state.pending_rewards[0].get("turn_reward", false), "Turn eight offers its periodic reward first")
+	sim.apply_command(Command.choose_reward([]))
+	_expect(sim.state.turn == 8 and not sim.state.pending_rewards.is_empty() and int(reserve.data.get("saved", 0)) == 2, "The reserve survives the annual meeting")
 	sim.apply_command(Command.choose_reward([]))
 	_expect(sim.state.political_capital == 5 and not reserve.data.has("saved"), "Stored points are added after reset exactly once")
 	sim.state.political_capital = 0
@@ -176,19 +183,22 @@ func _test_fiscal_and_economic_boundaries() -> void:
 	sim.state.indicators[&"unemployment"] = 12
 	sim.state.budget = 0
 	var delta := float(sim.economy.equations[&"confidence"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, -1.6), "Inflation deviation and excess unemployment each reduce confidence by one fifth")
+	# Growth is 0.2 + 0.5 - 0.3 - 0.3 = 0.1 after inflation drag.
+	_expect(is_equal_approx(delta, 0.05 - 4.0 / 5 - 6.0 / 5), "Inflation deviation and excess unemployment each reduce confidence by one fifth")
 	sim.state.budget = -20
 	delta = float(sim.economy.equations[&"confidence"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, -5.6), "A deficit of twenty adds exactly four confidence loss per settlement")
+	_expect(is_equal_approx(delta, -5.95), "A deficit of twenty adds exactly four confidence loss per settlement")
 	sim = _prepare(&"arcadia")
-	sim.state.indicators[&"gdp"] = 250
-	sim.state.indicators[&"unemployment"] = 3
-	sim.state.turn = 23
+	sim.state.indicators[&"gdp"] = 285
+	sim.state.indicators[&"unemployment"] = 6
+	sim.state.indicators[&"confidence"] = 55
+	sim.state.turn = 39
+	sim.state.flags.recovery_route = &"fiscal"
 	sim._check_end_conditions()
-	_expect(sim.state.run_status == GameState.RunStatus.RUNNING, "Arcadia cannot win before the twenty-fourth turn")
-	sim.state.turn = 24
+	_expect(not sim.state.flags.has("arc_boom") and sim.state.run_status == GameState.RunStatus.RUNNING, "Only the fifth-year review may grant the new mandate")
+	sim.state.turn = 40
 	sim._check_end_conditions()
-	_expect(sim.state.run_status == GameState.RunStatus.WON, "Arcadia can win at the twenty-fourth turn")
+	_expect(sim.state.flags.has("arc_boom") and sim.state.run_status == GameState.RunStatus.RUNNING, "Exact thresholds at the review qualify for the boom")
 
 
 func _test_reward_ui() -> void:
@@ -213,7 +223,8 @@ func _test_reward_ui() -> void:
 	_expect(sim.state.pending_rewards.size() == count - 1 and sim.state.deck.size() == deck_count + 1 and sim.state.turn == 0, "Picking a card claims only that group and leaves annual setup pending")
 	_expect(sim.apply_command(Command.claim_reward(0, 0, token)).is_empty(), "A stale reward token cannot claim a second group")
 	ui._dispatch(Command.choose_reward([]))
-	await process_frame
+	while ui._pile_motion_active:
+		await process_frame
 	for badge: Button in ui._effect_icons.get_children():
 		_expect(badge.text.is_empty() and badge.custom_minimum_size.x <= 36 and not badge.tooltip_text.is_empty(), "Modifier badges are compact icons with hover-only details")
 	ui.setup(controller, &"arcadia")
@@ -228,8 +239,10 @@ func _test_reward_ui() -> void:
 	_expect(choice.tooltip_text.is_empty() and not choice.preview_enabled, "Aid reward selections do not show duplicate hover details")
 	choice.pressed.emit()
 	_expect(sim.aid_count() > 0 and sim.aid_count() <= 3, "Aid selection grants independent aid items within capacity")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _run() -> void:

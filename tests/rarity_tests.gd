@@ -216,11 +216,13 @@ func _test_ui() -> void:
 	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.add_child(ui)
 	ui.setup(controller, &"example_country")
-	var text := ""
-	for child in ui._meeting_page.content.get_children():
-		if child is Label or child is RichTextLabel:
-			text += child.plain_text if child is ImpactText else child.text
-	_expect("普通 5" in text and "稀有 2" in text and "传奇 1" in text, "Annual modal shows effective rarity weights")
+	var strip: Control = ui._meeting_page.content.get_child(0)
+	var text := strip.tooltip_text
+	_expect(strip.mouse_filter != Control.MOUSE_FILTER_IGNORE and "普通 5" in text and "稀有 2" in text and "传奇 1" in text, "Annual rarity strip exposes all three weights on hover")
+	var segments := strip.get_child(1).get_children()
+	_expect(segments.size() == 3, "The opening meeting displays all three rarity tiers")
+	for i in mini(3, segments.size()):
+		_expect(segments[i].size_flags_stretch_ratio == [5, 2, 1][i] and segments[i].color == UiTheme.rarity_color(CardDef.REWARD_RARITIES[i]), "Rarity strip widths and colors match the roll weights")
 	ui._reward_group_index = 0
 	ui._overlay_signature = GameUI.UNSET_SIGNATURE
 	ui._render_overlay()

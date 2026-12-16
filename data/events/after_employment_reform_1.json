@@ -1,0 +1,30 @@
+{
+  "id": "after_employment_reform_1",
+  "title": "没有姓名的那一页",
+  "act": "第六幕 · 工号以外的人",
+  "requires_route": "employment",
+  "requires_flags": ["arc_reform"],
+  "description": "罐头厂停了夜班，工会按名册发救济。念完最后一个名字，门外却还站着一排人。陶铃把册子翻过来，封底只有一串外包工号。",
+  "choices": [
+    {
+      "label": "工人入股，互助社接管停工车间",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.7}},
+        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "natural_unemployment", "value": -0.8, "duration": -1, "source": "互助社工位"}},
+        {"kind": "gain_card", "params": {"card": "after_employment_reform_paybook"}}
+      ],
+      "story_log": "裁缝和电工把各自的名字补在工号后面。轮到陶铃时，笔尖已经写秃了。",
+      "set_flags": ["job_coop"]
+    },
+    {
+      "label": "市府统一轮雇，定期公布空岗",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -2, "percent": true}},
+        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "u_revert", "value": 0.15, "duration": -1, "source": "轮雇转岗"}},
+        {"kind": "gain_card", "params": {"card": "after_employment_reform_paybook"}}
+      ],
+      "story_log": "全港的短工共用一本轮雇簿。市府的办事员每天搬把椅子，坐在厂门口点名。",
+      "set_flags": ["job_register"]
+    }
+  ]
+}

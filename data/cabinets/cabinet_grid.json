@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_grid",
+  "display_name": "琳塔",
+  "rarity": "rare",
+  "specialty": "并网发电",
+  "rule_text": "每回合首次在投资牌结算后拥有至少3个在建项目，GDP +5、通胀 +0.3个百分点。含自动投资。",
+  "ability": {
+    "on": "grid",
+    "grant": {
+      "gdp": 5,
+      "inflation": 0.3
+    }
+  }
+}

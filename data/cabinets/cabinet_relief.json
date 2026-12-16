@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_relief",
+  "display_name": "奥斯",
+  "rarity": "rare",
+  "specialty": "紧急授权",
+  "rule_text": "每回合首次使用外援后获得1政治点和4信心，抽1张。",
+  "ability": {
+    "on": "aid",
+    "grant": {
+      "political_capital": 1,
+      "confidence": 4,
+      "draw": 1
+    }
+  }
+}

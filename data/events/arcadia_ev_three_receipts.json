@@ -1,0 +1,34 @@
+{
+  "id": "arcadia_ev_three_receipts",
+  "title": "三份收据",
+  "act": "第一幕 · 虚报的吨位",
+  "description": "三家银行同日请款，抵押物都是「白鸥号」昨晚卸下的那船麦子。林澄提着一袋湿麦走进听证厅。再过一刻钟，交易所就要开门。",
+  "choices": [
+    {
+      "label": "回购争议货单，让交易所照常开门",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -2 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+      ],
+      "story_log": "国库接下三张收据，交易所如期开门。"
+    },
+    {
+      "label": "暂停交易，当众复秤",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -5 } },
+        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+      ],
+      "story_log": "议员们在雨里看完复秤，收据上多出了两船麦子。"
+    },
+    {
+      "label": "凭保证金底账与紧缩后的验货记录追索",
+      "requires_flags": ["story_bubble_curbed", "story_tight_credit"],
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": 4 } },
+        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+      ],
+      "set_flags": ["story_ledger_seized"],
+      "story_log": "保证金底账与验货记录相互印证。联储追回两笔假货款。"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "id": "arcadia_ev_route_fiscal_stamps",
+  "title": "零钱凑成的公债",
+  "act": "第四幕 · 财政动员",
+  "requires_route": "fiscal",
+  "requires_flags": ["story_local_bonds"],
+  "description": "港内认购只凑齐半数款项。杂货铺老板捎来一本贴满邮票的簿子，问能不能每攒够一页，就换一张小额公债。",
+  "choices": [
+    {
+      "label": "委托邮局代售小额债券",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": 4 } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } }
+      ],
+      "set_flags": ["story_postal_bonds"],
+      "story_log": "白鹭湾买下第一张小额债券的人，是那位杂货铺老板。"
+    },
+    {
+      "label": "改收预付运费，优先修船",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 3, "percent": true } },
+        { "kind": "gain_political_capital", "params": { "amount": 1 } }
+      ],
+      "story_log": "船东预付了春天的运费，旧船坞又接到了活。"
+    }
+  ]
+}

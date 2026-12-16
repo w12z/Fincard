@@ -1,0 +1,74 @@
+{
+  "id": "after_fiscal_boom_2",
+  "title": "等一封回电的鱼市",
+  "act": "第六幕 · 海峡清算",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "白鸥号满载鲜鱼靠岸，买家的回电却排在棉纱商的长单后面。余岚把一筐开始泛白的鱼放上汇兑所的桌子。「今天先把谁的电报送过去？」",
+  "choices": [
+    {
+      "label": "开设小额夜窗，先付渔工",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        }
+      ],
+      "story_log": "郁青留下来值夜。渔工们头一回在卸货当天拿到了工钱。",
+      "set_flags": [
+        "fiscal_night_window"
+      ],
+      "card_reward": {
+        "cards": [
+          "after_fiscal_boom_offset",
+          "after_fiscal_boom_cable",
+          "after_fiscal_boom_counter"
+        ],
+        "option_count": 3,
+        "destination": "hand"
+      }
+    },
+    {
+      "label": "按价竞拍线路，扩充授信",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
+      ],
+      "story_log": "棉纱商买走了头班电报。鱼市只好把剩货改做咸鱼。",
+      "set_flags": [
+        "fiscal_auction"
+      ],
+      "card_reward": {
+        "cards": [
+          "after_fiscal_boom_offset",
+          "after_fiscal_boom_cable",
+          "after_fiscal_boom_counter"
+        ],
+        "option_count": 3,
+        "destination": "hand"
+      }
+    }
+  ]
+}

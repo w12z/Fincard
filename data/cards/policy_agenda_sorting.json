@@ -2,7 +2,7 @@
   "id": "policy_agenda_sorting",
   "display_name": "议程梳理",
   "rarity": "common",
-  "description": "撤下不合时宜的议程，重新审议备选方案。",
+  "description": "书记员把写着「另议」的卷宗搬上桌，压在最底下的一份还系着前任的领带。",
   "card_type": "policy",
   "cost": 0,
   "political_cost": 0,

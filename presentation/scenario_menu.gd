@@ -2,13 +2,15 @@ class_name ScenarioMenu
 extends Control
 
 signal country_selected(scenario_id: StringName)
+signal resume_requested
 
 var controller: GameController
 var _country_buttons: Dictionary = {}
 var _primary_button: Button
 var _tutorial_button: Button
+var _resume_button: Button
 var _primary_flag: AspectRatioContainer
-var _primary_goal: RichTextLabel
+var _opening: Label
 
 
 func setup(p_controller: GameController) -> void:
@@ -45,6 +47,43 @@ func _build() -> void:
 		_tutorial_button = _tutorial_card(tutorial)
 		add_child(_tutorial_button)
 		_country_buttons[tutorial.id] = _tutorial_button
+	if controller.has_save():
+		_resume_button = _resume_card(controller.save_info())
+		add_child(_resume_button)
+
+
+func _resume_card(info: Dictionary) -> Button:
+	var button := Button.new()
+	button.name = "ResumeRun"
+	button.theme_type_variation = "CountryButton"
+	var dossier := Control.new()
+	dossier.set_anchors_preset(Control.PRESET_FULL_RECT)
+	button.add_child(dossier)
+	var sheet := UiTheme.sheet(dossier, "paper", 20, UiTheme.VERDIGRIS, Color(0.11, 0.14, 0.19, 0.20))
+	sheet.base = Color("f9f7ee")
+	var content := VBoxContainer.new()
+	dossier.add_child(content)
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 19)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.add_theme_constant_override("separation", 7)
+	if info.is_empty():
+		button.disabled = true
+		content.add_child(_label("无法继续游戏", 19, UiTheme.CRIMSON))
+		var reason := _label(controller.save_error, 15, UiTheme.MUTED)
+		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		content.add_child(reason)
+	else:
+		var scenario: ScenarioDef = controller.scenarios[info.scenario]
+		var stamp := "开局会议" if info.turn == 0 else "第 %d 财年  ·  第 %d 回合" % [info.year, info.turn]
+		content.add_child(_label("自动存档  /  " + stamp, 15, UiTheme.MUTED))
+		var title := _label(scenario.display_name.split(" · ")[0], 22, UiTheme.TEXT)
+		title.add_theme_font_override("font", NarrativeText.FONT)
+		content.add_child(title)
+		content.add_child(_label("继续游戏  →", 17, UiTheme.VERDIGRIS))
+		button.pressed.connect(func(): resume_requested.emit())
+		_attach_dossier_motion(button, dossier, sheet, -0.012)
+	UiTheme.ignore_mouse(dossier)
+	return button
 
 
 func _attach_dossier_motion(button: Button, dossier: Control, sheet: UiTheme.Sheet, rest_angle: float) -> void:
@@ -91,7 +130,7 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	margin.add_child(content)
 	_primary_flag = CountryFlag.create(scenario.id, 136)
 	content.add_child(_primary_flag)
-	var badge := _label("危机  /  逆境复苏", 14, UiTheme.CRIMSON)
+	var badge := _label("白鹭湾  /  蓝单往事", 14, UiTheme.CRIMSON)
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	content.add_child(badge)
 	var title := _label(scenario.display_name, 28, UiTheme.TEXT)
@@ -99,10 +138,10 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(title)
-	_primary_goal = ImpactText.create(scenario.goal.description, UiTheme.MUTED, 16)
-	_primary_goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_primary_goal.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	content.add_child(_primary_goal)
+	_opening = NarrativeText.create(scenario.description, UiTheme.MUTED, 16)
+	_opening.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_opening.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	content.add_child(_opening)
 	var footer_row := HBoxContainer.new()
 	footer_row.add_theme_constant_override("separation", 12)
 	content.add_child(footer_row)
@@ -156,8 +195,12 @@ func _tutorial_card(scenario: ScenarioDef) -> Button:
 
 func _update_layout() -> void:
 	var edge := 40.0 if size.x >= 1050 else 24.0
+	var entry_width := minf(360, (size.x - edge * 3) / 2.0) if _resume_button != null else minf(360, size.x - edge * 2)
+	if _resume_button != null:
+		_resume_button.size = Vector2(entry_width, 140)
+		_resume_button.position = Vector2(edge, size.y - edge - _resume_button.size.y)
 	if _tutorial_button != null:
-		_tutorial_button.size = Vector2(minf(360, size.x - edge * 2), 140)
+		_tutorial_button.size = Vector2(entry_width, 140)
 		_tutorial_button.position = size - _tutorial_button.size - Vector2(edge, edge)
 	if _primary_button != null:
 		_primary_button.size = Vector2(minf(620, size.x - edge * 2), clampf(size.y - 340, 240, 480))
@@ -165,7 +208,7 @@ func _update_layout() -> void:
 		if _tutorial_button != null and _primary_button.get_rect().intersects(_tutorial_button.get_rect().grow(24)):
 			_primary_button.position.y = _tutorial_button.position.y - 24 - _primary_button.size.y
 		_primary_flag.custom_minimum_size.y = clampf(size.y - 640, 48, 140)
-		_primary_goal.visible = size.y >= 760
+		_opening.visible = size.y >= 760
 
 
 func _label(text: String, font_size: int, color: Color) -> Label:

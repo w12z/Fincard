@@ -1,6 +1,6 @@
 {
   "id": "reform_emergency_authority", "display_name": "紧急全权授权", "rarity": "legendary",
-  "description": "集中紧急事务的决策与执行权限。",
+  "description": "议长亲手把印匣递了出去。书记员在交接簿上特意留出一栏，等着填归还日期。",
   "card_type": "reform", "cost": 5, "political_cost": 3, "once_per_run": true,
   "effects": [{ "kind": "apply_modifier", "params": { "scope": "special", "target": "emergency_authority", "stacks": 1, "duration": -1 } }]
 }

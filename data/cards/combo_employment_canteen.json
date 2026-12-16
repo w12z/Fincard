@@ -1,0 +1,13 @@
+{
+  "id": "combo_employment_canteen",
+  "display_name": "码头食堂",
+  "description": "码头上的汤锅从不问工号。挂起招工牌的那天，掌勺人先添了一把米。",
+  "card_type": "investment",
+  "rarity": "common",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}},
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 3}}
+  ]
+}

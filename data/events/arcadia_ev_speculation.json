@@ -1,6 +1,6 @@
 {
   "id": "arcadia_ev_speculation", "title": "股市投机狂热", "max_turn": 15, "cooldown": 6,
-  "description": "保证金账户迅速增长，借贷炒股盛行。",
+  "description": "午休时，交易所门口的小贩收起了茶摊。下午再见到他，他已经挤到了报价板的第一排。",
   "choices": [
     { "label": "收紧保证金监管", "effects": [
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -2 } },

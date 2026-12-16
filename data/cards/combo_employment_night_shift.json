@@ -1,0 +1,13 @@
+{
+  "id": "combo_employment_night_shift",
+  "display_name": "夜班渡轮",
+  "description": "末班船多等了二十分钟。住在对岸的女工终于赶得上罐头厂的点名。",
+  "card_type": "investment",
+  "rarity": "common",
+  "cost": 1,
+  "political_cost": 0,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -0.5}},
+    {"kind": "draw_cards", "params": {"count": 1}}
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "after_fiscal_reform_receivers",
+  "display_name": "债权人联营厂",
+  "description": "船厂把股东会搬到车间。老债主们坐在自己带来的板凳上，听工头讲那只搪瓷杯是怎么烧出来的。",
+  "card_type": "investment",
+  "rarity": "special",
+  "cost": 2,
+  "political_cost": 1,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "source": "债权人联营厂",
+        "value": 0.75,
+        "duration": 3,
+        "scale_by": "policy_investment_switches",
+        "per_unit": 0.25,
+        "cap": 1
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -1.5
+      }
+    }
+  ]
+}

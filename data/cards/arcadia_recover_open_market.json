@@ -1,8 +1,8 @@
 {
   "rarity": "common",
   "id": "arcadia_recover_open_market", "display_name": "官方认购国债",
-  "description": "由中央银行认购国债，向市场提供流动性。",
-  "card_type": "policy", "cost": 2, "political_cost": 1,
+  "description": "收市钟敲过，承销人正要把余票锁进柜里。联储的会计摘下了手套。",
+  "card_type": "policy", "cost": 1, "political_cost": 1,
   "effects": [
     { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": -1, "duration": 2, "source": "官方认购国债" } }
   ]

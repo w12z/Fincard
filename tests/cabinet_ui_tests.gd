@@ -80,17 +80,24 @@ func _run() -> void:
 			_expect(style.border_width_left >= 5 and style.border_width_top >= 5 and style.border_width_right >= 5 and style.border_width_bottom >= 5, "Cabinet rarity border must remain thick in every interaction state")
 			_expect(style.border_color.get_luminance() > UiTheme.rarity_color(cabinet.rarity).get_luminance() and style.shadow_color.a >= 0.4, "Rarity border is brighter and has a visible glow")
 		_expect(cabinet.display_name in badge.tooltip_text, "Hover must include the cabinet identity")
-		for effect in cabinet.modifiers:
-			_expect(TextFormatter.effect_text(controller.labels, effect) in badge.tooltip_text, "Hover must include passive effects")
-		for trigger in cabinet.triggers:
-			_expect(TextFormatter.trigger_text(controller.labels, trigger) in badge.tooltip_text, "Hover must include triggered effects")
-		_expect(root.get_visible_rect().encloses(badge.get_global_rect()), "All nine portraits must fit at default resolution")
+		_expect(cabinet.rule_text in badge.tooltip_text and cabinet.specialty in badge.tooltip_text, "Hover includes the full rule and specialty, including conditional abilities")
+		_expect("本届生效" in badge.tooltip_text, "The active roster displays actual contributions")
+		var viewport := ui._cabinets_box.get_parent() as ScrollContainer
+		viewport.ensure_control_visible(badge)
+		await _settle()
+		_expect(root.get_visible_rect().encloses(badge.get_global_rect()), "Every portrait can be scrolled into view")
 		var tooltip: Control = badge._make_custom_tooltip(badge.tooltip_text)
 		root.add_child(tooltip)
 		await _settle()
 		_expect(tooltip.size.x <= 400, "Cabinet tooltip must stay compact")
 		tooltip.free()
-	_expect(paths.size() == controller.cabinets.size(), "All nine advisers have distinct portrait assets")
+	_expect(paths.size() == controller.cabinets.size(), "All advisers have distinct portrait assets")
+	ui._cabinets_box.get_parent().scroll_horizontal = 0
+	ui._ledger_button.pressed.emit()
+	await _settle()
+	_expect(ui._cabinet_report.visible, "Cabinet ledger opens")
+	await _capture("fincard-cabinet-ledger.png")
+	ui._cabinet_report.hide()
 	ui._sidebar_button.button_pressed = true
 	await _settle()
 	_expect(ui._log.get_global_rect().end.x <= root.get_visible_rect().end.x + 1, "Cabinet bar must not overflow the main layout")
@@ -98,9 +105,11 @@ func _run() -> void:
 	await _capture("fincard-cabinet-bar.png")
 	# Exercise the real hover path, including Godot's tooltip positioning.
 	var badge: CabinetPortrait = ui._cabinets_box.get_child(0)
-	Input.warp_mouse(badge.get_global_rect().get_center())
 	if DisplayServer.get_name() != "headless":
 		root.grab_focus()
+		await _settle()
+		root.warp_mouse(badge.get_global_rect().get_center())
+		await _settle()
 		var motion := InputEventMouseMotion.new()
 		motion.position = badge.get_global_rect().get_center()
 		motion.global_position = motion.position
@@ -108,9 +117,11 @@ func _run() -> void:
 		await create_timer(0.8).timeout
 		_expect(_visible_tooltip(root), "Hovering a portrait must open its description popup")
 		await _capture("fincard-cabinet-hover.png")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
 	controller.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 	print("CABINET UI TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)
 

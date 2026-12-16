@@ -1,10 +1,9 @@
 {
   "id": "policy_stimulus_multiplier",
   "display_name": "政策乘数效应",
-  "description": "多项法令在同一财季陆续出台，行政体系与社会预期顺势拧成一股绳，放大政策红利。",
+  "description": "船厂等铁轨，钢厂等煤船。两封催货电报在同一个报务员手里碰了头。",
   "card_type": "policy",
   "rarity": "rare",
-  "art_id": "policy_coalition_negotiation",
   "cost": 2,
   "political_cost": 1,
   "effects": [

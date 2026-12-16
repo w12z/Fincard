@@ -1,9 +1,9 @@
 {
   "rarity": "common",
   "id": "starter_training", "display_name": "职业培训",
-  "description": "开设职业技能课程与转岗培训。",
-  "card_type": "investment", "cost": 2, "political_cost": 1,
+  "description": "学徒把自己车出的第一颗螺母装进口袋。回家的路上，他一直用拇指摸着那圈螺纹。",
+  "card_type": "investment", "cost": 1, "political_cost": 1,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1.2 } }
+    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1.5 } }
   ]
 }

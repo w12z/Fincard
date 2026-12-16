@@ -1,9 +1,9 @@
 {
-  "id": "route_construction_local_projects", "display_name": "地方配套工程", "description": "由地方共同承担资金，接续公共建设。",
+  "id": "route_construction_local_projects", "display_name": "地方配套工程", "description": "干线的图纸到了镇公所。镇长拿出一张更旧的地图，指给工程师看孩子们上学走的小路。",
   "card_type": "investment", "rarity": "special", "cost": 2, "political_cost": 1,
   "recovery_route": "construction", "reward_min_turn": 29,
   "effects": [
-    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.5, "duration": 3, "source": "地方配套工程"}},
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.6, "duration": 3, "source": "地方配套工程"}},
     {"kind": "gain_budget", "params": {"amount": 1}}
   ]
 }

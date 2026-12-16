@@ -1,0 +1,87 @@
+{
+  "id": "after_construction_reform_4",
+  "title": "老码头的第一张新单",
+  "act": "第七幕 · 旧港重组",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "余岚带来一笔修船订单。订金恰好够换掉那台要人手摇的排水泵，也恰好够还清最后一批旧欠薪。工段代表和债主挤进同一间修理铺，谁也不肯先走。",
+  "choices": [
+    {
+      "label": "先结清欠薪，把泵留到下季再换",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 9
+          }
+        }
+      ],
+      "set_flags": [
+        "works_paid"
+      ],
+      "story_log": "工资簿最后一行盖上了付讫章。苏禾照旧在黎明前去摇泵。"
+    },
+    {
+      "label": "先换泵，抵押未来两季的船坞收入",
+      "effects": [
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 1.1,
+            "duration": 4,
+            "source": "船坞排水"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_pump"
+      ],
+      "story_log": "泵房第一次整夜无人值守。几张没结清的凭条仍压在林澄手下。"
+    },
+    {
+      "label": "凭核账结果收回重付款，工资与泵款分账",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "works_paid"
+      ],
+      "story_log": "法庭退回了多扣的钱。苏禾拿到补发工资时，隔壁的水泵恰好转了起来。",
+      "requires_flags": [
+        "works_audit"
+      ],
+      "lock_reason": "需在第44回合复核债权或当庭销去重债"
+    }
+  ]
+}

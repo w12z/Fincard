@@ -105,7 +105,7 @@ func _test_new_synergy_cards() -> void:
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.2), "Fiscal overdrive grants scaled growth per unit spent")
 	_expect(is_equal_approx(sim.state.indicators[&"confidence"], base_conf + 6.0), "Fiscal overdrive grants scaled confidence per unit spent")
 
-	# 8. policy_combo_momentum: first play doesn't draw/refund; 2nd+ card triggers bonus
+	# 8. policy_combo_momentum: first play gives confidence only, later plays also refund a point
 	sim = _prepare()
 	sim.state.deck.assign([&"starter_training", &"starter_infrastructure"])
 	sim.state.political_capital = 5
@@ -114,7 +114,7 @@ func _test_new_synergy_cards() -> void:
 	_expect(is_equal_approx(sim.state.indicators[&"confidence"], 51.0) and sim.state.political_capital == 5, "First-card combo momentum gives +1 confidence without combo bonus")
 	sim.state.hand.clear()
 	_play(sim, &"policy_combo_momentum")
-	_expect(is_equal_approx(sim.state.indicators[&"confidence"], 53.0) and sim.state.political_capital == 6 and sim.state.hand.size() == 1, "Second-card combo momentum triggers draw +1 and political +1")
+	_expect(is_equal_approx(sim.state.indicators[&"confidence"], 53.0) and sim.state.political_capital == 6 and sim.state.hand.is_empty(), "Momentum refunds one political point without replacing itself")
 
 
 func _test_conditional_benefits() -> void:
@@ -148,8 +148,8 @@ func _test_rebalances() -> void:
 	_play(sim, &"policy_process_review")
 	_play(sim, &"policy_procedural_motion")
 	_play(sim, &"route_fiscal_public_private_investment")
-	# 2 prior policies => 0.7 + 2 * 0.2 = 1.1
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.1), "Rebalanced public-private investment scales with prior policies")
+	# Two consecutive policies followed by one investment give one switch: 0.55 + 0.55
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.1), "Rebalanced public-private investment scales with adjacent switches")
 
 	sim = _prepare()
 	_play(sim, &"route_employment_consumption_law")

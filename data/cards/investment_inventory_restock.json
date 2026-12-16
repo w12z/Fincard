@@ -2,7 +2,7 @@
     "id":  "investment_inventory_restock",
     "display_name":  "库存补充",
     "rarity":  "common",
-    "description":  "补齐原料与成品库存，确保工厂能随时接下新订单。",
+    "description":  "库房里又有了松节油的气味。守夜人把折叠床挪到了走廊。",
     "card_type":  "investment",
     "cost":  1,
     "political_cost":  1,

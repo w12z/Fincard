@@ -2,7 +2,7 @@
   "rarity": "common",
   "reward_min_turn": 17,
   "id": "arcadia_recover_bank_holiday", "display_name": "银行假日",
-  "description": "暂停银行营业，清查账目与资产。",
+  "description": "卷帘门落下后，储户们还看得见门缝下的灯光。柜员把铺盖也搬了进去。",
   "card_type": "policy", "once_per_run": true, "cost": 2, "political_cost": 2,
   "effects": [
     { "kind": "branch", "params": { "condition": { "indicator": "confidence", "comparator": "lt", "value": 45 }, "then": [ { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 10 } } ], "else": [ { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } } ] } },

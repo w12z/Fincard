@@ -15,6 +15,11 @@ func _ready() -> void:
 	SfxAudio.ensure(self)
 	controller = GameController.new()
 	add_child(controller)
+	# Standalone UI probes also instantiate this scene. Only the real entry point
+	# should open a player's save slot.
+	if get_tree().current_scene == self and scene_file_path == "res://presentation/main.tscn":
+		controller.enable_autosave()
+	controller.save_failed.connect(_show_save_error)
 	_show_menu()
 	_sound_controls = SfxAudio.controls(self)
 	add_child(_sound_controls)
@@ -35,6 +40,7 @@ func _show_menu() -> void:
 	_swap(menu)
 	menu.setup(controller)
 	menu.country_selected.connect(_show_country_profile)
+	menu.resume_requested.connect(_on_resume_requested)
 
 
 func _show_country_profile(scenario_id: StringName) -> void:
@@ -46,10 +52,53 @@ func _show_country_profile(scenario_id: StringName) -> void:
 
 
 func _on_start_requested(scenario_id: StringName) -> void:
+	if not controller.has_save():
+		_enter_game(scenario_id)
+		return
+	var confirm := ConfirmationDialog.new()
+	confirm.name = "ReplaceSave"
+	confirm.title = "开始新任期"
+	confirm.dialog_text = "开始新任期将覆盖已有存档。确定继续吗？"
+	confirm.ok_button_text = "覆盖并开始"
+	confirm.cancel_button_text = "取消"
+	confirm.confirmed.connect(_enter_game.bind(scenario_id))
+	# CountryProfile locks its start button while the request is in flight.
+	confirm.canceled.connect(func():
+		confirm.queue_free()
+		if _screen is CountryProfile:
+			_screen._confirmed = false
+			_screen._confirm_button.disabled = false
+			_screen._confirm_button.grab_focus()
+	)
+	_screen.add_child(confirm)
+	confirm.popup_centered()
+	confirm.get_cancel_button().grab_focus()
+
+
+func _on_resume_requested() -> void:
+	if controller.resume_run():
+		_enter_game(controller.simulation.state.scenario_id, true)
+	else:
+		_show_save_error(controller.save_error if controller.save_error != "" else "未找到上次的存档。")
+
+
+func _show_save_error(message: String) -> void:
+	var notice := AcceptDialog.new()
+	notice.title = "存档提示"
+	notice.dialog_text = message
+	notice.ok_button_text = "知道了"
+	notice.confirmed.connect(notice.queue_free)
+	notice.canceled.connect(notice.queue_free)
+	add_child(notice)
+	notice.popup_centered()
+
+
+func _enter_game(scenario_id: StringName, resuming: bool = false) -> void:
 	var ui := GameUI.new()
+	ui.remember_pace = get_tree().current_scene == self
 	_swap(ui)
 	ui.exit_requested.connect(_show_menu)
-	ui.setup(controller, scenario_id)
+	ui.setup(controller, scenario_id, resuming)
 
 
 func _swap(screen: Control) -> void:

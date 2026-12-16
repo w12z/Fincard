@@ -82,14 +82,37 @@ func _run() -> void:
 		var profile: CountryProfile = main._screen
 		_expect(profile.scenario.id == id, "Profile must match the selected country")
 		_check_copy(profile)
+		var initial := _profile_text(profile)
+		var spoilers := ["黑色星期四", "信贷冻结", "复苏路线", "腾飞篇", "改革篇", "议会评审", "联邦终审", "复航公约"]
+		for title in spoilers:
+			_expect(not initial.contains(title), "No event or route spoilers before opting in: " + title)
+		_expect(profile._guide == null and profile._columns.visible, "Start on the short overview every time")
+		var targets := profile.scenario.goal.conditions
+		for condition in targets:
+			var row := profile.find_child("Target_" + String(condition.indicator), true, false)
+			_expect(row != null and row.get_child(-1) is CountryProfile.GoalBar, "Every target uses the in-game strip")
+			if row != null:
+				var bar := row.get_child(-1) as CountryProfile.GoalBar
+				_expect(bar.ratio > 0 and bar.ratio < 1 and bar.ghost < 0 and not bar.zones.is_empty(), "Opening value has a goal but no speculative forecast")
+				_expect(_profile_text(row).contains(TextFormatter.fmt(condition.value)), "Actual scenario threshold is visible")
+		profile._guide_button.button_pressed = true
+		await _settle()
+		var guide := _profile_text(profile._guide)
+		_expect(not profile._columns.visible and guide.contains(profile.scenario.goal.description), "Only the guide shows detailed rules")
 		if id == &"arcadia":
-			var text := _profile_text(profile)
 			for title in ["复苏制度", "复苏配套", "复苏动员"]:
-				_expect(not text.contains(title), "Routine card rewards are omitted from major events: %s" % title)
-			for title in ["黑色星期四", "信贷冻结", "复苏路线"]:
-				_expect(text.contains(title), "Major crises and route selection remain visible: %s" % title)
+				_expect(not guide.contains(title), "Routine card rewards are omitted from major events: %s" % title)
+			for title in spoilers:
+				_expect(guide.contains(title), "Guide includes " + title)
 			for turn in [25, 29, 33]:
 				_expect(profile.scenario.scheduled_events.has(turn), "Hiding a reward must not change its schedule")
+		await _capture("fincard-guide-%s.png" % id)
+		var dismiss := InputEventKey.new()
+		dismiss.keycode = KEY_ESCAPE
+		dismiss.pressed = true
+		profile._unhandled_key_input(dismiss)
+		await _settle()
+		_expect(main._screen == profile and profile._guide == null and _profile_text(profile) == initial, "Escape restores the spoiler-free overview")
 		_expect(main.controller.simulation.state.scenario_id == &"", "Reading a profile must not start a run")
 		_expect(root.get_visible_rect().encloses(profile._confirm_button.get_global_rect()), "Confirm button must remain on screen")
 		_expect(root.get_visible_rect().encloses(profile._back_button.get_global_rect()), "Back button must remain on screen")

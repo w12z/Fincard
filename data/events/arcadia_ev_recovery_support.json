@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_support",
   "title": "复苏配套",
-  "act": "第四幕 · 路线推进",
-  "description": "围绕既定复苏路线，各部门拿出具体的执行与配套方案。",
+  "act": "第四幕 · 点名",
+  "description": "港务局的黑板上写满了等着复工的班次。林澄举着半截粉笔，等你念出第一个地名。",
   "choices": [
     {
-      "label": "部署执行方案",
+      "label": "把各地领班请到黑板前",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_support",

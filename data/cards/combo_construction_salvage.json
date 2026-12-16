@@ -1,0 +1,13 @@
+{
+  "id": "combo_construction_salvage",
+  "display_name": "旧轨回收",
+  "description": "最后一段临时铁轨拆下来，枕木底下还压着开工那天的报纸。",
+  "card_type": "policy",
+  "rarity": "common",
+  "cost": 0,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "gain_budget", "params": {"amount": 0, "scale_by": "active_growth_mods", "per_unit": 1, "cap": 4}},
+    {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": -0.5}}
+  ]
+}

@@ -2,9 +2,9 @@
   "rarity": "common",
   "reward_min_turn": 17,
   "id": "arcadia_relief_dole", "display_name": "直接救济金",
-  "description": "向生活困难的家庭发放救济金。",
+  "description": "领款窗口摆了个小碟子，给抱着孩子腾不出手的人放零钱。",
   "card_type": "investment", "cost": 2, "political_cost": 1,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 7 } }
   ]
 }

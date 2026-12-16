@@ -2,21 +2,21 @@
   "id": "arcadia_ev_route_fiscal_deadlock",
   "title": "特别预算案议会交锋",
   "act": "第四幕 · 财政动员",
-  "art_id": "arcadia_ev_war_debt",
   "requires_route": "fiscal",
-  "description": "财政总动员需要压倒性的资金调度权，但保守派议员猛烈抨击连年赤字正在透支国家信用，要求砍掉一半特别拨款。",
+  "description": "议会把复兴公债的样票退了回来。票面上的蓝鹭太像旧货单，议员坚持要看到偿债清单。若拿不出来，第一批债券只能在港内认购。",
   "choices": [
     {
-      "label": "削减非核心行政开支换取特别预算过关",
+      "label": "削减行政开支，列出逐年偿付表",
       "effects": [
         { "kind": "gain_political_capital", "params": { "amount": -1 } },
         { "kind": "gain_budget", "params": { "amount": 4 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } }
       ],
-      "story_log": "内阁交出精简行政账本，换来特别动员预算惊险通过。"
+      "set_flags": ["story_fiscal_consensus"],
+      "story_log": "议会通过了逐年偿付表，复兴公债获准向两岸发售。"
     },
     {
-      "label": "由财政部公开国债偿付路径赢得压倒性票数",
+      "label": "请财政部长当庭逐年说明还款安排",
       "requires_cabinets": ["arcadia_cab_treasury"],
       "effects": [
         { "kind": "gain_budget", "params": { "amount": 6 } },
@@ -24,15 +24,16 @@
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
       ],
       "set_flags": ["story_fiscal_consensus"],
-      "story_log": "财政部透明详尽的偿债方案打消议会疑虑，跨党派预算案顺利落槌。"
+      "story_log": "财政部长念到最后一年，反对席上那位老议员把手里的蓝鹭样票翻了过来，签下了名字。"
     },
     {
-      "label": "接受压缩方案，靠存量资金精打细算",
+      "label": "缩小发行规模，先在港内认购",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } },
+        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -2 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 1 } }
       ],
-      "story_log": "保守预算压低了举债规模，后续资金调度将更加吃紧。"
+      "set_flags": ["story_local_bonds"],
+      "story_log": "复兴公债只在港内发行。各家小铺凑钱认购了第一批。"
     }
   ]
 }

@@ -36,7 +36,7 @@ func resolve(effect: Effect, state: GameState, rng: Rng) -> Array[Event]:
 			if card == null:
 				push_error("Unknown granted card: %s" % id)
 				return []
-			if card.once_per_run and state.owns_or_enacted(id):
+			if not card.available_in_chapter(state) or (card.once_per_run and state.owns_or_enacted(id)):
 				return []
 			state.deck.append(id)
 			return [Event.new(Event.Kind.CARD_GAINED, {"card_id": id})]
@@ -109,6 +109,23 @@ func is_limited_growth(modifier: Modifier, state: GameState) -> bool:
 
 func _scale_count(state: GameState, metric: String, orders: Array = []) -> int:
 	match metric:
+		"relief_plays":
+			var relief: Array = state.flags.get("relief_orders", [])
+			orders.append_array(relief)
+			return relief.size()
+		"policy_investment_switches":
+			# The earlier card in each adjacent pair supplies the link, including
+			# the one into the current card. A reform breaks adjacency only.
+			var previous := &""
+			var switches := 0
+			for i in state.played_cards_this_turn.size():
+				var played: CardDef = card_db.get(state.played_cards_this_turn[i])
+				var kind := played.card_type if played != null else &""
+				if (previous == &"policy" and kind == &"investment") or (previous == &"investment" and kind == &"policy"):
+					switches += 1
+					orders.append(i)
+				previous = kind
+			return switches
 		"policies_played_this_turn":
 			return int(state.flags.get("policies_played_this_turn", 0))
 		"investments_played_this_turn":
@@ -282,6 +299,8 @@ func _adjust_indicator(params: Dictionary, state: GameState) -> Array[Event]:
 		else:
 			push_warning("percent only applies to gdp; applying absolute value to %s" % target)
 	var previous := float(state.indicators.get(target, 0.0))
+	if target == &"unemployment" and delta < 0:
+		details["requested_delta"] = delta
 	state.indicators[target] = previous + delta
 	if economy != null:
 		economy.clamp_indicator(state, target)
@@ -331,9 +350,16 @@ func _extend_modifiers(params: Dictionary, state: GameState) -> Array[Event]:
 			continue
 		if positive_only and not _is_positive_modifier(modifier, state):
 			continue
-		modifier.remaining_turns += delta
+		var applied := delta
+		if params.has("extension_cap"):
+			var used := int(modifier.data.get("extended_turns", 0))
+			applied = mini(delta, int(params["extension_cap"]) - used)
+			if applied <= 0:
+				continue
+			modifier.data["extended_turns"] = used + applied
+		modifier.remaining_turns += applied
 		events.append(Event.new(Event.Kind.MODIFIER_APPLIED, {
-			"extended_by": delta,
+			"extended_by": applied,
 			"source_order": modifier.source_order(state.turn),
 			"target": modifier.target,
 			"scope": modifier.scope,

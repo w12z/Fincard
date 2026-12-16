@@ -29,10 +29,25 @@ func _play(sim: Simulation, id: StringName) -> void:
 
 
 func _next_year(sim: Simulation) -> void:
+	sim.state.turn = sim.state.year * int(sim.rules["turns_per_year"])
 	sim.state.turn_in_year = int(sim.rules["turns_per_year"])
 	sim._end_year()
 	_expect(not sim.state.pending_rewards.is_empty(), "Year end offers rewards, not budgets")
 	sim.apply_command(Command.choose_reward([]))
+
+
+func _settle_turn(sim: Simulation) -> Array[Event]:
+	var events := sim.apply_command(Command.end_turn())
+	# Periodic rewards pause settlement before the next turn or fiscal meeting.
+	if not sim.state.pending_rewards.is_empty() and sim.state.pending_rewards[0].get("turn_reward", false):
+		events.append_array(sim.apply_command(Command.choose_reward([])))
+	if sim.state.pending_event == &"bay_ev_partners":
+		sim.apply_command(Command.resolve_event(0))
+		sim.apply_command(Command.choose_reward([0]))
+	elif sim.state.pending_event == &"bay_ev_shipyard":
+		sim.apply_command(Command.resolve_event(0))
+	_expect(sim.state.pending_event == &"", "Fiscal tests finish the scheduled story before the next action")
+	return events
 
 
 func _test_political_reset() -> void:
@@ -42,7 +57,7 @@ func _test_political_reset() -> void:
 	for previous in [0, 2, 40, -3]:
 		sim.state.political_capital = previous
 		var forecast := sim.forecast_next_turn()
-		var events := sim.apply_command(Command.end_turn())
+		var events := _settle_turn(sim)
 		_expect(sim.state.political_capital == 4 and forecast.political_capital == 4, "Each turn resets to the parameter, whether exhausted, unspent, boosted or negative; forecast agrees")
 		var found := false
 		for event in events:
@@ -51,18 +66,19 @@ func _test_political_reset() -> void:
 		_expect(found, "Reset reports the actual balance delta, not an additive grant")
 	sim.state.modifiers.append(Modifier.new(&"political_capital_gain", Modifier.Op.ADD, 2, -1))
 	sim.state.political_capital = 99
-	sim.apply_command(Command.end_turn())
+	_settle_turn(sim)
 	_expect(sim.state.political_capital == 6 and sim.political_capital_per_turn() == 6, "Per-turn modifiers change the reset target, not the carried balance")
 	sim.state.modifiers.clear()
 	sim.state.modifiers.append(Modifier.new(&"political_capital_gain", Modifier.Op.ADD, 2, 1))
-	sim.apply_command(Command.end_turn())
+	_settle_turn(sim)
 	_expect(sim.state.political_capital == 4, "Expired modifiers stop contributing to the next reset")
+	_settle_turn(sim)
 	sim.rules["political_capital_per_turn"] = 0
 	sim.state.political_capital = 20
-	sim.apply_command(Command.end_turn())
+	_settle_turn(sim)
 	if not sim.state.pending_rewards.is_empty():
 		sim.apply_command(Command.choose_reward([]))
-	_expect(sim.state.political_capital == 0, "A zero target still clears leftover political points, including across years")
+	_expect(sim.state.year == 2 and sim.state.political_capital == 0, "A zero target still clears leftover political points across years")
 	sim.rules["political_capital_per_turn"] = original
 	sim = _prepare()
 	sim._appoint_cabinet(&"arcadia_cab_fed")
@@ -149,10 +165,10 @@ func _run() -> void:
 	_expect(sim.state.budget == 33, "Opening appointment grants one budget at the first turn start")
 	sim = _prepare()
 	for i in 7:
-		sim.apply_command(Command.end_turn())
+		_settle_turn(sim)
 	_expect(sim.state.year == 1 and sim.state.turn == 8 and sim.state.pending_rewards.is_empty(), "First seven settlements stay within the eight-turn year")
-	sim.apply_command(Command.end_turn())
-	_expect(sim.state.turn == 8 and not sim.state.pending_rewards.is_empty(), "Eighth settlement opens annual preparation")
+	_settle_turn(sim)
+	_expect(sim.state.turn == 8 and not sim.state.pending_rewards.is_empty() and not sim.state.pending_rewards[0].get("turn_reward", false), "Eighth settlement opens annual preparation after the periodic reward")
 	sim.apply_command(Command.choose_reward([]))
 	_expect(sim.state.year == 2 and sim.state.turn == 9 and sim.state.turn_in_year == 1, "Ninth turn starts the second fiscal year")
 	await _test_ui()
@@ -181,4 +197,7 @@ func _test_ui() -> void:
 	_expect(sim.state.budget == -9, "Actual UI play spends into deficit")
 	for i in 4:
 		await process_frame
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
+	audio.free()
+	await create_timer(0.15).timeout

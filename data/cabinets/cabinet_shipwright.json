@@ -1,0 +1,13 @@
+{
+  "id": "cabinet_shipwright",
+  "display_name": "伊莎",
+  "rarity": "legendary",
+  "specialty": "平行船台",
+  "rule_text": "每回合第3张手动打出的投资免费再结算1次。自动投资不占次数。",
+  "ability": {
+    "on": "third_manual_investment",
+    "grant": {
+      "replay": 1
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "after_construction_boom_cable",
+  "display_name": "跨海送电",
+  "description": "海床上的铜缆第一次发热，外港的机器一齐开转。本地报纸却刊出了暗下去的街名。",
+  "card_type": "investment",
+  "rarity": "special",
+  "cost": 4,
+  "political_cost": 1,
+  "recovery_route": "construction",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "amount": 0,
+        "scale_by": "active_growth_mods",
+        "per_unit": 4,
+        "cap": 16,
+        "target": "gdp"
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": -3
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_hiring",
+  "display_name": "尼尔",
+  "rarity": "common",
+  "specialty": "以工代赈",
+  "rule_text": "每回合首张直接降低失业率的牌提供2预算，通胀 -0.3个百分点。含自动出牌。",
+  "ability": {
+    "on": "job",
+    "grant": {
+      "budget": 2,
+      "inflation": -0.3
+    }
+  }
+}

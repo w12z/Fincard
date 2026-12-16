@@ -1,5 +1,6 @@
 """Generator checks with an in-memory image provider; never call a paid API."""
 from io import BytesIO
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -29,11 +30,30 @@ class IllustrationTests(unittest.TestCase):
         self.assertIn("完全无字", payload["prompt"])
         return BytesIO(json.dumps({"data": [{"url": "https://image.invalid/test.png"}]}).encode())
 
-    def test_all_events_and_new_reform_have_explicit_scenes(self):
-        events = [json.loads(path.read_text(encoding="utf-8-sig")) for path in (ROOT / "data" / "events").glob("*.json")]
-        self.assertEqual(len(events), 26)
-        self.assertTrue(all(event["id"] in art.SCENES for event in events))
-        self.assertIn("reform_permanent_coordination", art.SCENES)
+    def test_each_card_aid_and_event_has_a_distinct_illustration(self):
+        seen = {}
+        for folder in ("cards", "aids", "events"):
+            kind = "events" if folder == "events" else "cards"
+            assets = ROOT / "assets" / kind
+            manifest = json.loads((assets / "manifest.json").read_text(encoding="utf-8"))
+            size = (768, 384) if kind == "events" else (512, 288)
+            paths = sorted((ROOT / "data" / folder).glob("*.json"))
+            self.assertTrue(paths, folder)
+            if folder == "events":
+                self.assertIn("bay_ev_partners", {p.stem for p in paths})
+            for path in paths:
+                with self.subTest(path=path.name):
+                    entry = json.loads(path.read_text(encoding="utf-8-sig"))
+                    identifier = entry["id"]
+                    self.assertEqual(entry.get("art_id") or identifier, identifier)
+                    self.assertIn(identifier, art.SCENES)
+                    self.assertTrue(manifest[identifier]["prompt"])
+                    with Image.open(assets / (identifier + ".webp")) as image:
+                        self.assertEqual(image.format, "WEBP")
+                        self.assertEqual(image.size, size)
+                        digest = hashlib.sha256(image.convert("RGB").tobytes()).digest()
+                    self.assertNotIn(digest, seen, f"{identifier} duplicates {seen.get(digest)}")
+                    seen[digest] = identifier
 
     def test_event_without_display_name_saves_separate_banner(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -42,7 +62,8 @@ class IllustrationTests(unittest.TestCase):
             with patch.object(art, "ROOT", root), patch.object(art.urllib.request, "urlopen", side_effect=self.fake_provider):
                 identifier, entry = art.generate({"id": "arcadia_ev_bank_run", "title": "test", "description": "test", "_art_kind": "events"}, "test-local-key", False, threading.Event())
             self.assertEqual(identifier, "arcadia_ev_bank_run")
-            with Image.open(root / "assets" / "events" / (identifier + ".png")) as image:
+            with Image.open(root / "assets" / "events" / (identifier + ".webp")) as image:
+                self.assertEqual(image.format, "WEBP")
                 self.assertEqual(image.size, (768, 384))
             self.assertNotIn("test-local-key", json.dumps(entry))
             self.assertNotIn("image.invalid", json.dumps(entry))
@@ -53,13 +74,14 @@ class IllustrationTests(unittest.TestCase):
             output = Path(temporary)
             with patch.object(art, "OUTPUT", output), patch.object(art.urllib.request, "urlopen", side_effect=self.fake_provider):
                 art.generate({"id": "reform_permanent_coordination", "display_name": "test"}, "test-local-key", False, threading.Event())
-            with Image.open(output / "reform_permanent_coordination.png") as image:
+            with Image.open(output / "reform_permanent_coordination.webp") as image:
+                self.assertEqual(image.format, "WEBP")
                 self.assertEqual(image.size, (512, 288))
 
     def test_existing_art_never_generates_again_without_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             output = Path(temporary)
-            target = output / "existing.png"
+            target = output / "existing.webp"
             target.write_bytes(b"original-user-art")
             with patch.object(art, "OUTPUT", output), patch.object(art.urllib.request, "urlopen") as provider:
                 result = art.generate({"id": "existing"}, "test-local-key", False, threading.Event())

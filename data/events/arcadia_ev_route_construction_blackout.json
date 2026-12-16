@@ -1,0 +1,28 @@
+{
+  "id": "arcadia_ev_route_construction_blackout",
+  "title": "轮流亮灯的两岸",
+  "act": "第四幕 · 公共建设",
+  "requires_route": "construction",
+  "requires_flags": ["story_grid_shortage"],
+  "description": "少了那台变压器，钢厂每开一炉，港口就得停两台吊机。余岚请来一艘旧轮船。轮机长说，拆掉它的发电机就能撑到新设备进港。",
+  "choices": [
+    {
+      "label": "买下旧船，给港区补电",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -5 } },
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } }
+      ],
+      "set_flags": ["story_grid_completed"],
+      "story_log": "旧轮船退役当天，它的发电机带动了第一台吊机。"
+    },
+    {
+      "label": "给钢厂让电，港口只开白班",
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 2, "percent": true } },
+        { "kind": "gain_political_capital", "params": { "amount": 2 } }
+      ],
+      "story_log": "钢厂连夜赶工。港区工人提着煤油灯，等天亮才卸货。"
+    }
+  ]
+}

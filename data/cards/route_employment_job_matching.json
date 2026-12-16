@@ -1,11 +1,11 @@
 {
     "id":  "route_employment_job_matching",
     "display_name":  "就业对接",
-    "description":  "在各州设立职业介绍所，帮失业工人更快找到新岗位。",
+    "description":  "介绍所里，老钳工嫌表格写不清自己的手艺，借了把锉刀，当场修好了窗扣。",
     "card_type":  "investment",
     "rarity":  "special",
     "cost":  1,
-    "political_cost":  1,
+    "political_cost":  0,
     "recovery_route":  "employment",
     "reward_min_turn":  29,
     "effects":  [
@@ -13,7 +13,7 @@
                         "kind":  "adjust_indicator",
                         "params":  {
                                        "target":  "unemployment",
-                                       "amount":  -0.8
+                                       "amount":  -1.2
                                    }
                     },
                     {

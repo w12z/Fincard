@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_exchange",
+  "display_name": "索雅",
+  "rarity": "legendary",
+  "specialty": "三方议定",
+  "rule_text": "每回合首次集齐投资、政策、改革三类出牌，获得3预算和2政治点，抽2张。含自动出牌。",
+  "ability": {
+    "on": "all_types",
+    "grant": {
+      "budget": 3,
+      "political_capital": 2,
+      "draw": 2
+    }
+  }
+}

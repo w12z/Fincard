@@ -1,0 +1,84 @@
+{
+  "id": "after_construction_reform_5",
+  "title": "谁在验收单上签字",
+  "act": "第七幕 · 旧港重组",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "白鸥号修好了，船坞门外又排起了队。最后一张验收单留着空白，旧章上刻着已经撤销的工程总局。林澄问苏禾，下一回要是再少一台机器，谁来负责？",
+  "choices": [
+    {
+      "label": "各工段公选验收员，每月公开账本",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "works_vote"
+      ],
+      "story_log": "每段船坞都推举了自己的验收员。第一本账摊在修理铺外，路人也能翻看。"
+    },
+    {
+      "label": "交给港务局，统一担保工程质量",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.6
+          }
+        }
+      ],
+      "set_flags": [
+        "works_public"
+      ],
+      "story_log": "港务局接下保修债务，所有船坞按同一份工价表接单。"
+    },
+    {
+      "label": "保留租约，承租方先交足保修金",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -1
+          }
+        }
+      ],
+      "set_flags": [
+        "works_bond"
+      ],
+      "story_log": "承租人在第一张验收单上盖了私章，旁边钉着不得挪用的保修金收据。",
+      "requires_flags": [
+        "works_lease"
+      ],
+      "lock_reason": "需在第41回合拍卖经营权"
+    }
+  ]
+}

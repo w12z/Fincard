@@ -1,6 +1,6 @@
 {
   "id": "example_aid", "display_name": "发展援助",
-  "description": "一次性提供 6 预算和 3 信心。",
+  "description": "船舱里装着几台拆开的水泵，说明书上密密麻麻写满了译员的铅笔字。",
   "uses": 1,
   "effects": [
     { "kind": "gain_budget", "params": { "amount": 6 } },

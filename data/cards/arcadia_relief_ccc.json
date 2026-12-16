@@ -2,9 +2,9 @@
   "rarity": "common",
   "reward_min_turn": 17,
   "id": "arcadia_relief_ccc", "display_name": "民间资源保护队",
-  "description": "招募失业者参与林地与水土保护工程。",
-  "card_type": "investment", "cost": 3, "political_cost": 1,
+  "description": "山坡上那排新栽的小树，每棵都系着一小片铁皮。仔细看，是旧厂的工号。",
+  "card_type": "investment", "cost": 2, "political_cost": 1,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1.5 } }
+    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2.5 } }
   ]
 }

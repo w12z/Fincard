@@ -1,0 +1,13 @@
+{
+  "id": "combo_employment_payday",
+  "display_name": "发薪长街",
+  "description": "星期六，店主们把赊账簿收回柜台。缝纫铺第一次接到了校服以外的订单。",
+  "card_type": "policy",
+  "rarity": "rare",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 0, "scale_by": "relief_plays", "per_unit": 3, "cap": 9}},
+    {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.4}}
+  ]
+}

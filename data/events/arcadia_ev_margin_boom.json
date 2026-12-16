@@ -2,37 +2,36 @@
   "id": "arcadia_ev_margin_boom",
   "title": "融资买股热潮",
   "act": "第一幕 · 浮华盛世",
-  "art_id": "arcadia_ev_speculation",
-  "description": "街边茶摊都在谈论股票翻倍的传奇。券商将保证金门槛一降再降，普通家庭把养老钱与借来的贷款一股脑投进交易所。",
+  "description": "船票代售处也开始卖股票了。排在余岚前面的年轻人只付了一成订金，就拿到整船的股契。林澄想看一眼底账，柜员却把本子合上了。",
   "choices": [
     {
-      "label": "默许宽松入场，继续托举市场",
+      "label": "照旧准许赊购船股",
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1 } }
       ],
       "set_flags": ["story_bubble_fueled"],
-      "story_log": "内阁放任高杠杆资金涌入股市，牛市情绪愈发狂热。"
+      "story_log": "年轻人把股契折好，又排到队尾。这一回，他想给弟弟也买一份。"
     },
     {
-      "label": "颁布保证金上限令，给投机降温",
+      "label": "要求券商提高买家的首付款",
       "effects": [
         { "kind": "gain_budget", "params": { "amount": -2 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
       ],
       "set_flags": ["story_bubble_curbed"],
-      "story_log": "内阁出手收紧融资门槛，提前压下一部分股市泡沫。"
+      "story_log": "售票员换上了新的首付告示。几个合伙买船股的伙计蹲在台阶上，重新凑了一遍钱。"
     },
     {
-      "label": "由联储协同商业银行实施窗口指导",
+      "label": "请联储会同各行查验底账",
       "requires_cabinets": ["arcadia_cab_fed"],
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
       ],
       "set_flags": ["story_bubble_curbed", "story_fed_guided"],
-      "story_log": "美联储出面精准压降券商授信，既稳住预期又挤出部分泡沫。"
+      "story_log": "联储逐家核对保证金，交易所第一次交出了底账。"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "rarity": "common",
   "id": "starter_small_business", "display_name": "小企业扶持",
-  "description": "为小企业提供担保贷款与经营支持。",
+  "description": "修鞋匠在店门上钉了第二个铜钩。明天起，徒弟也有地方挂围裙了。",
   "card_type": "investment", "cost": 2, "political_cost": 1,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.4, "duration": 3, "source": "小企业扶持" } }

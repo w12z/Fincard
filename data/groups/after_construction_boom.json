@@ -1,0 +1,9 @@
+{
+  "id": "after_construction_boom",
+  "type": "cards",
+  "members": [
+    "after_construction_boom_cable",
+    "after_construction_boom_cold_store",
+    "after_construction_boom_substation"
+  ]
+}

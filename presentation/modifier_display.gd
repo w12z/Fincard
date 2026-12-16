@@ -18,7 +18,7 @@ class Badge extends Button:
 		title.add_theme_font_size_override("font_size", 16)
 		content.add_child(title)
 		if lines.size() > 1:
-			NarrativeText.add_mixed(content, lines[1], flavor_text)
+			NarrativeText.add_sections(content, flavor_text, lines[1])
 		return panel
 
 
@@ -90,8 +90,6 @@ static func _special_entry(sim: Simulation, labels: Dictionary, modifier: Modifi
 		elif weaken_turn > 0:
 			description += "\n强度已减半。"
 	var tooltip := "%s\n%d层 · %s\n%s" % [name, modifier.stacks, duration, description]
-	if definition != null and definition.flavor_text != "":
-		tooltip += "\n\n" + definition.flavor_text
 	if modifier.rule == &"market_overheating":
 		tooltip += "\n股灾额外损失：GDP -%s%%，信心 -%s" % [
 			TextFormatter.fmt(modifier.stacks * float(modifier.data.get("gdp_loss_per_stack", 3))),

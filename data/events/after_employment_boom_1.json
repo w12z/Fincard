@@ -1,0 +1,29 @@
+{
+  "id": "after_employment_boom_1",
+  "title": "下午三点的汽笛",
+  "act": "第六幕 · 省下的两小时",
+  "requires_route": "employment",
+  "requires_flags": ["arc_boom"],
+  "description": "复苏后的头一批新机器进了罐头厂。下午三点，整天的订单就做完了。封罐工陶铃把怀表拨给厂主看。「这多出来的两小时，算谁的？」",
+  "choices": [
+    {
+      "label": "补齐全薪，试行提前下班",
+      "effects": [
+        {"kind": "gain_budget", "params": {"amount": -3}},
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}},
+        {"kind": "gain_card", "params": {"card": "after_employment_boom_seamer"}}
+      ],
+      "story_log": "汽笛提早了两小时，码头上第一次排起等孩子放学的队伍。",
+      "set_flags": ["job_short_day"]
+    },
+    {
+      "label": "加开出口班，按件分成",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 3, "percent": true}},
+        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": 1}},
+        {"kind": "gain_card", "params": {"card": "after_employment_boom_seamer"}}
+      ],
+      "story_log": "新港追加订单。熟手领了双份计件钱，几个慢手的工位空了。"
+    }
+  ]
+}

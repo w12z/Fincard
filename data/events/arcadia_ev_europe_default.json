@@ -1,6 +1,6 @@
 {
-  "id": "arcadia_ev_europe_default", "title": "欧洲债务违约", "min_turn": 17, "cooldown": 10,
-  "description": "欧洲多国无力偿付战时债务，国际金融再度震荡。",
+  "id": "arcadia_ev_europe_default", "title": "战债逾期", "min_turn": 17, "cooldown": 10,
+  "description": "海外寄来的汇票原封不动地退了回来。郁青一连拆开五封信，每一封都在请求宽限。",
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1.2, "percent": true } },
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } },

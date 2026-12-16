@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_mobilization",
   "title": "复苏动员",
-  "act": "第五幕 · 终局决战",
-  "description": "复苏进入决胜期，内阁准备调集全盘资源加速冲刺。",
+  "act": "第五幕 · 解缆前夜",
+  "description": "港务局把「白鸥号」的钥匙还给余岚。她转了两次才拧开生锈的锁。轮机舱里，三封等待批复的动员令平铺在海图上。",
   "choices": [
     {
-      "label": "集中资源推进",
+      "label": "请余岚拆开海图上的信封",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_mobilization",

@@ -1,1 +1,19 @@
-{"id":"example_cabinet_group","type":"cabinets","members":["example_cabinet","cabinet_finn","cabinet_rowan"]}
+{
+  "id": "example_cabinet_group",
+  "type": "cabinets",
+  "members": [
+    "example_cabinet",
+    "cabinet_finn",
+    "cabinet_rowan",
+    "cabinet_tracks",
+    "cabinet_pier",
+    "cabinet_foundry",
+    "cabinet_hiring",
+    "cabinet_canteen",
+    "cabinet_school",
+    "cabinet_customs",
+    "cabinet_press",
+    "cabinet_archive",
+    "cabinet_relief"
+  ]
+}

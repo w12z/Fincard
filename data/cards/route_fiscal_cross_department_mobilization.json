@@ -1,6 +1,6 @@
 {
-  "id": "route_fiscal_cross_department_mobilization", "display_name": "跨部门总动员", "description": "集中各部门资源，同步推进复苏议程。",
-  "card_type": "policy", "rarity": "special", "cost": 4, "political_cost": 1,
+  "id": "route_fiscal_cross_department_mobilization", "display_name": "跨部门总动员", "description": "码头借来议会的长桌当柜台。原先只在公函上见过彼此签名的人，头一次见了面。",
+  "card_type": "policy", "rarity": "special", "cost": 3, "political_cost": 1,
   "recovery_route": "fiscal", "reward_min_turn": 33,
   "effects": [
     {"kind": "gain_political_capital", "params": {"amount": 4}},

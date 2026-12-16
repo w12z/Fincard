@@ -1,0 +1,37 @@
+{
+  "id": "arcadia_ev_charter",
+  "title": "白鹭湾复航公约",
+  "act": "第五幕 · 第一班船",
+  "description": "「白鸥号」的缆绳已经解开。新港派来签约的只有余岚一人。她带了两样东西，一张空白蓝单，一枚刻着两岸港名的新印章。",
+  "choices": [
+    {
+      "label": "凭两岸协议和复航保证金，共管航线",
+      "requires_flags": ["story_bay_shared", "story_credit_stabilized"],
+      "effects": [
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
+        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+      ],
+      "set_flags": ["story_bay_charter"],
+      "story_log": "早年的两岸协议和船员存款作保。余岚盖下了第一枚双港印。"
+    },
+    {
+      "label": "以追回的假货款作保，补签两岸公约",
+      "requires_flags": ["story_ledger_seized"],
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": -4 } },
+        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
+        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+      ],
+      "set_flags": ["story_bay_charter"],
+      "story_log": "听证会上追回的货款换来两岸共管。第一艘船满载麦子出港。"
+    },
+    {
+      "label": "各自签单，先租出一季泊位",
+      "effects": [
+        { "kind": "gain_budget", "params": { "amount": 5 } },
+        { "kind": "gain_political_capital", "params": { "amount": 2 } }
+      ],
+      "story_log": "两岸各留了一本账。余岚买下头一季的泊位，大雾里传来一声长笛。"
+    }
+  ]
+}

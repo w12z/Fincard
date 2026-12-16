@@ -1,0 +1,13 @@
+{
+  "id": "combo_construction_launch",
+  "display_name": "船台齐发",
+  "description": "四声汽笛从船厂一路传到河口。船台上的粉笔工号，今天终于换成了船名。",
+  "card_type": "investment",
+  "rarity": "rare",
+  "cost": 3,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 0, "scale_by": "active_growth_mods", "per_unit": 2, "cap": 8}},
+    {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.6}}
+  ]
+}

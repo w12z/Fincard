@@ -1,0 +1,16 @@
+{
+  "id": "after_employment_boom_seamer",
+  "display_name": "自动封罐线",
+  "description": "桃子还是那批桃子。换了机器，封最后一罐时窗外还有太阳。",
+  "card_type": "investment",
+  "rarity": "special",
+  "recovery_route": "employment",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "cost": 3,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 1.35, "duration": 3, "source": "自动封罐线"}},
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": 1.5}}
+  ]
+}

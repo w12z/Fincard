@@ -1,7 +1,7 @@
 {
     "id":  "stock_market_frenzy",
     "display_name":  "股市狂热",
-    "flavor_text":  "阿卡迪亚正处在前所未有的牛市中，投机资金源源不断涌入交易所，市场对未来的乐观情绪几近狂热。",
+    "flavor_text":  "交易所的黑板又加宽了一尺。最右边那一栏，得踩着椅子才够得着。",
     "description":  "回合结束时，GDP 增长率每达 0.2%，额外获得 2 信心（每回合最多 6 信心）；股灾发生后移除。",
     "rule":  "growth_confidence_bonus",
     "parameters":  {

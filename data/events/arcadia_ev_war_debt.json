@@ -2,7 +2,7 @@
     "id":  "arcadia_ev_war_debt",
     "title":  "战债之争",
     "cooldown":  10,
-    "description":  "昔日盟国恳请减免战债。让步能换来急需的贸易订单，代价是由本国财政承担亏空。",
+    "description":  "昔日盟国的使节带来一封减债请求和一张订货单。说完来意，他把两张纸叠在一起，推到桌子中央。",
     "choices":  [
                     {
                         "label":  "减免盟国战债",

@@ -2,7 +2,7 @@
     "id":  "arcadia_ev_inequality",
     "title":  "分配失衡",
     "cooldown":  10,
-    "description":  "扩张期的红利大多流向了少数大财团，工会强烈要求开征临时累进税。",
+    "description":  "商会的庆功宴还没散，窗外已经有人举起了标语。工会把各厂的分红单和工资条贴在一起，请议员们下楼看看。",
     "choices":  [
                     {
                         "label":  "征收临时累进税",

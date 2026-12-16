@@ -2,7 +2,7 @@
   "rarity": "common",
   "id": "arcadia_cab_treasury",
   "display_name": "凯恩",
-  "description": "统筹财政资金，每财年预算收入永久 +8。",
+  "rule_text": "每财年预算收入 +8。每回合首张结算后预算不超过4的手动政策，额外提供1政治点。",
   "modifiers": [
     {
       "kind": "apply_modifier",
@@ -15,5 +15,12 @@
       }
     }
   ],
-  "triggers": []
+  "triggers": [],
+  "specialty": "财政统筹",
+  "ability": {
+    "on": "lean_policy",
+    "grant": {
+      "political_capital": 1
+    }
+  }
 }

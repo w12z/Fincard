@@ -19,9 +19,13 @@ func process(events: Array[Event], state: GameState, resolver: EffectResolver, r
 				if int(modifier.data.get("on_kind", -1)) != event.kind:
 					continue
 				for layer in modifier.stacks:
+					var changes: Array[Event] = []
 					for raw in modifier.data.get("effects", []):
 						var effect: Effect = raw if raw is Effect else Effect.from_dict(raw)
-						next.append_array(resolver.resolve(effect, state, rng))
+						changes.append_array(resolver.resolve(effect, state, rng))
+					if modifier.data.has("cabinet_id"):
+						CabinetRules.credit_events(state, modifier.data.cabinet_id, changes)
+					next.append_array(changes)
 		all.append_array(next)
 		queue = next
 	return all

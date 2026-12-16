@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_wages",
+  "display_name": "艾默",
+  "rarity": "rare",
+  "specialty": "带薪休假",
+  "rule_text": "每回合首次先后用两张牌直接降低失业率、提高信心，获得1政治点、抽1张，通胀 -0.5个百分点。可隔牌，含自动出牌。",
+  "ability": {
+    "on": "jobs_then_confidence",
+    "grant": {
+      "political_capital": 1,
+      "draw": 1,
+      "inflation": -0.5
+    }
+  }
+}

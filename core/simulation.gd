@@ -24,6 +24,7 @@ var cabinet_reward_pool: Array[StringName] = []
 var aid_reward_pool: Array[StringName] = []
 
 var _scenario: ScenarioDef
+var _chapter_goal: GoalDef
 var _skip_card_choices: bool = false
 
 
@@ -63,6 +64,7 @@ func start_run(scenario_id: StringName) -> Array[Event]:
 	state.year = 1
 	state.flags["opening_setup"] = true
 	events.append_array(_offer_rewards_or_finish())
+	state.record_gdp(events, card_db)
 	return events
 
 
@@ -97,6 +99,8 @@ func apply_command(command: Command) -> Array[Event]:
 		events = trigger_engine.process(events, state, resolver, rng, _iteration_limit())
 		economy.refresh_derived(state)
 		events.append_array(_check_end_conditions(false))
+	if not events.is_empty() and not _skip_card_choices:
+		state.record_gdp(events, card_db)
 	return events
 
 
@@ -120,9 +124,12 @@ func forecast_after_card(card_id: StringName) -> Dictionary:
 	preview.rules["random_event_chance"] = 0.0
 	preview.rules["reward_option_count"] = 0
 	preview._skip_card_choices = true
-	if preview._play_card({"card_id": card_id}).is_empty():
+	var events := preview.apply_command(Command.play_card(card_id))
+	if not events.any(func(event: Event) -> bool: return event.kind == Event.Kind.CARD_PLAYED):
 		return {}
 	var immediate := preview.state.snapshot()
+	if immediate.run_status != GameState.RunStatus.RUNNING:
+		return {"immediate": immediate, "next": immediate}
 	if not preview._can_act():
 		return {"immediate": immediate, "next": null}
 	preview._end_turn()
@@ -136,6 +143,7 @@ func _clone_for_preview() -> Simulation:
 	preview.rng = rng.snapshot()
 	preview.rules = rules.duplicate(true)
 	preview._scenario = _scenario
+	preview._chapter_goal = _chapter_goal
 	preview.turns.phase = turns.phase
 	preview.card_db = card_db
 	preview.event_db = event_db
@@ -164,12 +172,15 @@ func _can_act() -> bool:
 
 
 func _reset_state() -> void:
+	_chapter_goal = null
+	state.played_discard_counts.clear()
 	state.indicators.clear()
 	state.modifiers.clear()
 	state.deck.clear()
 	state.hand.clear()
 	state.discard.clear()
 	state.cabinets.clear()
+	state.cabinet_stats.clear()
 	state.aids.clear()
 	state.flags.clear()
 	state.cards_played_this_turn = 0
@@ -198,6 +209,10 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 	state.turn_in_year += 1
 	events.append_array(_update_crisis_modifiers())
 	state.cards_played_this_turn = 0
+	state.played_discard_counts.clear()
+	state.flags["relief_orders"] = []
+	state.flags["manual_investments"] = 0
+	state.flags["cabinet_job"] = false
 	state.flags["hand_cards_played_this_turn"] = 0
 	state.flags["automatic_play_orders"] = []
 	state.played_cards_this_turn.clear()
@@ -227,6 +242,8 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 		if replay_id == &"":
 			continue
 		var automatic_events := _resolve_played_card(replay_id, true, modifier)
+		if modifier.rule == &"last_card_next_turn" and not automatic_events.is_empty():
+			CabinetRules.credit(state, &"cabinet_rowan", {"replay": 1})
 		events.append_array(trigger_engine.process(automatic_events, state, resolver, rng, _iteration_limit()))
 		economy.refresh_derived(state)
 		events.append_array(_check_end_conditions(false))
@@ -295,7 +312,7 @@ func _record_story(set_flags: Array[StringName], followups: Array[Dictionary], s
 		state.flags["queued_events"] = queued
 	if story_log != "":
 		var chronicle: Array = state.flags.get("story_chronicle", [])
-		chronicle.append("第 %d 回合 · %s" % [state.turn, story_log])
+		chronicle.append("第 %d 年 · %s" % [state.year, story_log])
 		state.flags["story_chronicle"] = chronicle
 
 
@@ -333,6 +350,10 @@ func _schedule_event() -> Array[Event]:
 		queued.remove_at(index)
 		state.flags["queued_events"] = queued
 		return _fire_event(queued_id)
+	# The original crisis pool belongs to the first term. The later acts use
+	# scheduled scenes and callbacks, with unoccupied turns left for deck play.
+	if _chapter_goal != null:
+		return events
 	if rng.next_float() >= float(rules.get("random_event_chance", 0.35)):
 		return events
 	var candidates: Array[StringName] = []
@@ -492,7 +513,7 @@ func _event_card_available(id: StringName) -> bool:
 		return false
 	if card.recovery_route == &"":
 		return _reward_available(Reward.Type.CARD, id)
-	if card.rarity != &"special" or card.recovery_route != StringName(state.flags.get("recovery_route", "")) or state.turn < card.reward_min_turn:
+	if card.rarity != &"special" or not card.available_in_chapter(state):
 		return false
 	return not card.once_per_run or not state.owns_or_enacted(id)
 
@@ -535,7 +556,7 @@ func event_choice_lock_reason(choice_index: int) -> String:
 			var cabinet_name: String = cabinet_db[cabinet_id].display_name if cabinet_db.has(cabinet_id) else String(cabinet_id)
 			return "需任命内阁：%s" % cabinet_name
 	if not _flags_match(choice.requires_flags, choice.forbids_flags):
-		return "前置条件未满足"
+		return choice.lock_reason if choice.lock_reason != "" else "前置条件未满足"
 	if not _effects_affordable(event_effects(choice.effects)):
 		return "预算不足"
 	return ""
@@ -638,6 +659,7 @@ func _finish_turn(retained: StringName = &"") -> Array[Event]:
 			modifier.data["queued_turn"] = state.turn + 1
 			events.append(StatusRules.mark_triggered(modifier, state))
 	events.append_array(_settle_market_worry(settled_growth))
+	CabinetRules.on_settlement(self, events)
 	events.append_array(_advance_modifiers())
 	economy.refresh_derived(state)
 	events.append_array(_check_end_conditions())
@@ -777,6 +799,14 @@ func _play_card(params: Dictionary) -> Array[Event]:
 	var political_cost := int(costs["political"])
 	if not can_spend_budget(budget_cost) or (political_cost > 0 and state.political_capital < political_cost):
 		return events
+	if costs.sources.has(&"first_card_discount"):
+		# Compare final costs with the other discounts still in place.
+		var without := StatusRules.card_costs(card, state, resolver, true)
+		CabinetRules.credit(state, &"cabinet_finn", {
+			"budget": without.budget - budget_cost,
+			"political_capital": without.political - political_cost,
+		})
+	var exhausted := state.budget > 0 and budget_cost >= state.budget
 	state.budget -= budget_cost
 	state.political_capital -= political_cost
 	if budget_cost != 0:
@@ -789,11 +819,11 @@ func _play_card(params: Dictionary) -> Array[Event]:
 			var discount := StatusRules.mark_triggered(modifier, state)
 			discount.params["play_order"] = state.played_cards_this_turn.size() + 1
 			events.append(discount)
-	events.append_array(_resolve_played_card(card_id))
+	events.append_array(_resolve_played_card(card_id, false, null, 0, exhausted))
 	return events
 
 
-func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger: Modifier = null, parent_order: int = 0) -> Array[Event]:
+func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger: Modifier = null, parent_order: int = 0, exhausted: bool = false) -> Array[Event]:
 	var events: Array[Event] = []
 	var card: CardDef = card_db.get(card_id)
 	if card == null:
@@ -829,6 +859,12 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 	events.append(played)
 	var card_events := _resolve_card_effects(card, active_before)
 	events.append_array(card_events)
+	if card.requires_flag == &"arc_boom" and card.available_in_chapter(state):
+		var projects: Dictionary = state.flags.get("demonstrated_projects", {})
+		projects[card.id] = true
+		state.flags["demonstrated_projects"] = projects
+		if projects.size() >= 2 and not state.flags.has("story_demonstrated"):
+			_record_story([&"story_demonstrated"], [], "钟砚夹着采访簿来访。她想请亲手做过这些事的人，在报上写下自己的名字。")
 	if card.card_type == &"policy":
 		# Count the actual grant, including free and automatic plays, before status rewards.
 		for event in card_events:
@@ -837,11 +873,17 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 				break
 	var lowered_unemployment := _direct_indicator_changed(card_events, &"unemployment", false)
 	var raised_confidence := _direct_indicator_changed(card_events, &"confidence", true)
+	# Count the resolved card once, before status rewards and separate automatic copies.
+	if lowered_unemployment or raised_confidence:
+		var relief_orders: Array = state.flags.get("relief_orders", [])
+		relief_orders.append(order)
+		state.flags["relief_orders"] = relief_orders
 	if card.once_per_run:
 		state.flags["enacted:" + String(card_id)] = true
 		_remove_all_copies(card_id)
 	elif not automatic:
 		state.discard.append(card_id)
+		state.played_discard_counts[card_id] = int(state.played_discard_counts.get(card_id, 0)) + 1
 	var repeats: Array[Modifier] = []
 	for modifier in active_before:
 		match modifier.rule:
@@ -894,11 +936,18 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 				if raised_confidence and int(modifier.data.get("triggered_turn", -1)) != state.turn:
 					events.append(StatusRules.mark_triggered(modifier, state))
 					events.append_array(resolver.resolve(Effect.new(Effect.Kind.ADJUST_INDICATOR, {"target": "unemployment", "amount": -float(modifier.data.get("reduction", 0.5)) * modifier.stacks}), state, rng))
+	var cabinet_repeats := CabinetRules.on_play(self, card, card_events, automatic, exhausted, lowered_unemployment, raised_confidence, events)
 	for event in events:
 		if event.kind == Event.Kind.STATUS_TRIGGERED:
 			event.params["play_order"] = order
 	for repeat_source in repeats:
 		events.append_array(_resolve_played_card(card_id, true, repeat_source, order))
+	for id in cabinet_repeats:
+		var replay := _resolve_played_card(card_id, true)
+		replay[0].params["parent_order"] = order
+		replay[0].params["cabinet_id"] = id
+		CabinetRules.credit(state, id, {"replay": 1})
+		events.append_array(replay)
 	for modifier in state.modifiers.duplicate():
 		if modifier.is_expired():
 			state.modifiers.erase(modifier)
@@ -964,6 +1013,7 @@ func _use_aid(params: Dictionary) -> Array[Event]:
 			events.append_array(resolver.resolve(effect, state, rng))
 		state.aids.remove_at(index)
 		events.append(Event.new(Event.Kind.AID_USED, {"aid": aid_id}))
+		CabinetRules.on_aid(self, events)
 		for modifier in StatusRules.active_modifiers(state):
 			if modifier.rule == &"aid_card_repeat" and int(modifier.data.get("used_turn", -1)) != state.turn:
 				modifier.data["used_turn"] = state.turn
@@ -1027,7 +1077,13 @@ func _grant_year_resources() -> Array[Event]:
 	var events: Array[Event] = []
 	var previous_budget := state.budget
 	var carried_budget := state.budget if state.budget < 0 else int(floor(state.budget * budget_retention()))
-	state.budget = carried_budget + annual_income()
+	var income := annual_income()
+	state.budget = carried_budget + income
+	if _has_cabinet(&"arcadia_cab_treasury"):
+		var treasury: CabinetDef = cabinet_db[&"arcadia_cab_treasury"]
+		var others := state.modifiers.filter(func(m: Modifier): return m.source != treasury.display_name)
+		var without := Modifier.apply_all(others, Modifier.SCOPE_FISCAL, &"annual_income", state.base_annual_income, state.turn)
+		CabinetRules.credit(state, treasury.id, {"budget": income - maxi(0, floori(without))})
 	events.append(Event.new(Event.Kind.RESOURCE_CHANGED, {"resource": &"budget", "amount": state.budget - previous_budget}))
 	# Fiscal duration counts income payments, never turns.
 	for modifier in state.modifiers.duplicate():
@@ -1202,15 +1258,19 @@ func _appoint_cabinet(cabinet_id: StringName) -> Array[Event]:
 			return events
 	var definition: CabinetDef = cabinet_db[cabinet_id]
 	state.cabinets.append(definition)
+	state.cabinet_stats[cabinet_id] = {"count": 0, "turn": -1, "totals": {}}
 	events.append(Event.new(Event.Kind.CABINET_APPOINTED, {"cabinet": cabinet_id}))
+	var appointment: Array[Event] = []
 	for effect in definition.modifiers:
-		events.append_array(resolver.resolve(effect, state, rng))
+		appointment.append_array(resolver.resolve(effect, state, rng))
+	CabinetRules.credit_events(state, cabinet_id, appointment)
+	events.append_array(appointment)
 	for index in definition.triggers.size():
 		var trigger: Trigger = definition.triggers[index]
 		events.append_array(resolver.resolve(Effect.new(Effect.Kind.APPLY_MODIFIER, {
 			"scope": "special", "target": "%s_trigger_%d" % [definition.id, index], "rule": "event_effects",
 			"duration": -1, "source": definition.display_name,
-			"data": {"on_kind": trigger.on_kind, "effects": trigger.effects},
+			"data": {"on_kind": trigger.on_kind, "effects": trigger.effects, "cabinet_id": cabinet_id},
 		}), state, rng))
 	var legendary_count := 0
 	for cabinet in state.cabinets:
@@ -1253,17 +1313,68 @@ func _gain_aid(aid_id: StringName) -> Array[Event]:
 	return events
 
 
+func current_goal() -> GoalDef:
+	if _chapter_goal != null:
+		return _chapter_goal
+	return _scenario.goal if _scenario != null else null
+
+
+func _review_recovery(goal: GoalDef) -> Event:
+	var passed := goal.is_achieved(state, economy) and not state.flags.has("arc_intervention")
+	var branch := "arc_boom" if passed else "arc_reform"
+	var gdp := economy.value(state, &"gdp")
+	# Resolve the former five-year ending before setting the new chapter flags.
+	if passed:
+		for ending in _scenario.endings:
+			if ending.matches(state, economy, true):
+				state.flags["review_ending"] = ending.id
+				break
+	state.flags[branch] = true
+	state.flags["review_gdp"] = gdp
+	_chapter_goal = goal.continuation(branch, gdp)
+	var line := "复苏评审通过，取得腾飞授权。" if passed else "复苏评审未通过，议会授予两年改革任期。"
+	_record_story([], [], "议长在复苏报告末页盖了章，余岚领走了一份副本。" if passed else "旁听席递来的请愿书摆上了议长的桌子。内阁以一票之差留任。")
+	return Event.new(Event.Kind.CUSTOM, {"chapter": line})
+
+
+func _intervene(review: Dictionary) -> Array[Event]:
+	# A single caretaker mandate after choosing a route. Only restore distressed
+	# indicators; cards, fiscal liabilities and the player's decisions carry over.
+	state.flags["arc_intervention"] = true
+	var line := "议会启动临时托管，保留原内阁与债务。第五年末评审后转入改革，再次触及危机线将下台。"
+	_record_story([], [], "议会派来的托管员在内阁长桌旁加了一把椅子。旧账簿一册也没撤走。")
+	var events: Array[Event] = [Event.new(Event.Kind.CUSTOM, {"chapter": line})]
+	for key in review.intervention:
+		var limits: Array = review.intervention[key]
+		var value := economy.value(state, StringName(key))
+		var delta := clampf(value, limits[0], limits[1]) - value
+		if not is_zero_approx(delta):
+			events.append_array(resolver.resolve(Effect.new(Effect.Kind.ADJUST_INDICATOR, {
+				"target": key, "amount": delta,
+			}), state, rng))
+	economy.refresh_derived(state)
+	return events
+
+
 func _check_end_conditions(allow_win: bool = true) -> Array[Event]:
 	var events: Array[Event] = []
 	if state.run_status != GameState.RunStatus.RUNNING or _scenario == null or _scenario.goal == null:
 		return events
-	var goal := _scenario.goal
+	var goal := current_goal()
+	if goal.is_failed(state, economy) and goal.review.has("intervention") and state.flags.has("recovery_route") and not state.flags.has("arc_intervention"):
+		events.append_array(_intervene(goal.review))
 	if goal.is_failed(state, economy):
 		state.run_status = GameState.RunStatus.LOST
 		state.flags["loss_reason"] = "loss_condition"
 		events.append(Event.new(Event.Kind.RUN_LOST, {"reason": "loss_condition"}))
 		return events
-	if not allow_win or (goal.after_turn > 0 and state.turn <= goal.after_turn):
+	if not allow_win:
+		return events
+	if not goal.review.is_empty():
+		if state.turn >= int(goal.review.turn):
+			events.append(_review_recovery(goal))
+		return events
+	if goal.after_turn > 0 and state.turn <= goal.after_turn:
 		return events
 	if goal.is_achieved(state, economy):
 		state.run_status = GameState.RunStatus.WON

@@ -2,7 +2,7 @@
   "id": "reform_agenda_reserve",
   "display_name": "议程储备制度",
   "rarity": "rare",
-  "description": "为后续议程预留政治支持。",
+  "description": "议事厅的钟慢了五分钟。老书记员一直不肯调准，说那是留给迟到的请愿人的。",
   "card_type": "reform",
   "cost": 2,
   "political_cost": 3,

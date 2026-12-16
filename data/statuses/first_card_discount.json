@@ -1,7 +1,7 @@
 {
     "id":  "first_card_discount",
     "display_name":  "先行协调",
-    "description":  "每回合首张打出的卡牌预算与政治成本各 -1，最低为 0。",
+    "description":  "每回合首张手动打出的卡牌预算与政治成本各 -1，最低为 0。自动出牌不占用折扣。",
     "rule":  "first_card_discount",
     "amount":  1
 }

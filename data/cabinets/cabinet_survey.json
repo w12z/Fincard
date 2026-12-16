@@ -1,0 +1,15 @@
+{
+  "id": "cabinet_survey",
+  "display_name": "奎恩",
+  "rarity": "common",
+  "specialty": "联合勘测",
+  "rule_text": "每回合首张结算后预算不超过5的手动投资，让你抽1张，获得2预算和3信心。",
+  "ability": {
+    "on": "lean_investment",
+    "grant": {
+      "draw": 1,
+      "budget": 2,
+      "confidence": 3
+    }
+  }
+}

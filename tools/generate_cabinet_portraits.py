@@ -5,19 +5,25 @@ import json
 import os
 from pathlib import Path
 import random
+import sys
 import time
 import urllib.error
 import urllib.request
 
 
 ROOT = Path(__file__).resolve().parents[1]
+TOOLS_DIR = Path(__file__).resolve().parent
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+from compress_images import save_compressed_webp
+
 OUTPUT = ROOT / "assets" / "portraits"
 ENDPOINT = "https://open.bigmodel.cn/api/paas/v4/images/generations"
 
 
 def generate(path: Path, key: str, overwrite: bool) -> str:
     cabinet = json.loads(path.read_text(encoding="utf-8"))
-    target = OUTPUT / (cabinet["id"] + ".png")
+    target = OUTPUT / (cabinet["id"] + ".webp")
     if target.exists() and not overwrite:
         return f"{cabinet['id']}: existing portrait retained"
     rng = random.SystemRandom()
@@ -68,7 +74,7 @@ def generate(path: Path, key: str, overwrite: bool) -> str:
         from io import BytesIO
         from PIL import Image
         with Image.open(BytesIO(image)) as source:
-            source.convert("RGB").resize((256, 256), Image.Resampling.LANCZOS).save(target)
+            save_compressed_webp(source.convert("RGB").resize((256, 256), Image.Resampling.LANCZOS), target)
         target.with_suffix(".json").write_text(json.dumps({
             "model": "glm-image", "cabinet_id": cabinet["id"], "prompt": prompt,
         }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

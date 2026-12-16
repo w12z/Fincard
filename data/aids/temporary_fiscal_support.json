@@ -1,7 +1,7 @@
 {
     "id":  "temporary_fiscal_support",
     "display_name":  "过渡财政救济",
-    "description":  "未来 2 个财年，年度预算收入 +6。",
+    "description":  "旧账簿已经封存，新账簿还没送到。出纳把那张汇票夹在了日历里。",
     "uses":  1,
     "effects":  [
                     {

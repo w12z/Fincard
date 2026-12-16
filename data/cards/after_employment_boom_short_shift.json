@@ -1,0 +1,16 @@
+{
+  "id": "after_employment_boom_short_shift",
+  "display_name": "全薪短班",
+  "description": "三点钟，陶铃推开家门。女儿还穿着校服，以为家里的钟坏了。",
+  "card_type": "policy",
+  "rarity": "special",
+  "recovery_route": "employment",
+  "requires_flag": "arc_boom",
+  "reward_min_turn": 41,
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1.5}},
+    {"kind": "draw_cards", "params": {"count": 2}}
+  ]
+}

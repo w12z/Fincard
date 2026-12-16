@@ -1,9 +1,9 @@
 {
   "rarity": "common",
   "id": "starter_efficiency", "display_name": "行政效率改革",
-  "description": "精简办事流程，清理重复审批。",
-  "card_type": "reform", "once_per_run": true, "cost": 3, "political_cost": 3,
+  "description": "大厅的长椅搬走了一半。剩下那几张，被等候的人挪到了窗边晒太阳。",
+  "card_type": "reform", "once_per_run": true, "cost": 2, "political_cost": 2,
   "effects": [
-    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.1, "duration": -1, "source": "行政效率改革" } }
+    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.2, "duration": -1, "source": "行政效率改革" } }
   ]
 }

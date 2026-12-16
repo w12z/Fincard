@@ -2,7 +2,7 @@
     "rarity":  "common",
     "id":  "arcadia_recover_tariff",
     "display_name":  "临时保护关税",
-    "description":  "提高进口关税以护住本土工厂，海外贸易却因此降温。",
+    "description":  "海关换税册那天，白鸥号上的缝纫机在栈桥上过了一夜。",
     "card_type":  "policy",
     "cost":  0,
     "political_cost":  1,

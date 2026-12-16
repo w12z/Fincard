@@ -1,6 +1,6 @@
 {
-  "id": "route_employment_national_broadcast", "display_name": "全国广播动员", "description": "通过全国广播争取民众对复苏行动的支持。",
-  "card_type": "policy", "rarity": "special", "cost": 0, "political_cost": 2,
+  "id": "route_employment_national_broadcast", "display_name": "全国广播动员", "description": "话筒前摆着一杯水。播音员刚念完陶铃的来信，玻璃后面的接线灯就全亮了。",
+  "card_type": "policy", "rarity": "special", "cost": 0, "political_cost": 1,
   "recovery_route": "employment", "reward_min_turn": 33,
   "effects": [
     {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 10}},

@@ -1,0 +1,57 @@
+{
+  "id": "after_fiscal_reform_2",
+  "title": "名单上没有的人",
+  "act": "第六幕 · 旧债新约",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "第一册债簿印出来，缺了整排船员的名字。他们的工钱由船东代买了公债，账上只记着白鸥号。余岚把一叠沾了机油的工资条倒在听证桌上。",
+  "choices": [
+    {
+      "label": "按工资条分户，缓付整船欠息",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "story_log": "船员按指印领到自己的债簿，船东失去了一整船的表决权。",
+      "set_flags": [
+        "fiscal_workers"
+      ]
+    },
+    {
+      "label": "先按船名登记，立即发放周转款",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1.5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        }
+      ],
+      "story_log": "船东拿到周转款。船员把工资条交给郁青保管，要求日后复核。",
+      "set_flags": [
+        "fiscal_shipowners"
+      ]
+    }
+  ]
+}

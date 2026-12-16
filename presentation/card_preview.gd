@@ -42,5 +42,5 @@ static func build(details: String, budget: String, political: String, card: Card
 	var description := "\n".join(lines)
 	if card != null and card.once_per_run:
 		description += "\n打出后移除所有同名牌，仍可自动重打。"
-	NarrativeText.add_mixed(content, description, card.description if card != null else "")
+	NarrativeText.add_sections(content, card.description if card != null else "", description)
 	return panel

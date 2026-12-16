@@ -1,0 +1,88 @@
+{
+  "id": "after_construction_reform_2",
+  "title": "第八台，第二份账",
+  "act": "第六幕 · 旧港重组",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "林澄翻出当年失踪的第八台变压器的账页。设备款和保险款都算进了欠债，两个债主竟拿着相同编号的收据。法院给了三天，逾期就得按账面清偿。",
+  "choices": [
+    {
+      "label": "停工复核，冻结两笔可疑债权",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "works_audit"
+      ],
+      "story_log": "仓库重新封存。林澄逐笔比对旧单，给法庭送去了一份重号清单。"
+    },
+    {
+      "label": "折价和解，先让吊机复工",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 0.8,
+            "duration": 3,
+            "source": "折价复工"
+          }
+        }
+      ],
+      "set_flags": [
+        "works_settle"
+      ],
+      "story_log": "债主收下折价债券。法院收起了那两份还没核清的收据。"
+    },
+    {
+      "label": "调取旧案的清查底册，当庭销去重债",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_audit"
+      ],
+      "story_log": "当年追查变压器留下的底册救了码头。法庭驳回了重复索款。",
+      "requires_flags": [
+        "story_clean_construction"
+      ],
+      "lock_reason": "需在第27回合清查项目或派驻督察组"
+    }
+  ]
+}

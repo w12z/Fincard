@@ -1,6 +1,6 @@
 {
   "id": "policy_coalition_negotiation", "display_name": "联合协商", "rarity": "rare",
-  "description": "协调党团与社会团体，扩大政策支持联盟。",
+  "description": "几个党团各自包下了茶馆的一间雅座。谈到半夜，伙计干脆撤了屏风。",
   "card_type": "policy", "cost": 4, "political_cost": 1, "once_per_run": false,
   "effects": [
     { "kind": "gain_political_capital", "params": { "amount": 5 } }

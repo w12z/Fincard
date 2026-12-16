@@ -1,0 +1,95 @@
+{
+  "id": "after_construction_boom_4",
+  "title": "第八号的备件",
+  "act": "第七幕 · 跨海电网",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "风暴掀翻了港区变电房的屋顶。苏禾在水里捞起一只木箱，上面写着「第八号变压器备件」。当年那桩旧案又上了报。箱里唯一完好的线圈，该装在哪一端？",
+  "choices": [
+    {
+      "label": "抢修海缆，接受铝厂垫款",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_cable"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_repair_export"
+      ],
+      "story_log": "海缆先通了电。铝厂垫付抢修费，换走下一季的优先权。"
+    },
+    {
+      "label": "留给老码头，拆下厂区备用机",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_cold_store"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "works_repair_shore"
+      ],
+      "story_log": "冷库保住了渔获。厂区停了一个轮班，派人到港口催还设备。"
+    },
+    {
+      "label": "按双向协议向新港借机，两头同时修",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_substation"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        }
+      ],
+      "set_flags": [
+        "works_reverse"
+      ],
+      "story_log": "白鸥号逆风载来一台旧机。午夜，电表的指针第一次朝内海转。",
+      "requires_flags": [
+        "works_link"
+      ],
+      "lock_reason": "需在第44回合约定交换夜间余电"
+    }
+  ]
+}

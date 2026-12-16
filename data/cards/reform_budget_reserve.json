@@ -1,7 +1,7 @@
 {
   "rarity": "rare",
   "id": "reform_budget_reserve", "display_name": "预算结转制度",
-  "description": "建立跨年度资金管理制度。", "card_type": "reform",
+  "description": "除夕夜，出纳照旧取出一把剪刀。翻过新账簿的封皮，他又把剪刀收了回去。", "card_type": "reform",
   "cost": 0, "political_cost": 3, "once_per_run": true,
   "effects": [{ "kind": "apply_modifier", "params": { "scope": "fiscal", "target": "budget_retention", "value": 0.25, "duration": -1, "source": "预算结转制度" } }]
 }

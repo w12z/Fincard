@@ -230,7 +230,7 @@ static func _later_sources(sim: Simulation, next: GameState, target: StringName)
 			if not _affects(trigger.effects, target):
 				continue
 			if trigger.on_kind == Event.Kind.TURN_ENDED or (next.turn > sim.state.turn and trigger.on_kind == Event.Kind.TURN_STARTED) or (next.year > sim.state.year and trigger.on_kind == Event.Kind.YEAR_STARTED):
-				var node := _node("cabinet_%s_%d" % [cabinet.id, index], cabinet.display_name, 0, cabinet.description)
+				var node := _node("cabinet_%s_%d" % [cabinet.id, index], cabinet.display_name, 0, cabinet.rule_text)
 				node["context"] = true
 				node["text"] = "触发"
 				nodes.append(node)

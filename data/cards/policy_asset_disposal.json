@@ -1,6 +1,6 @@
 {
   "id": "policy_asset_disposal", "display_name": "资产处置", "rarity": "common",
-  "description": "出售闲置资产，回笼财政资金。",
+  "description": "旧海关拍卖日，钟楼上的大钟也编了号。全城的钟表匠都来了。",
   "card_type": "policy", "cost": 0, "political_cost": 1, "once_per_run": false,
   "effects": [
     { "kind": "gain_budget", "params": { "amount": 2 } },

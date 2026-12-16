@@ -1,0 +1,31 @@
+{
+  "id": "after_fiscal_reform_registry",
+  "display_name": "记名换债法",
+  "description": "林澄给每本债簿缝上一条窄窄的白布，留给持有人亲手签名。",
+  "card_type": "reform",
+  "rarity": "special",
+  "cost": 1,
+  "political_cost": 1,
+  "recovery_route": "fiscal",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "fiscal",
+        "target": "annual_income",
+        "source": "记名换债法",
+        "value": 6,
+        "duration": -1
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 8
+      }
+    }
+  ]
+}

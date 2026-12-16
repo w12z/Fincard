@@ -117,7 +117,7 @@ func _test_reward_gates() -> void:
 		sim.state.turn = turn
 		for id in POST_CRISIS:
 			_expect(not sim._reward_available(Reward.Type.CARD, id), "Crisis cards are excluded from earlier rewards: %s" % id)
-	_expect(sim.state.hand.count(&"arcadia_relief_dole") + sim.state.deck.count(&"arcadia_relief_dole") + sim.state.discard.count(&"arcadia_relief_dole") == 2, "Starter relief cards are preserved")
+	_expect(sim.state.hand.count(&"arcadia_relief_dole") + sim.state.deck.count(&"arcadia_relief_dole") + sim.state.discard.count(&"arcadia_relief_dole") == 0, "Crisis relief is not in the pre-crash starting deck")
 	sim = _prepare(16)
 	sim.turns.enter(TurnStateMachine.Phase.TURN_END)
 	for id in POST_CRISIS:
@@ -127,7 +127,7 @@ func _test_reward_gates() -> void:
 	sim.state.flags["enacted:arcadia_recover_bank_holiday"] = true
 	controller.rules["random_event_chance"] = 1.0
 	sim._schedule_event()
-	_expect(sim.state.pending_event == &"arcadia_ev_market_stabilization" and sim.state.pending_event_choices.size() == 1 and sim.state.pending_event_choices[0]["label"] == "拟定稳市方案", "The exclusive event overrides random events and has one acquire-card option")
+	_expect(sim.state.pending_event == &"arcadia_ev_market_stabilization" and sim.state.pending_event_choices.size() == 1 and sim.state.pending_event_choices[0]["label"] == controller.events[&"arcadia_ev_market_stabilization"].choices[0].label, "The exclusive event overrides random events and has one acquire-card option")
 	sim.apply_command(Command.resolve_event(0))
 	_expect(sim.state.pending_rewards.size() == 1 and sim.state.pending_rewards[0]["options"].size() == 3, "Clicking the event option creates three distinct card choices")
 	var group: Dictionary = sim.state.pending_rewards[0]
@@ -149,28 +149,32 @@ func _test_reward_gates() -> void:
 		_expect(sim.state.pending_event == pair[1], "The later recovery event also takes exclusive precedence")
 		sim.apply_command(Command.resolve_event(0))
 		sim.apply_command(Command.choose_reward([]))
+		_expect(not sim.state.pending_rewards.is_empty() and sim.state.pending_rewards[0].get("removal_pending", false), "Skipping a card offers deck thinning")
+		if not sim.state.pending_rewards.is_empty():
+			sim.apply_command(Command.choose_removed_card(0, sim.state.pending_rewards[0].token))
 		_expect(sim.state.turn == pair[0] and sim.state.pending_rewards.is_empty() and sim.state.pending_event == &"", "Skipping event cards returns to the same turn without annual setup")
 	controller.rules["random_event_chance"] = 0.0
 
 
 func _test_victory_and_deadline() -> void:
-	var sim := _prepare(23)
-	sim.state.indicators[&"gdp"] = 250
-	sim.state.indicators[&"unemployment"] = 3
-	sim._check_end_conditions()
-	_expect(sim.state.run_status == GameState.RunStatus.RUNNING, "Victory is unavailable before turn twenty-four")
-	sim.state.turn = 24
-	sim._check_end_conditions()
-	_expect(sim.state.run_status == GameState.RunStatus.WON, "Victory becomes available at turn twenty-four")
-	sim = _prepare(40)
-	sim.state.indicators[&"gdp"] = 250
-	sim.state.indicators[&"unemployment"] = 3
-	sim.apply_command(Command.end_turn())
-	_expect(sim.state.run_status == GameState.RunStatus.WON, "The final fortieth settlement can still win")
-	sim = _prepare(40)
-	sim.state.indicators[&"gdp"] = 100
-	sim.apply_command(Command.end_turn())
-	_expect(sim.state.run_status == GameState.RunStatus.LOST and sim.state.flags.get("loss_reason") == "deadline", "Unfinished runs lose at turn forty")
+	for passed in [true, false]:
+		for win in [true, false]:
+			var sim := _prepare(40)
+			sim.state.flags.recovery_route = &"construction"
+			sim.state.indicators.gdp = 300.0 if passed else 190.0
+			sim.state.indicators.unemployment = 3
+			sim._check_end_conditions()
+			_expect(sim.state.flags.has("arc_boom") == passed and sim.state.flags.has("arc_reform") != passed, "A failed review gives a second term")
+			sim.state.indicators.gdp = 510.0 if win else 230.0
+			sim.state.turn = 55
+			sim._check_end_conditions()
+			_expect(sim.state.run_status == GameState.RunStatus.RUNNING, "No win before the final choice and settlement")
+			sim.state.turn = 56
+			sim.state.year = 7
+			sim.apply_command(Command.end_turn())
+			_expect(sim.state.run_status == (GameState.RunStatus.WON if win else GameState.RunStatus.LOST), "The last settlement can still win either mandate")
+			if not win:
+				_expect(sim.state.flags.get("loss_reason") == "deadline", "Unfinished runs lose at the seventh year end")
 
 
 func _test_reward_ui() -> void:
@@ -179,6 +183,8 @@ func _test_reward_ui() -> void:
 	root.add_child(ui)
 	ui.setup(controller, &"arcadia")
 	ui._dispatch(Command.choose_reward([]))
+	while ui._pile_motion_active:
+		await process_frame
 	var sim := controller.simulation
 	sim.state.turn = 17
 	sim._schedule_event()
@@ -187,7 +193,7 @@ func _test_reward_ui() -> void:
 	for child in ui._overlay_box.get_children():
 		if child is Button:
 			choices.append(child)
-	_expect(choices.size() == 1 and choices[0].text == "拟定稳市方案", "The initial popup presents exactly one acquire-card button")
+	_expect(choices.size() == 1 and choices[0].text == controller.events[&"arcadia_ev_market_stabilization"].choices[0].label, "The initial popup presents exactly one acquire-card button")
 	if choices.size() == 1:
 		choices[0].pressed.emit()
 		var row: HBoxContainer = ui._overlay_box.get_child(1)
@@ -197,8 +203,10 @@ func _test_reward_ui() -> void:
 		var hand_size := sim.state.hand.size()
 		card.pressed.emit()
 		_expect(sim.state.hand.size() == hand_size + 1 and not ui._overlay_root.visible, "Clicking a card closes selection and places it in the hand")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _run() -> void:

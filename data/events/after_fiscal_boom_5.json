@@ -1,0 +1,121 @@
+{
+  "id": "after_fiscal_boom_5",
+  "title": "最后一枚蓝戳",
+  "act": "第七幕 · 海峡清算",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "林澄要把第一张蓝单送进档案馆。郁青拦住他，指了指背后的空格。「明天若再断线，谁有权在这里盖停兑的章？」",
+  "choices": [
+    {
+      "label": "把夜窗交给各地邮局联署担保",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "story_log": "邮差和渔工一同在蓝单上按了手印。下一班渡船会把它送到最远的岛上。",
+      "set_flags": [
+        "fiscal_postal_union"
+      ],
+      "requires_flags": [
+        "fiscal_night_window"
+      ],
+      "lock_reason": "鱼市积单时须开设小额夜窗"
+    },
+    {
+      "label": "公示差额账，交由两岸共同裁决",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -0.8
+          }
+        }
+      ],
+      "story_log": "两岸议会各收一把柜钥，任何一方都不能单开账柜。",
+      "set_flags": [
+        "fiscal_joint_board"
+      ],
+      "requires_flags": [
+        "fiscal_audit",
+        "fiscal_joint_line"
+      ],
+      "lock_reason": "须在断线后核销重单或复点货物，须依公约合管海缆"
+    },
+    {
+      "label": "由汇兑所自行担保，继续营业",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.8
+          }
+        }
+      ],
+      "story_log": "总账留在汇兑所。郁青在门边挂了一块写着担保人姓名的铜牌。",
+      "set_flags": [
+        "fiscal_private_board"
+      ]
+    },
+    {
+      "label": "公开清算细则，允许小票号互相查账",
+      "requires_flags": [
+        "story_demonstrated",
+        "archive_ferry"
+      ],
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "set_flags": [
+        "story_public_record"
+      ],
+      "story_log": "郁青摘下柜台的铜牌，把查账时刻表挂在了渡船上。"
+    }
+  ]
+}

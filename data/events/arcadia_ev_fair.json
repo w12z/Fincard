@@ -1,0 +1,61 @@
+{
+  "id": "arcadia_ev_fair",
+  "title": "世界博览会的空展位",
+  "act": "第七年 · 万国来客",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "一场大雾把外国展团挡在湾外。余岚拿粉笔划出一块空地，问能不能把沿岸的老工艺也请进来。林澄量了量，正好够摆一套设备和两张长凳。",
+  "choices": [
+    {
+      "label": "把展位交给老师傅，现场招徒",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1.5
+          }
+        }
+      ],
+      "card_reward": {
+        "route_groups": {
+          "construction": "after_construction_boom",
+          "employment": "after_employment_boom",
+          "fiscal": "after_fiscal_boom"
+        },
+        "option_count": 3,
+        "destination": "hand"
+      },
+      "story_log": "老师傅把设备拆开，来参观的人排队领走了图纸。"
+    },
+    {
+      "label": "预售海外订单，出让优先权",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 6
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1.5
+          }
+        }
+      ],
+      "card_reward": {
+        "route_groups": {
+          "construction": "after_construction_boom",
+          "employment": "after_employment_boom",
+          "fiscal": "after_fiscal_boom"
+        },
+        "option_count": 3,
+        "destination": "hand"
+      },
+      "story_log": "第一批买家留下了订金。从这天起，港口的报价单多了一栏外销价。"
+    }
+  ]
+}

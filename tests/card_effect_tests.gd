@@ -209,7 +209,13 @@ func _test_investments() -> void:
 	var sim := _prepare()
 	_play(sim, &"starter_infrastructure")
 	for remaining in [3, 2, 1, 0]:
-		sim.apply_command(Command.end_turn())
+		var events := sim.apply_command(Command.end_turn())
+		_expect(events.any(func(event: Event): return event.kind == Event.Kind.TURN_ENDED), "Countdown advances through a real settlement")
+		if sim.state.pending_event == &"bay_ev_partners":
+			sim.apply_command(Command.resolve_event(0))
+			sim.apply_command(Command.choose_reward([0]))
+		if not sim.state.pending_rewards.is_empty() and sim.state.pending_rewards[0].get("turn_reward", false):
+			sim.apply_command(Command.choose_reward([]))
 		var found := false
 		for modifier in sim.state.modifiers:
 			if modifier.source == &"基础设施投资":
@@ -381,8 +387,10 @@ func _test_event_ui() -> void:
 			break
 	_expect(sim.state.budget == 0 and sim.state.pending_event == &"", "Actual event UI click must pay budget and resolve")
 	_expect(ui._overlay_panel.theme_type_variation == &"", "Event palette must reset after resolution")
+	var audio := SfxAudio.ensure(ui)
 	ui.free()
-	await process_frame
+	audio.free()
+	await create_timer(0.15).timeout
 
 
 func _test_relief() -> void:

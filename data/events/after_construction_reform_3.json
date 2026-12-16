@@ -1,0 +1,101 @@
+{
+  "id": "after_construction_reform_3",
+  "title": "凭条也能交房租",
+  "act": "第六幕 · 旧港重组",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "欠薪凭条发下来了。房东只收现金，沿街却有一排抵债收回的空铺面。苏禾把修理铺的招牌立在第一间门口，提议拿工钱抵租。债权人要求优先挑铺。",
+  "choices": [
+    {
+      "label": "先给工人选铺，国库垫付押金",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_reform_payroll"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -2
+          }
+        }
+      ],
+      "set_flags": [
+        "works_shops"
+      ],
+      "story_log": "修理铺开张了，第一笔活是修好房东那只坏了半年的电表。"
+    },
+    {
+      "label": "拍卖铺面，按成交价兑付凭条",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_reform_payroll"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        }
+      ],
+      "set_flags": [
+        "works_sale"
+      ],
+      "story_log": "拍卖师当场兑现了一批欠薪。另几户工人排到最后，只领到一张候补单。"
+    },
+    {
+      "label": "合作社统租，凭工时入股",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_reform_payroll"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "set_flags": [
+        "works_shares"
+      ],
+      "story_log": "每张凭条都换成一份表决权。苏禾把第一份租约钉在排水泵旁。",
+      "requires_flags": [
+        "works_coop"
+      ],
+      "lock_reason": "需在第41回合由工人合作社接手"
+    }
+  ]
+}

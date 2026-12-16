@@ -1,0 +1,13 @@
+{
+  "id": "cabinet_union",
+  "display_name": "莉娅",
+  "rarity": "legendary",
+  "specialty": "工时公约",
+  "rule_text": "每回合首次降低失业率超出下限时，每溢出1个百分点，GDP +4，按比例折算，上限 +8。仅限出牌，含自动。",
+  "ability": {
+    "on": "overflow",
+    "grant": {
+      "gdp": 4
+    }
+  }
+}

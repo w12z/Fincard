@@ -1,0 +1,31 @@
+{
+  "id": "after_construction_reform_section",
+  "display_name": "分段复工",
+  "description": "苏禾把港区的大图剪成几块，分给各段工头。到了晚上，她又借着窗外的灯光拼回去。",
+  "card_type": "investment",
+  "rarity": "special",
+  "cost": 2,
+  "political_cost": 1,
+  "recovery_route": "construction",
+  "requires_flag": "arc_reform",
+  "reward_min_turn": 41,
+  "effects": [
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "value": 0.7,
+        "duration": 3,
+        "source": "分段复工"
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 5
+      }
+    }
+  ]
+}

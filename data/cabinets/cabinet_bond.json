@@ -1,0 +1,14 @@
+{
+  "id": "cabinet_bond",
+  "display_name": "尤安",
+  "rarity": "rare",
+  "specialty": "配套借款",
+  "rule_text": "每回合首张直接带来预算收入的政策额外提供3预算，通胀 +0.2个百分点。含自动出牌。",
+  "ability": {
+    "on": "funded_policy",
+    "grant": {
+      "budget": 3,
+      "inflation": 0.2
+    }
+  }
+}

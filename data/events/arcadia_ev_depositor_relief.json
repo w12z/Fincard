@@ -2,12 +2,11 @@
   "id": "arcadia_ev_depositor_relief",
   "title": "储户排起有序长队",
   "act": "第二幕 · 百日抢险",
-  "art_id": "arcadia_ev_bank_run",
   "requires_flags": ["story_saved_banks"],
-  "description": "先前的紧急注资稳住了头部银行的柜台。虽然街面依然萧条，但不再有人砸门挤兑，一些商户开始试着把现金重新存回金库。",
+  "description": "紧急注资后的第四张兑付告示终于贴出。排在头一个的余岚取了船员们的积蓄，又把钱推回柜台。这回存折上写的是「复航保证金」。",
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
   ],
   "set_flags": ["story_credit_stabilized"],
-  "story_log": "先期银行救助显效，挤兑潮逐渐平息，市场重新恢复基本秩序。"
+  "story_log": "余岚把写着「复航保证金」的存折交给大副保管。"
 }

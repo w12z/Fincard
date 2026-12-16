@@ -1,0 +1,13 @@
+{
+  "id": "combo_construction_cranes",
+  "display_name": "吊机接力",
+  "description": "夜班工长在交班簿上画了两道箭头。第一台吊机刚松钩，第二台已经转向。",
+  "card_type": "policy",
+  "rarity": "legendary",
+  "cost": 2,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "apply_modifier", "params": {"scope": "special", "target": "repeat_investment", "duration": 1, "stacks": 1}},
+    {"kind": "draw_cards", "params": {"count": 1}}
+  ]
+}

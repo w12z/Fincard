@@ -1,7 +1,7 @@
 {
   "rarity": "rare",
   "id": "arcadia_recover_sec", "display_name": "证券交易监管",
-  "description": "设立证券监管机构，规范信息披露与市场交易。",
+  "description": "交易所第一次把董事名单贴到了街上。林澄在三张告示上圈出了同一个姓氏。",
   "card_type": "reform", "once_per_run": true, "cost": 3, "political_cost": 2,
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } },

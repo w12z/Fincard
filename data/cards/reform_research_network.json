@@ -1,6 +1,6 @@
 {
   "id": "reform_research_network", "display_name": "政策研究网络", "rarity": "rare",
-  "description": "连接研究机构与政策部门，建立常设咨询网络。",
+  "description": "大学的信箱里塞满了各地寄来的样品，有冻坏的麦穗，也有一枚磨偏的轴承。",
   "card_type": "reform", "cost": 2, "political_cost": 3, "once_per_run": true,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "reward", "target": "rare", "value": 5, "duration": -1, "source": "政策研究网络" } },

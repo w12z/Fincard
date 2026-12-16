@@ -1,0 +1,38 @@
+{
+  "id": "after_employment_boom_3",
+  "title": "第七箱桃子",
+  "act": "第七幕 · 省下的两小时",
+  "requires_route": "employment",
+  "requires_flags": ["arc_boom"],
+  "description": "余岚把第七箱桃子退了回来。罐底渗出一圈糖水。陶铃在废料桶里找到了一枚磨平的压轮，工头说，新机器的合格证上没有一栏留给工人签字。",
+  "choices": [
+    {
+      "label": "召回同批货，工会取得停线权",
+      "effects": [
+        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -3, "percent": true}},
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 6}}
+      ],
+      "story_log": "港口退回了整批桃子。复工那天，工会拿到了第二把停机钥匙。",
+      "set_flags": ["job_safety"]
+    },
+    {
+      "label": "保险行赔付，厂方保留验货权",
+      "effects": [
+        {"kind": "gain_budget", "params": {"amount": 2}},
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -5}}
+      ],
+      "story_log": "保险行按箱赔了款。工人们给第七箱留了块空地，谁也不往那里堆货。"
+    },
+    {
+      "label": "按劳资协议，让工人驻厂验货停线",
+      "effects": [
+        {"kind": "gain_budget", "params": {"amount": -2}},
+        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}}
+      ],
+      "story_log": "当年工会争下的代表席位派上了用场。两班人轮流看守压轮。",
+      "requires_flags": ["story_labor_pact"],
+      "set_flags": ["job_safety"],
+      "lock_reason": "需在最低工资争议时签下劳资协议。"
+    }
+  ]
+}

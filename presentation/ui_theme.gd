@@ -63,7 +63,7 @@ const PATCH_MARGINS := {
 
 static func texture_of(texture_name: String) -> Texture2D:
 	if not _textures.has(texture_name):
-		_textures[texture_name] = ArtAssets.texture("res://assets/ui/%s.png" % texture_name)
+		_textures[texture_name] = ArtAssets.texture("res://assets/ui/%s.webp" % texture_name)
 	return _textures[texture_name]
 
 
@@ -546,7 +546,7 @@ static func ledger_font() -> Font:
 	if _ledger_font == null:
 		var mono := load("res://assets/fonts/RobotoMono.ttf") as FontFile
 		var body := SystemFont.new()
-		body.font_names = PackedStringArray(["Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC"])
+		body.font_names = PackedStringArray(["Microsoft YaHei UI", "Hiragino Sans GB", "PingFang SC", "Noto Sans CJK SC"])
 		body.fallbacks = [NarrativeText.FONT]
 		var font := FontVariation.new()
 		font.base_font = mono

@@ -1,0 +1,13 @@
+{
+  "id": "cabinet_archive",
+  "display_name": "梅芙",
+  "rarity": "legendary",
+  "specialty": "法典副本",
+  "rule_text": "每财年首张手动打出的改革免费再结算1次，仍只移除原牌。",
+  "ability": {
+    "on": "annual_reform",
+    "grant": {
+      "replay": 1
+    }
+  }
+}

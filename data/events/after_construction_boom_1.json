@@ -1,0 +1,105 @@
+{
+  "id": "after_construction_boom_1",
+  "title": "谁买走了午夜",
+  "act": "第六幕 · 跨海电网",
+  "requires_route": "construction",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "大坝还清了最后一笔借款。新港铝厂要包下今后十年的夜电，出价够再修一座港。电工苏禾带来老码头的用电簿，午夜那一栏里挤着鱼市、产房和夜校。",
+  "choices": [
+    {
+      "label": "先收铝厂订金，保证外送",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_dispatch"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 7
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
+      ],
+      "set_flags": [
+        "works_export"
+      ],
+      "story_log": "铝厂付了第一笔订金。苏禾给每只电闸挂上了夜间限电牌。"
+    },
+    {
+      "label": "划出沿岸保留电量，退回部分订单",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_dispatch"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 7
+          }
+        }
+      ],
+      "set_flags": [
+        "works_shore"
+      ],
+      "story_log": "保留电量写进供电章程。鱼市送来了第一桶冰，铝厂撤回了一张订单。"
+    },
+    {
+      "label": "凭并网验收簿，按潮汐拆分时段",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_construction_boom_dispatch"
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 0.7,
+            "duration": 4,
+            "source": "分时供电"
+          }
+        }
+      ],
+      "set_flags": [
+        "works_tidal"
+      ],
+      "story_log": "苏禾在验收簿那只蓝鹭旁画上潮位线。铝厂同意分时签约。",
+      "requires_flags": [
+        "story_grid_completed"
+      ],
+      "lock_reason": "需在第31回合完成并网或买下旧船补电"
+    }
+  ]
+}

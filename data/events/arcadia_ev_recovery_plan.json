@@ -2,10 +2,10 @@
   "id": "arcadia_ev_recovery_plan",
   "title": "复苏计划",
   "act": "第二幕 · 百日抢险",
-  "description": "信贷冻结使生产与就业陷入困境，公共投资与就业计划被提上议程。",
+  "description": "港务局来电，粮栈里有面粉，岸上有等活的装卸工，偏偏没人肯垫第一天的工钱。市长在电报末尾补了一句，今晚就能开工。",
   "choices": [
     {
-      "label": "启动复苏计划",
+      "label": "请市长连夜召集工头",
       "card_reward": {
         "cards": ["arcadia_relief_works", "arcadia_relief_ccc", "arcadia_relief_farm"],
         "fallback_group": "arcadia_post_crisis",

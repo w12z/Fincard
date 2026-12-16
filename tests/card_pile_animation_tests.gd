@@ -50,6 +50,14 @@ func _test_start_and_draw() -> void:
 	await _wait()
 	_expect(ui._discard_pile.global_position.x < ui._hand_scroll.global_position.x, "Discard pile is left of the hand")
 	_expect(ui._draw_pile.global_position.x >= ui._hand_scroll.get_global_rect().end.x, "Draw pile is right of the hand")
+	for pile in [ui._draw_pile, ui._discard_pile]:
+		_expect(pile._prop.texture != null and pile._prop.get_global_rect().encloses(pile.card_rect()), "Document flights use the illustrated file opening")
+		_expect(not pile.card_rect().intersects(pile._count.get_global_rect()), "Animation stays clear of the label")
+	_expect(ui._draw_pile._count.text == "公文包  %d" % sim.state.deck.size(), "Briefcase tracks the deck")
+	_expect(ui._discard_pile._count.text == "归档盘  %d" % sim.state.discard.size(), "Archive tray tracks discarded proposals")
+	var desk := ui.find_child("ProposalDesk", true, false)
+	_expect(desk != null and desk._texture != null and desk.mouse_filter == Control.MOUSE_FILTER_IGNORE, "Desk texture does not intercept proposal clicks")
+	_expect(ui._decree_board._texture != null and ui._decree_board._empty.visible, "Opening turn has an empty decree board")
 	sim.state.hand.assign([&"investment_inventory_restock", &"starter_training"])
 	sim.state.deck.assign([&"starter_small_business", &"starter_infrastructure"])
 	sim.state.budget = 30
@@ -69,6 +77,9 @@ func _test_start_and_draw() -> void:
 	for child in ui._hand_box.get_children():
 		_expect(is_equal_approx(child.modulate.a, 1.0), "No drawn card stays hidden")
 	_expect(ui._pile_motion.get_child_count() == 0, "Temporary drawing cards are freed")
+	_expect(not ui._decree_board._empty.visible and ui._played_table._cards.size() == 1, "The played proposal replaces the empty state")
+	_expect(ui._played_table._cards[0].has_node("DecreePin"), "Signed documents are pinned on the decree board")
+	_expect("已签发 1 份" in ui._deck_label.text, "Signed count follows history")
 	await _capture("fincard-card-piles.png")
 
 

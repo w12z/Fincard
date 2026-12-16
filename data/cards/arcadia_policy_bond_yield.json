@@ -2,9 +2,9 @@
     "rarity":  "common",
     "id":  "arcadia_policy_bond_yield",
     "display_name":  "提高国债收益率",
-    "description":  "提高国债票面利率以回笼市场资金，借贷成本随之走高。",
+    "description":  "债券行把新票样贴在门外。隔壁当铺的掌柜看了半天，回去拨了两遍算盘。",
     "card_type":  "policy",
-    "cost":  1,
+    "cost":  0,
     "political_cost":  1,
     "effects":  [
                     {

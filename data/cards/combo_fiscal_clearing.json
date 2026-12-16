@@ -1,0 +1,13 @@
+{
+  "id": "combo_fiscal_clearing",
+  "display_name": "跨港清算",
+  "description": "两岸的票号沿电报线逐笔销账。报务员敲完最后一个点，压在仓库里的货才算成交。",
+  "card_type": "investment",
+  "rarity": "rare",
+  "cost": 3,
+  "political_cost": 1,
+  "effects": [
+    {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 0, "scale_by": "policy_investment_switches", "per_unit": 2.5, "cap": 10}},
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 2}}
+  ]
+}

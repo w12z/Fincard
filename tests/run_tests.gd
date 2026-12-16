@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Pilot := preload("res://tests/combo_pilot.gd")
 var controller: GameController
 var failures: int = 0
 const REMOVED_FIELDS := ["debt", "debt_ratio", "tax_rate", "neutral_tax", "debt_threshold", "gdp_tax_gap", "gdp_crowd", "debt_spend", "debt_rev", "debt_int_pass", "conf_debt"]
@@ -43,15 +44,17 @@ func _run() -> void:
 		if arg.begins_with("--seeds="):
 			sample_count = maxi(1, int(arg.trim_prefix("--seeds=")))
 	for scenario in [&"example_country", &"arcadia"]:
-		for policy in ["passive", "random", "planned"]:
+		for policy in ["passive", "random", "planned", "combo"]:
 			var wins := 0
 			var turns := 0
 			var min_turn := 1000
 			var max_turn := 0
 			for seed_value in range(1, sample_count + 1):
 				var result := _autoplay(scenario, seed_value, policy)
-				if not result["won"] and policy == "planned" and "--diagnostics" in OS.get_cmdline_user_args():
-					print("PLANNED LOSS %s seed=%d reason=%s indicators=%s" % [scenario, seed_value, controller.simulation.state.flags.get("loss_reason", ""), controller.simulation.state.indicators])
+				if not result["won"] and policy in ["planned", "combo"] and "--diagnostics" in OS.get_cmdline_user_args():
+					var state := controller.simulation.state
+					print("%s LOSS %s seed=%d route=%s reason=%s indicators=%s" % [policy, scenario, seed_value,
+						state.flags.get("recovery_route", "none"), state.flags.get("loss_reason", ""), state.indicators])
 				wins += int(result["won"])
 				turns += int(result["turn"])
 				if result["won"]:
@@ -60,8 +63,8 @@ func _run() -> void:
 			print("BALANCE %s %s wins=%d/%d mean_turn=%.1f win_turns=%d..%d" % [scenario, policy, wins, sample_count, float(turns) / sample_count, min_turn, max_turn])
 			if policy == "passive":
 				_expect(wins == 0, "Passive play must not win: %s" % scenario)
-			if policy == "planned":
-				_expect(wins >= sample_count * (0.9 if scenario == &"example_country" else 0.65), "Planned play win rate too low: %s" % scenario)
+			if policy == "combo":
+				_expect(wins >= sample_count * (0.9 if scenario == &"example_country" else 0.65), "Multi-card play win rate too low: %s" % scenario)
 	print("TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	controller.free()
 	quit(0 if failures == 0 else 1)
@@ -78,14 +81,21 @@ func _test_content() -> void:
 			_expect(controller.cards.has(id), "Missing starter %s" % id)
 		for id in scenario.event_pool:
 			_expect(controller.events.has(id), "Missing event %s" % id)
-		for id in scenario.scheduled_events.values():
+		for entry in scenario.scheduled_event_entries:
+			var id: StringName = entry.event
 			_expect(controller.events.has(id), "Missing scheduled event %s" % id)
 		_expect(scenario.annual_income > 0, "Countries require annual income")
 		for ids in scenario.groups.values():
 			for id in ids:
 				_expect(controller.groups.has(id), "Missing scenario group %s" % id)
-	_expect(controller.events.size() == 36, "All 36 events must load without duplicate IDs")
-	_expect(controller.cards.size() == 87, "All 87 cards must load")
+	for category in ["cards", "events"]:
+		var files := DirAccess.get_files_at("res://data/" + category)
+		var count := 0
+		for file in files:
+			if file.ends_with(".json"):
+				count += 1
+				_expect(databases[category].has(StringName(file.get_basename())), "Missing or mismatched ID: %s" % file)
+		_expect(count == databases[category].size(), "Definition count mismatch: %s" % category)
 	_expect(controller.statuses.size() == 30, "All 30 special modifier definitions must load")
 	for card: CardDef in controller.cards.values():
 		_expect(card.card_type != &"reform" or card.once_per_run, "Every reform is a one-time law: %s" % card.id)
@@ -191,7 +201,7 @@ func _test_rules() -> void:
 	sim = _new_run(&"example_country")
 	_setup(sim)
 	sim.state.turn = 13
-	sim.state.indicators[&"gdp"] = 134.9
+	sim.state.indicators[&"gdp"] = 149.9
 	sim.state.indicators[&"unemployment"] = 5.9
 	sim.state.indicators[&"inflation"] = 2
 	sim.economy.scenario_coefficients[&"gdp_auto"] = 0
@@ -334,11 +344,19 @@ func _test_ui() -> void:
 func _autoplay(scenario: StringName, seed_value: int, policy: String) -> Dictionary:
 	var sim := _new_run(scenario, seed_value)
 	var bot_rng := Rng.new(seed_value + 100000)
+	var route: String = "example_country" if scenario == &"example_country" else ["construction", "employment", "fiscal"][seed_value % 3]
+	var pilot := Pilot.new(sim, route)
 	var steps := 0
 	while sim.state.run_status == GameState.RunStatus.RUNNING and steps < 1000:
 		steps += 1
 		var state := sim.state
-		if not state.pending_rewards.is_empty():
+		if policy == "combo":
+			var command := pilot.next_command()
+			if command == null:
+				_expect(false, pilot.failure)
+				break
+			sim.apply_command(command)
+		elif not state.pending_rewards.is_empty():
 			var handled_removal := false
 			for group_index in state.pending_rewards.size():
 				var pending_group: Dictionary = state.pending_rewards[group_index]
@@ -401,7 +419,7 @@ func _autoplay(scenario: StringName, seed_value: int, policy: String) -> Diction
 						choice = i
 			sim.apply_command(Command.resolve_event(choice))
 		else:
-			if policy != "passive" and state.cards_played_this_turn == 0:
+			if policy != "passive" and int(state.flags.get("hand_cards_played_this_turn", 0)) == 0:
 				for entry in state.aids.duplicate():
 					var aid: AidDef = entry["def"]
 					if policy == "random" or (aid.id == &"arcadia_aid_fireside" and sim.economy.value(state, &"confidence") < 45) or (aid.id != &"arcadia_aid_fireside" and state.budget < 6):
@@ -450,9 +468,9 @@ func _effects_score(sim: Simulation, effects: Array) -> float:
 			continue
 		var p := effect.params
 		if effect.kind == Effect.Kind.BRANCH:
-			var condition := Condition.from_dict(p.get("condition", {}))
+			var met := sim.resolver._evaluate_branch_condition(p.get("condition", {}), sim.state)
 			var nested: Array[Effect] = []
-			for raw in p.get("then" if condition.evaluate(sim.state, sim.economy) else "else", []):
+			for raw in p.get("then" if met else "else", []):
 				nested.append(Effect.from_dict(raw))
 			score += _effects_score(sim, nested)
 		elif effect.kind == Effect.Kind.GAIN_BUDGET:

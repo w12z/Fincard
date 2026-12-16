@@ -138,7 +138,7 @@ func _test_later_stages() -> void:
 	sim._appoint_cabinet(&"arcadia_cab_labor")
 	sim._appoint_cabinet(&"arcadia_cab_treasury")
 	var nodes := _check(sim)
-	_expect(float(_find(nodes, "retention")["value"]) == -6 and float(_find(nodes, "annual_income")["value"]) == 34, "Annual rounding and earned fiscal income are explicit")
+	_expect(float(_find(nodes, "retention")["value"]) == -6 and float(_find(nodes, "annual_income")["value"]) == 38, "Annual rounding and the treasury minister's eight extra budget are explicit")
 	_expect(float(_find(_find(nodes, "budget")["children"], "later")["value"]) == 1, "Irene's budget trigger is separate from annual income")
 	_expect(float(_find(_find(nodes, "confidence")["children"], "later")["value"]) == 1, "Vera's confidence is separate from the economic equation")
 	_expect(_find(_find(nodes, "confidence")["children"], "cabinet_example_cabinet_0").is_empty(), "Budget-only cabinet is not attributed to confidence")
@@ -147,11 +147,14 @@ func _test_later_stages() -> void:
 	sim.state.hand.append(&"arcadia_relief_dole")
 	sim.apply_command(Command.play_card(&"arcadia_relief_dole"))
 	nodes = _check(sim)
-	_expect(float(_find(_find(nodes, "confidence")["children"], "later")["value"]) == 5, "Last-card automatic play is included only in later settlement")
+	_expect(float(_find(_find(nodes, "confidence")["children"], "later")["value"]) == 7, "Last-card automatic play is included only in later settlement")
 	sim = _prepare()
 	sim.state.turn = 40
+	sim.state.flags.recovery_route = &"employment"
+	sim._check_end_conditions()
+	sim.state.turn = 56
 	sim.state.turn_in_year = 8
-	sim.state.year = 5
+	sim.state.year = 7
 	nodes = _check(sim)
 	_expect(_find(nodes, "growth_next").is_empty() and float(_find(nodes, "political_capital")["value"]) == 0, "A final settlement does not invent next-turn resets")
 
@@ -271,7 +274,7 @@ func _test_ui() -> void:
 	ui._dispatch(Command.choose_reward([]))
 	await _settle(ui)
 	var view := ui._calculation_map
-	_expect(view.open_button.get_global_rect().position.x >= ui._played_table.get_parent().get_global_rect().end.x, "Live graph thumbnail is to the right of the played-card area")
+	_expect(view.open_button.get_global_rect().end.x <= ui._decree_board.global_position.x, "The live graph belongs in the economy sidebar")
 	_expect(not view.overlay.visible and not view.open_button.disabled, "Diagram starts as an entry, not a cramped sidebar table")
 	view.open_button.pressed.emit()
 	await _settle(ui)

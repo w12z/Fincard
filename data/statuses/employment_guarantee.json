@@ -2,6 +2,7 @@
     "id":  "employment_guarantee",
     "display_name":  "就业保障",
     "description":  "每回合首次靠出牌直接降低失业率时，信心 +3。",
+    "detail": "自动出牌也可触发。外援、状态奖励和回合结算不计。",
     "rule":  "first_job_confidence",
     "amount":  3,
     "start_next_turn":  true

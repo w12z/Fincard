@@ -1,0 +1,86 @@
+{
+  "id": "after_fiscal_boom_3",
+  "title": "断线七分钟",
+  "act": "第六幕 · 海峡清算",
+  "requires_route": "fiscal",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "锚链扯断了海底电缆。线路恢复后，两岸各收到一份足额的付款指令，落款都是郁青。她摊开那张鱼市蓝单，背面只有一枚指印。",
+  "choices": [
+    {
+      "label": "凭统一时戳撤回重单，公布原件",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 7
+          }
+        }
+      ],
+      "story_log": "两份电报只差一秒。林澄按时戳退回重单，郁青得以复职。",
+      "set_flags": [
+        "fiscal_audit"
+      ],
+      "requires_flags": [
+        "fiscal_common_clock"
+      ],
+      "lock_reason": "汇兑所成立时须统一报时或采用邮戳"
+    },
+    {
+      "label": "冻结整批货款，逐船复点",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
+      ],
+      "story_log": "余岚带全体船长回来当面对账，卸货耽搁了整整一周。",
+      "set_flags": [
+        "fiscal_audit"
+      ]
+    },
+    {
+      "label": "承认两份指令，向票号借新款",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1.4
+          }
+        }
+      ],
+      "story_log": "一筐鱼领了两回钱。票号把差额记在明年的运费上。",
+      "set_flags": [
+        "fiscal_second_credit"
+      ]
+    }
+  ]
+}

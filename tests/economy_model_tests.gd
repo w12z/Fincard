@@ -66,8 +66,8 @@ func _test_extensions() -> void:
 	sim.state.indicators[&"inflation"] = 5
 	var g := float(sim.economy.derived[&"growth"].call(sim.state, sim.economy))
 	var delta := float(sim.economy.equations[&"inflation"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, (2 - 5 + 1.5 * g) / 10 + 0.04 * (2 - 5)), "Agriculture adds recovery on top of the short baseline rule")
-	_expect("0.04 ×" in EconomyForecast.formulas(sim), "Acquired recovery is included in the visible substituted formula")
+	_expect(is_equal_approx(delta, (2 - 5 + 1.5 * g) / 10 + 0.1 * (2 - 5)), "Agriculture adds recovery on top of the short baseline rule")
+	_expect("0.1 × (2 − 5)" in EconomyForecast.formulas(sim), "Acquired recovery is included in the visible substituted formula")
 	sim.state.hand.assign([&"arcadia_reform_labor_rights"])
 	sim.state.budget = 100
 	sim.state.political_capital = 100
@@ -78,16 +78,16 @@ func _test_extensions() -> void:
 	_expect(is_equal_approx(delta, (6 - 5) / 10.0 - (g / 8.0 if g > 0.0 else g / 2.0)), "Extra employment recovery must not raise unemployment below the natural target")
 	sim.state.indicators[&"unemployment"] = 8
 	delta = float(sim.economy.equations[&"unemployment"].call(sim.state, sim.economy, sim.rng))
-	_expect(is_equal_approx(delta, (6 - 8) / 10.0 - (g / 8.0 if g > 0.0 else g / 2.0) - 0.02 * (8 - 6)), "Extra recovery lowers unemployment only above the natural target")
-	_expect("0.02 ×" in EconomyForecast.formulas(sim), "Reform extension is visible in the formula")
+	_expect(is_equal_approx(delta, (6 - 8) / 10.0 - (g / 8.0 if g > 0.0 else g / 2.0) - 0.15 * (8 - 6)), "Extra recovery lowers unemployment only above the natural target")
+	_expect("0.15 × max(8 − 6, 0)" in EconomyForecast.formulas(sim), "Reform extension is visible in the formula")
 	# Financial/reward extensions remain allowed, but only after being earned.
 	sim._appoint_cabinet(&"arcadia_cab_braintrust")
 	sim._appoint_cabinet(&"arcadia_cab_treasury")
 	_expect(_entry_count(sim, "reward:rare") == 1 and _entry_count(sim, "fiscal:annual_income") == 1, "Earned fiscal/reward modifiers still appear")
 	sim.state.modifiers.append(Modifier.new(&"u_revert", Modifier.Op.ADD, 0.03, 1, &"", &"coefficient"))
-	_expect(_entry_count(sim, "coefficient:u_revert") == 1 and is_equal_approx(sim.economy.coefficient(sim.state, &"u_revert"), 0.05), "Additional effects merge by target and remain extensible")
+	_expect(_entry_count(sim, "coefficient:u_revert") == 1 and is_equal_approx(sim.economy.coefficient(sim.state, &"u_revert"), 0.18), "Additional effects merge by target and remain extensible")
 	sim._advance_modifiers()
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"u_revert"), 0.02), "Expiring extension leaves the permanent reform intact")
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"u_revert"), 0.15), "Expiring extension leaves the permanent reform intact")
 	sim = _prepare()
 	sim.state.modifiers.append(Modifier.new(&"infl_anchor", Modifier.Op.ADD, 0.04, 1, &"", &"coefficient"))
 	sim._advance_modifiers()

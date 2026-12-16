@@ -37,7 +37,7 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 		return
 	var epoch := generation
 	show()
-	SfxAudio.play(self, &"card_play")
+	SfxAudio.play(self, &"card_deal", 1.0 if draw else 0.86)
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
 		var ghost := CardButton.new()
@@ -57,6 +57,8 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 		ghost.size = rect.size
 		ghost.scale = start.size / rect.size
 		ghost.rotation = -0.08 if draw else 0.0
+		if draw:
+			ghost.modulate.a = 0.0
 		var tween := create_tween()
 		_tweens.append(tween)
 		tween.tween_interval(mini(index, 12) * STAGGER)
@@ -64,7 +66,9 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 		tween.tween_property(ghost, "position", end.position - global_position, DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_property(ghost, "scale", end.size / rect.size, DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(ghost, "rotation", 0.0 if draw else 0.08, DURATION)
-		if not draw:
+		if draw:
+			tween.tween_property(ghost, "modulate:a", 1.0, 0.07)
+		else:
 			tween.tween_property(ghost, "modulate:a", 0.0, 0.09).set_delay(DURATION - 0.09)
 		tween.chain().tween_callback(func() -> void:
 			var destination: Control = entry.get("destination")
@@ -88,8 +92,8 @@ func reshuffle(discard: Rect2, deck: Rect2) -> void:
 		var back := Panel.new()
 		back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("eaf1fc")
-		style.border_color = UiTheme.ACCENT_DARK
+		style.bg_color = UiTheme.BONE
+		style.border_color = UiTheme.BRASS_INK
 		style.set_border_width_all(2)
 		style.set_corner_radius_all(8)
 		back.add_theme_stylebox_override("panel", style)

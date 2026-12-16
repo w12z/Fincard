@@ -1,10 +1,9 @@
 {
   "id": "investment_industrial_cluster",
   "display_name": "产业集群效应",
-  "description": "上下游园区沿着新修干线接连落地，配套工厂彼此喂料接单，把分散的基建串联成工业网络。",
+  "description": "铸造厂和机修厂之间原先隔着一道墙。如今墙上有扇小窗，刚好能递过去一只轮毂。",
   "card_type": "investment",
   "rarity": "legendary",
-  "art_id": "investment_capacity_update",
   "cost": 4,
   "political_cost": 2,
   "effects": [
