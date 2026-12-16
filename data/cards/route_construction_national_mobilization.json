@@ -3,6 +3,7 @@
   "display_name": "全国基建动员",
   "description": "火车站的行李房堆满了铁锹。站长只好照着目的地，把它们一捆捆系上不同颜色的布条。",
   "card_type": "investment",
+  "is_project": true,
   "rarity": "special",
   "cost": 5,
   "political_cost": 2,

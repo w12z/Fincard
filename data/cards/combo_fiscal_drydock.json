@@ -3,11 +3,12 @@
   "display_name": "保税船坞",
   "description": "船坞门口钉着两份告示。水手把它们揭下来对着太阳一照，两枚印章恰好叠在一起。",
   "card_type": "investment",
+  "is_project": true,
   "rarity": "legendary",
   "cost": 3,
   "political_cost": 1,
   "effects": [
-    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.15, "duration": 3, "scale_by": "policy_investment_switches", "per_unit": 0.45, "cap": 1.8, "source": "保税船坞"}},
-    {"kind": "gain_budget", "params": {"amount": 1}}
+    {"kind": "branch", "params": {"condition": {"metric": "active_growth_mods", "comparator": "ge", "value": 2}, "then": [{"kind": "gain_budget", "params": {"amount": 3}}], "else": [{"kind": "gain_budget", "params": {"amount": 1}}]}},
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.15, "duration": 3, "scale_by": "policy_investment_switches", "per_unit": 0.45, "cap": 1.8, "source": "保税船坞"}}
   ]
 }

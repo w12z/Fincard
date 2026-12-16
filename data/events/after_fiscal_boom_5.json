@@ -34,7 +34,7 @@
       "requires_flags": [
         "fiscal_night_window"
       ],
-      "lock_reason": "鱼市积单时须开设小额夜窗"
+      "lock_reason": "需在第 44 回合开设小额夜窗"
     },
     {
       "label": "公示差额账，交由两岸共同裁决",
@@ -62,7 +62,7 @@
         "fiscal_audit",
         "fiscal_joint_line"
       ],
-      "lock_reason": "须在断线后核销重单或复点货物，须依公约合管海缆"
+      "lock_reason": "需在第 48 回合核销重单或复点货物，并在第 51 回合依公约合管专线"
     },
     {
       "label": "由汇兑所自行担保，继续营业",
@@ -94,7 +94,7 @@
         "story_demonstrated",
         "archive_ferry"
       ],
-      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -115,7 +115,7 @@
       "set_flags": [
         "story_public_record"
       ],
-      "story_log": "郁青摘下柜台的铜牌，把查账时刻表挂在了渡船上。"
+      "story_log": "郁青合上原本准备刻字的担保铜牌，把查账时刻表挂在了渡船上。"
     }
   ]
 }

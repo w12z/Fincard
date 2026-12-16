@@ -96,7 +96,7 @@ func _test_content() -> void:
 				count += 1
 				_expect(databases[category].has(StringName(file.get_basename())), "Missing or mismatched ID: %s" % file)
 		_expect(count == databases[category].size(), "Definition count mismatch: %s" % category)
-	_expect(controller.statuses.size() == 30, "All 30 special modifier definitions must load")
+	_expect(controller.statuses.size() == 33, "All 33 special modifier definitions must load")
 	for card: CardDef in controller.cards.values():
 		_expect(card.card_type != &"reform" or card.once_per_run, "Every reform is a one-time law: %s" % card.id)
 		_expect(CardDef.RARITIES.has(card.rarity), "Card must have a supported rarity: %s" % card.id)
@@ -106,7 +106,7 @@ func _test_content() -> void:
 			if effect.kind == Effect.Kind.APPLY_MODIFIER and effect.params.get("scope", "") == "special":
 				_expect(controller.statuses.has(StringName(effect.params.get("target", ""))), "Special modifier must reference an existing definition")
 	for status: StatusDef in controller.statuses.values():
-		_expect(status.rule in [&"first_card_political_free", &"first_investment_discount", &"third_card_draw", &"deficit_spending", &"second_card_free", &"retain_card", &"all_types_refund", &"next_turn_replay", &"start_turn_review", &"save_political", &"investment_draw", &"aid_card_repeat", &"repeat_next_card", &"growth_confidence_bonus", &"market_overheating", &"negative_growth_confidence", &"next_investment_discount", &"first_card_discount", &"last_card_next_turn", &"confidence_growth_start", &"first_confidence_employment", &"first_growth_extension", &"first_job_confidence", &"first_political_policy_discount", &"next_investment_political_discount", &"repeat_next_investment", &"second_investment_budget", &"second_investment_discount", &"second_policy_discount", &"third_card_budget"], "Special modifier must have an implemented rule")
+		_expect(status.rule in [&"first_card_political_free", &"first_investment_discount", &"third_card_draw", &"deficit_spending", &"second_card_free", &"retain_card", &"all_types_refund", &"next_turn_replay", &"start_turn_review", &"save_political", &"investment_draw", &"aid_card_repeat", &"repeat_next_card", &"growth_confidence_bonus", &"market_overheating", &"negative_growth_confidence", &"next_investment_discount", &"first_card_discount", &"last_card_next_turn", &"confidence_growth_start", &"first_confidence_employment", &"first_growth_extension", &"first_job_confidence", &"first_political_policy_discount", &"next_investment_political_discount", &"repeat_next_investment", &"completion_budget", &"completion_supply", &"fiscal_reserve", &"employment_training", &"second_investment_discount", &"second_policy_discount", &"third_card_budget"], "Special modifier must have an implemented rule")
 
 
 func _check_economic_data_dir(path: String) -> void:

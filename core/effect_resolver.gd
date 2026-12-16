@@ -107,11 +107,20 @@ func is_limited_growth(modifier: Modifier, state: GameState) -> bool:
 		and modifier.is_active(state.turn) and not modifier.is_permanent() and _is_positive_modifier(modifier, state)
 
 
+func is_project(modifier: Modifier, state: GameState) -> bool:
+	return bool(modifier.data.get("project", false)) and is_limited_growth(modifier, state)
+
+
 func _scale_count(state: GameState, metric: String, orders: Array = []) -> int:
 	match metric:
 		"relief_plays":
 			var relief: Array = state.flags.get("relief_orders", [])
 			orders.append_array(relief)
+			var retraining := int(state.flags.get("retraining_order", 0))
+			if retraining > 0:
+				orders.append(retraining)
+				orders.sort()
+				return relief.size() + 1
 			return relief.size()
 		"policy_investment_switches":
 			# The earlier card in each adjacent pair supplies the link, including
@@ -135,7 +144,7 @@ func _scale_count(state: GameState, metric: String, orders: Array = []) -> int:
 		"active_growth_mods":
 			var count := 0
 			for modifier in state.modifiers:
-				if is_limited_growth(modifier, state):
+				if is_project(modifier, state):
 					count += 1
 					orders.append(modifier.source_order(state.turn))
 			return count
@@ -299,7 +308,7 @@ func _adjust_indicator(params: Dictionary, state: GameState) -> Array[Event]:
 		else:
 			push_warning("percent only applies to gdp; applying absolute value to %s" % target)
 	var previous := float(state.indicators.get(target, 0.0))
-	if target == &"unemployment" and delta < 0:
+	if (target == &"unemployment" and delta < 0) or (target == &"confidence" and delta > 0):
 		details["requested_delta"] = delta
 	state.indicators[target] = previous + delta
 	if economy != null:
@@ -340,6 +349,7 @@ func _extend_modifiers(params: Dictionary, state: GameState) -> Array[Event]:
 	var scope := StringName(params.get("scope", ""))
 	var target := StringName(params.get("target", ""))
 	var positive_only := bool(params.get("positive_only", false))
+	var projects_only := bool(params.get("projects_only", false))
 	var delta := maxi(1, int(params.get("amount", 1)))
 	for modifier in state.modifiers:
 		if modifier.is_expired() or modifier.is_permanent():
@@ -349,6 +359,8 @@ func _extend_modifiers(params: Dictionary, state: GameState) -> Array[Event]:
 		if target != &"" and modifier.target != target:
 			continue
 		if positive_only and not _is_positive_modifier(modifier, state):
+			continue
+		if projects_only and not is_project(modifier, state):
 			continue
 		var applied := delta
 		if params.has("extension_cap"):

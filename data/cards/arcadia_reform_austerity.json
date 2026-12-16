@@ -4,6 +4,6 @@
   "description": "各部送来的账本占满整间会议室。审计员翻到一笔年年照付的房租，那栋楼早拆了。",
   "card_type": "policy", "cost": 0, "political_cost": 2,
   "effects": [
-    { "kind": "gain_budget", "params": { "amount": 3 } }
+    { "kind": "gain_budget", "params": { "amount": 4 } }
   ]
 }

@@ -9,6 +9,7 @@ var display_name: String
 var description: String
 var face_text: String = ""
 var card_type: StringName
+var is_project: bool = false
 var rarity: StringName = &"common"
 var art_id: StringName = &""
 var cost: int
@@ -40,6 +41,7 @@ static func from_dict(data: Dictionary) -> CardDef:
 	card.description = data.get("description", "")
 	card.face_text = data.get("face_text", "")
 	card.card_type = StringName(data.get("card_type", "investment"))
+	card.is_project = card.card_type == &"investment" and bool(data.get("is_project", false))
 	card.rarity = StringName(data.get("rarity", "common"))
 	card.art_id = StringName(data.get("art_id", ""))
 	card.cost = int(data.get("cost", 0))

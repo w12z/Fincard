@@ -23,6 +23,7 @@
     {
       "label": "凭保证金底账与紧缩后的验货记录追索",
       "requires_flags": ["story_bubble_curbed", "story_tight_credit"],
+      "lock_reason": "需在第 5 回合抑制赊购，且在第 11 回合要求附验货记录",
       "effects": [
         { "kind": "gain_budget", "params": { "amount": 4 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }

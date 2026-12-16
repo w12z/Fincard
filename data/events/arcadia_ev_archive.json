@@ -1,8 +1,8 @@
 {
   "id": "arcadia_ev_archive",
   "title": "明天的报纸",
-  "act": "第七年 · 留给后来人",
-  "description": "钟砚把铁盒还给林澄。里面多了一份明天的报纸，头版是历年所有更正，末版空着。临走前她问，往后要是有人想翻这几年的旧账，该上哪儿去找？",
+  "act": "第七幕 · 留给后来人",
+  "description": "钟砚带来一只旧铁皮盒，里面收着这些年的报样与更正，最上面是一张留白的合刊样张。临走前她问，往后要是有人想翻这几年的旧账，该上哪儿去找？",
   "choices": [
     {
       "label": "在渡船上开一间两岸阅览室",
@@ -29,10 +29,10 @@
       "requires_flags": [
         "press_open"
       ],
-      "lock_reason": "第 46 回合须公开调查结果"
+      "lock_reason": "需在第 46 回合公开调查结果或同步核实"
     },
     {
-      "label": "重开调查，补发当年撤下的消息",
+      "label": "重开旧档，补刊当年搁置的记录",
       "effects": [
         {
           "kind": "gain_budget",
@@ -51,14 +51,14 @@
       "set_flags": [
         "archive_reprint"
       ],
-      "story_log": "晚了整整一年，钟砚把抽屉上的「待查」揭了下来。",
+      "story_log": "隔了将近一年，钟砚终于把抽屉上的「待查」揭了下来。",
       "requires_flags": [
         "press_deferred"
       ],
-      "lock_reason": "第 46 回合暂缓查证后才能补发"
+      "lock_reason": "需在第 46 回合选择暂缓处理后才可补刊"
     },
     {
-      "label": "交给各州保管，出售印厂旧址",
+      "label": "交给各州保管，收回旧报馆地皮",
       "effects": [
         {
           "kind": "gain_budget",
@@ -76,7 +76,7 @@
       "set_flags": [
         "archive_states"
       ],
-      "story_log": "七辆邮车把旧报送往各州。旧印厂变成了候船室，地砖缝里还有铅字。"
+      "story_log": "七辆邮车把旧报送往各州。旧报馆改成了候船室，地砖缝里还有铅字。"
     }
   ]
 }

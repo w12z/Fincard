@@ -32,7 +32,7 @@
       "requires_flags": [
         "fiscal_one_vote"
       ],
-      "lock_reason": "须让船员取得分户表决权"
+      "lock_reason": "需在第 51 回合让船员取得分户表决权"
     },
     {
       "label": "以新股抵息，添置第二条生产线",

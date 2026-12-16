@@ -39,28 +39,31 @@ func _test_new_synergy_cards() -> void:
 	# 3 policies played including itself => 0.2 + 3 * 0.3 = 1.1
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.1), "Policy stimulus multiplier scales with policies played this turn")
 
-	# 2. investment_project_extension: extends active positive gdp_auto modifiers + draws 1
+	# 2. Only ongoing projects are eligible for renewal.
 	sim = _prepare()
 	_play(sim, &"starter_small_business")
+	_play(sim, &"starter_infrastructure")
 	var hand_before := sim.state.hand.size()
 	sim.state.deck.append(&"starter_training")
 	_play(sim, &"investment_project_extension")
 	var found_extended := false
 	for modifier in sim.state.modifiers:
 		if modifier.source == &"小企业扶持":
+			_expect(modifier.remaining_turns == 3, "Unrelated temporary growth cannot be renewed")
+		if modifier.source == &"基础设施投资":
 			found_extended = true
-			_expect(modifier.remaining_turns == 4, "Project extension adds 1 turn to ongoing growth projects")
+			_expect(modifier.remaining_turns == 5, "Project extension adds 1 turn to ongoing growth projects")
 	_expect(found_extended and sim.state.hand.size() == hand_before + 1, "Project extension draws 1 card (+1 over hand before _play)")
 
-	# 3. investment_industrial_cluster: scales with active temporary gdp_auto modifiers
+	# 3. investment_industrial_cluster: scales with existing projects only
 	sim = _prepare()
 	base_auto = sim.economy.coefficient(sim.state, &"gdp_auto")
 	var base_u: float = sim.state.indicators[&"unemployment"]
 	_play(sim, &"starter_infrastructure")
 	_play(sim, &"starter_small_business")
 	_play(sim, &"investment_industrial_cluster")
-	# 2 active growth mods => cluster adds 0.3 + 2 * 0.3 = 0.9 (total + 0.6 + 0.4 + 0.9 = 1.9)
-	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.9), "Industrial cluster scales with active growth projects")
+	# 1 project + 1 unrelated investment => 0.6 + 0.4 + (0.3 + 0.3)
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), base_auto + 1.6), "Industrial cluster scales with active growth projects")
 	_expect(is_equal_approx(sim.state.indicators[&"unemployment"], base_u - 1.0), "Industrial cluster lowers unemployment by 1")
 
 	# 4. policy_confidence_dividend: scales with floor(confidence / 20)
@@ -130,6 +133,7 @@ func _test_conditional_benefits() -> void:
 	_play(sim, &"route_construction_extension_law")
 	sim.apply_command(Command.end_turn())
 	sim.state.political_capital = 10
+	_play(sim, &"starter_small_business")
 	sim.state.budget = 1
 	_play(sim, &"investment_fiscal_overdrive")
 	sim.state.budget = 14
@@ -139,7 +143,8 @@ func _test_conditional_benefits() -> void:
 	for modifier in sim.state.modifiers:
 		if modifier.target == &"gdp_auto":
 			durations[modifier.source] = modifier.remaining_turns
-	_expect(durations.get(&"国家总动员拨款") == 4 and durations.get(&"基础设施投资") == 4, "Only the first investment that creates growth gets extended")
+	_expect(durations.get(&"小企业扶持") == 3, "Non-project investments cannot consume the first-project renewal")
+	_expect(durations.get(&"国家总动员拨款") == 4 and durations.get(&"基础设施投资") == 4, "Only the first investment that starts a project gets extended")
 
 
 func _test_rebalances() -> void:

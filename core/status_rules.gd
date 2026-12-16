@@ -118,11 +118,13 @@ static func counter(status: StatusDef, state: GameState) -> String:
 		&"first_investment_discount": return "1/1" if state.investments_played_this_turn == 0 else "0/1"
 		&"next_investment_discount": return "合计减免 %d 预算" % (modifier.amount * modifier.stacks)
 		&"next_investment_political_discount": return "合计减免 %d 政治点" % (modifier.amount * modifier.stacks)
-		&"second_investment_discount", &"second_investment_budget": return "%d/2" % mini(state.investments_played_this_turn, 2)
+		&"completion_budget", &"completion_supply": return "竣工时结算"
+		&"fiscal_reserve": return "回合末结算"
+		&"second_investment_discount": return "%d/2" % mini(state.investments_played_this_turn, 2)
 		&"second_policy_discount": return "%d/2" % mini(int(state.flags.get("policies_played_this_turn", 0)), 2)
 		&"third_card_budget": return "%d/3" % mini(state.cards_played_this_turn, 3)
 		&"first_political_policy_discount": return "0/1" if int(state.flags.get("political_policies_played_this_turn", 0)) > 0 else "1/1"
-		&"first_growth_extension", &"first_job_confidence", &"first_confidence_employment":
+		&"employment_training", &"first_growth_extension", &"first_job_confidence", &"first_confidence_employment":
 			return "0/1" if int(modifier.data.get("triggered_turn", -1)) == state.turn else "1/1"
 		&"third_card_draw": return "%d/3" % mini(state.cards_played_this_turn, 3)
 	return "%d层" % modifier.stacks

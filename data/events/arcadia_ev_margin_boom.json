@@ -24,14 +24,14 @@
       "story_log": "售票员换上了新的首付告示。几个合伙买船股的伙计蹲在台阶上，重新凑了一遍钱。"
     },
     {
-      "label": "请联储会同各行查验底账",
+      "label": "请马洛会同联储与各行查验底账",
       "requires_cabinets": ["arcadia_cab_fed"],
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
         { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
       ],
       "set_flags": ["story_bubble_curbed", "story_fed_guided"],
-      "story_log": "联储逐家核对保证金，交易所第一次交出了底账。"
+      "story_log": "马洛主持联储逐家核对保证金，交易所第一次交出了底账。"
     }
   ]
 }

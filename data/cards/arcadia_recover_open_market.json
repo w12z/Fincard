@@ -4,6 +4,10 @@
   "description": "收市钟敲过，承销人正要把余票锁进柜里。联储的会计摘下了手套。",
   "card_type": "policy", "cost": 1, "political_cost": 1,
   "effects": [
-    { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": -1, "duration": 2, "source": "官方认购国债" } }
+    { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": -1, "duration": 2, "source": "官方认购国债" } },
+    { "kind": "branch", "params": {
+      "condition": { "indicator": "confidence", "comparator": "lt", "value": 45 },
+      "then": [{ "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }]
+    } }
   ]
 }

@@ -15,7 +15,7 @@
       "story_log": "陶铃把停机钥匙交给下一班代表。全薪短班写进了厂规。",
       "requires_flags": ["job_safety"],
       "set_flags": ["job_union_clock"],
-      "lock_reason": "召回桃罐头或按劳资协议授予工会停线权。"
+      "lock_reason": "需在第 48 回合授予工会停线权"
     },
     {
       "label": "让借调教员合办两岸工学院",
@@ -26,7 +26,7 @@
       "story_log": "两岸教员共同签下校历，余岚为第一批学生留了铺位。",
       "requires_flags": ["job_exchange"],
       "set_flags": ["job_college"],
-      "lock_reason": "先派教员过海或按复航公约换岗带徒。"
+      "lock_reason": "需在第 51 回合派教员过海或按公约换岗带徒"
     },
     {
       "label": "厂方照常排班，按产量分红",
@@ -43,7 +43,7 @@
         "story_demonstrated",
         "archive_ferry"
       ],
-      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室",
       "effects": [
         {
           "kind": "adjust_indicator",

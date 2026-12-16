@@ -28,6 +28,7 @@ func _run() -> void:
 	root.add_child(controller)
 	controller.rules["random_event_chance"] = 0
 	_test_distribution()
+	_test_route_weights()
 	_test_cabinet_rarities()
 	_test_rewards()
 	_test_modifiers()
@@ -69,6 +70,28 @@ func _test_distribution() -> void:
 	sim.rng = second
 	var roll2 := sim._pick_reward_card([&"example_card", &"reform_research_network", &"reform_emergency_authority"])
 	_expect(roll1 == roll2 and candidates == candidates_copy, "Reward rolls are seeded and do not mutate candidate pools")
+
+
+func _test_route_weights() -> void:
+	var sim := _prepare()
+	var options: Array[StringName] = [&"combo_construction_yard", &"combo_employment_canteen", &"combo_fiscal_manifest"]
+	sim.state.flags.story_partner_employment = true
+	_expect(sim._combo_weight(options[1]) == 1, "An early partner cannot bias opening offers")
+	sim.state.flags.recovery_route = &"construction"
+	var counts := [0, 0, 0]
+	for i in 6000:
+		var id := sim._pick_reward_card(options)
+		counts[options.find(id)] += 1
+	for i in 3:
+		_expect(absi(counts[i] - 1000 * (3 - i)) < 160, "Same-tier route, partner and other odds should be 3:2:1")
+	sim.state.flags.recovery_route = &"employment"
+	_expect(sim._combo_weight(options[1]) == 3, "Partner and route do not stack")
+	var groups: Array[Dictionary] = []
+	sim._add_reward_group(groups, Reward.Type.CARD, options, 3)
+	var seen := {}
+	for option in groups[0].options:
+		seen[option.id] = true
+	_expect(seen.size() == 3, "Weighted choices never duplicate cards in an offer")
 
 
 func _test_cabinet_rarities() -> void:

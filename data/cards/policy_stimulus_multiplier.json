@@ -7,19 +7,7 @@
   "cost": 2,
   "political_cost": 1,
   "effects": [
-    {
-      "kind": "apply_modifier",
-      "params": {
-        "scope": "coefficient",
-        "target": "gdp_auto",
-        "op": "add",
-        "value": 0.2,
-        "duration": 3,
-        "source": "政策乘数效应",
-        "scale_by": "policies_played_this_turn",
-        "per_unit": 0.3,
-        "cap": 1.4
-      }
-    }
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.2, "duration": 3, "source": "政策乘数效应", "scale_by": "policies_played_this_turn", "per_unit": 0.3, "cap": 1.4}},
+    {"kind": "branch", "params": {"condition": {"metric": "relief_plays", "comparator": "ge", "value": 2}, "then": [{"kind": "gain_budget", "params": {"amount": 3}}]}}
   ]
 }

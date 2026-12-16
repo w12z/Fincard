@@ -211,6 +211,7 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 	state.cards_played_this_turn = 0
 	state.played_discard_counts.clear()
 	state.flags["relief_orders"] = []
+	state.flags.erase("retraining_order")
 	state.flags["manual_investments"] = 0
 	state.flags["cabinet_job"] = false
 	state.flags["hand_cards_played_this_turn"] = 0
@@ -654,11 +655,13 @@ func _finish_turn(retained: StringName = &"") -> Array[Event]:
 	events.append(Event.new(Event.Kind.TURN_ENDED, {"turn": state.turn}))
 	events = trigger_engine.process(events, state, resolver, rng, _iteration_limit())
 	for modifier in StatusRules.active_modifiers(state):
-		if modifier.rule == &"last_card_next_turn" and not state.played_cards_this_turn.is_empty():
+		# A replay can finish a manual chain, but cannot renew itself on a skipped turn.
+		if modifier.rule == &"last_card_next_turn" and int(state.flags.get("hand_cards_played_this_turn", 0)) > 0:
 			modifier.data["queued_card"] = state.played_cards_this_turn.back()
 			modifier.data["queued_turn"] = state.turn + 1
 			events.append(StatusRules.mark_triggered(modifier, state))
 	events.append_array(_settle_market_worry(settled_growth))
+	_settle_supply(events)
 	CabinetRules.on_settlement(self, events)
 	events.append_array(_advance_modifiers())
 	economy.refresh_derived(state)
@@ -670,6 +673,39 @@ func _finish_turn(retained: StringName = &"") -> Array[Event]:
 		return events
 	events.append_array(_continue_after_turn())
 	return events
+
+
+# Supply only cools excess inflation. Settle before projects expire, including
+# on the final turn. Advancing or purging a modifier is not a completion.
+func _cool_excess(amount: float, events: Array[Event]) -> void:
+	var excess := float(state.indicators.get(&"inflation", 0.0)) - 4.0
+	if excess > 0.0:
+		events.append_array(resolver.resolve(Effect.new(Effect.Kind.ADJUST_INDICATOR, {
+			"target": "inflation", "amount": -minf(amount, excess),
+		}), state, rng))
+
+
+func _settle_supply(events: Array[Event]) -> void:
+	var completions := 0
+	for project in state.modifiers:
+		if project.remaining_turns == 1 and resolver.is_project(project, state):
+			completions += 1
+	for status in StatusRules.active_modifiers(state):
+		match status.rule:
+			&"completion_budget":
+				if completions > 0:
+					events.append(StatusRules.mark_triggered(status, state))
+					events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_BUDGET, {
+						"amount": status.amount * mini(2, completions) * status.stacks,
+					}), state, rng))
+			&"completion_supply":
+				if completions > 0 and state.indicators.inflation > 4:
+					events.append(StatusRules.mark_triggered(status, state))
+					_cool_excess(0.25 * mini(2, completions), events)
+			&"fiscal_reserve":
+				if state.budget >= 6 and state.indicators.inflation > 4 and resolver._scale_count(state, "policy_investment_switches") >= 3:
+					events.append(StatusRules.mark_triggered(status, state))
+					_cool_excess(0.4, events)
 
 
 func _continue_after_turn() -> Array[Event]:
@@ -864,7 +900,7 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 		projects[card.id] = true
 		state.flags["demonstrated_projects"] = projects
 		if projects.size() >= 2 and not state.flags.has("story_demonstrated"):
-			_record_story([&"story_demonstrated"], [], "钟砚夹着采访簿来访。她想请亲手做过这些事的人，在报上写下自己的名字。")
+			_record_story([&"story_demonstrated"], [], "钟砚托人捎来采访簿。她想请亲手把新项目跑起来的人，在特刊上留个名字。")
 	if card.card_type == &"policy":
 		# Count the actual grant, including free and automatic plays, before status rewards.
 		for event in card_events:
@@ -878,6 +914,18 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 		var relief_orders: Array = state.flags.get("relief_orders", [])
 		relief_orders.append(order)
 		state.flags["relief_orders"] = relief_orders
+	elif not state.flags.has("retraining_order"):
+		# A fully clamped direct effect may supply a combo link, never an
+		# actual improvement for advisers or other status triggers.
+		for status in active_before:
+			if status.rule != &"employment_training":
+				continue
+			for change in card_events:
+				if change.kind == Event.Kind.INDICATOR_CHANGED and change.params.has("requested_delta") and is_zero_approx(change.params.delta):
+					state.flags["retraining_order"] = order
+					events.append(StatusRules.mark_triggered(status, state))
+					_cool_excess(0.4, events)
+					break
 	if card.once_per_run:
 		state.flags["enacted:" + String(card_id)] = true
 		_remove_all_copies(card_id)
@@ -920,10 +968,6 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 					modifier.data["queued_card"] = card_id
 					modifier.data["queued_turn"] = state.turn + 1
 					events.append(StatusRules.mark_triggered(modifier, state))
-			&"second_investment_budget":
-				if card.card_type == &"investment" and state.investments_played_this_turn == 2:
-					events.append(StatusRules.mark_triggered(modifier, state))
-					events.append_array(resolver.resolve(Effect.new(Effect.Kind.GAIN_BUDGET, {"amount": modifier.amount * modifier.stacks}), state, rng))
 			&"third_card_budget":
 				if state.cards_played_this_turn == 3:
 					events.append(StatusRules.mark_triggered(modifier, state))
@@ -971,7 +1015,8 @@ func _resolve_card_effects(card: CardDef, active_before: Array[Modifier]) -> Arr
 		if not previous.has(modifier):
 			modifier.granted_turn = state.turn
 			modifier.granted_order = state.played_cards_this_turn.size()
-			if card.card_type == &"investment" and resolver.is_limited_growth(modifier, state):
+			if card.is_project and resolver.is_limited_growth(modifier, state):
+				modifier.data["project"] = true
 				new_growth.append(modifier)
 	# Only newly granted growth consumes the extension, including budget conversion.
 	if not new_growth.is_empty():
@@ -1332,7 +1377,7 @@ func _review_recovery(goal: GoalDef) -> Event:
 	state.flags[branch] = true
 	state.flags["review_gdp"] = gdp
 	_chapter_goal = goal.continuation(branch, gdp)
-	var line := "复苏评审通过，取得腾飞授权。" if passed else "复苏评审未通过，议会授予两年改革任期。"
+	var line := "复苏评审通过，取得腾飞授权。" if passed else ("临时托管期满，议会按约授予两年改革任期。" if state.flags.has("arc_intervention") else "复苏评审未通过，议会授予两年改革任期。")
 	_record_story([], [], "议长在复苏报告末页盖了章，余岚领走了一份副本。" if passed else "旁听席递来的请愿书摆上了议长的桌子。内阁以一票之差留任。")
 	return Event.new(Event.Kind.CUSTOM, {"chapter": line})
 
@@ -1341,7 +1386,7 @@ func _intervene(review: Dictionary) -> Array[Event]:
 	# A single caretaker mandate after choosing a route. Only restore distressed
 	# indicators; cards, fiscal liabilities and the player's decisions carry over.
 	state.flags["arc_intervention"] = true
-	var line := "议会启动临时托管，保留原内阁与债务。第五年末评审后转入改革，再次触及危机线将下台。"
+	var line := "议会启动临时托管，保留原内阁与财政状态。第五年末评审后转入改革，再次触及危机线将下台。"
 	_record_story([], [], "议会派来的托管员在内阁长桌旁加了一把椅子。旧账簿一册也没撤走。")
 	var events: Array[Event] = [Event.new(Event.Kind.CUSTOM, {"chapter": line})]
 	for key in review.intervention:
@@ -1470,6 +1515,18 @@ func _pick_reward_card(candidates: Array) -> StringName:
 	return _pick_rarity_reward(candidates, card_db)
 
 
+# Only affect the draw inside a tier. The early partner remains relevant
+# even when the player chooses a different recovery route.
+func _combo_weight(id: StringName) -> int:
+	var route := String(state.flags.get("recovery_route", ""))
+	if route.is_empty() or not String(id).begins_with("combo_"):
+		return 1
+	var family := String(id).get_slice("_", 1)
+	if family == route:
+		return 3
+	return 2 if state.flags.get("story_partner_" + family, false) else 1
+
+
 func _pick_rarity_reward(candidates: Array, definitions: Dictionary) -> StringName:
 	# Cards and cabinets share the exact same effective rarity weights.
 	# Empty/zero-weight tiers are excluded; card counts never skew tier odds.
@@ -1479,7 +1536,9 @@ func _pick_rarity_reward(candidates: Array, definitions: Dictionary) -> StringNa
 		var cards: Array[StringName] = []
 		for id in candidates:
 			if definitions.has(id) and definitions[id].rarity == rarity:
-				cards.append(id)
+				var weight := _combo_weight(id) if definitions[id] is CardDef else 1
+				for ticket in weight:
+					cards.append(id)
 		if not cards.is_empty() and rarity_weight(rarity) > 0.0:
 			buckets[rarity] = cards
 			total += rarity_weight(rarity)

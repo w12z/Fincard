@@ -10,22 +10,7 @@
   "requires_flag": "arc_boom",
   "reward_min_turn": 41,
   "effects": [
-    {
-      "kind": "adjust_indicator",
-      "params": {
-        "amount": 0,
-        "scale_by": "active_growth_mods",
-        "per_unit": -0.5,
-        "cap": 2,
-        "target": "inflation"
-      }
-    },
-    {
-      "kind": "adjust_indicator",
-      "params": {
-        "target": "confidence",
-        "amount": 6
-      }
-    }
+    {"kind": "adjust_indicator", "params": {"amount": 0, "scale_by": "active_growth_mods", "per_unit": -0.5, "cap": 2, "target": "inflation"}},
+    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 4, "scale_by": "relief_plays", "per_unit": 3, "cap": 9}}
   ]
 }

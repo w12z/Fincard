@@ -264,7 +264,21 @@ static func fill(button: Button, card: CardDef, labels: Dictionary, budget: Stri
 	var effects := _effects(card, labels, 58 if compact else 0, duration, bool(options.get("aid", false)))
 	var dense := effects.plain_text.count("\n") >= 3 or effects.plain_text.length() > 32
 	if compact:
-		content.add_child(_art_window(card, 52 if dense else 72))
+		var art := _art_window(card, 52 if dense else 72)
+		content.add_child(art)
+		if card.is_project:
+			# Overlay the exposed edge of the picture without taking room from effects.
+			var tag := _label("工程", UiTheme.TYPE_INVESTMENT, 14)
+			tag.name = "ProjectTag"
+			tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+			tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			tag.size_flags_vertical = Control.SIZE_SHRINK_END
+			var paper := StyleBoxFlat.new()
+			paper.bg_color = Color("f8f1e1")
+			paper.set_content_margin_all(2)
+			paper.corner_radius_top_right = 4
+			tag.add_theme_stylebox_override("normal", paper)
+			art.add_child(tag)
 		if duration > 0:
 			content.add_child(_duration_marks(duration))
 		content.add_child(effects)
@@ -382,6 +396,8 @@ static func _art_window(card: CardDef, height: float) -> Control:
 
 static func _category(card: CardDef, labels: Dictionary, aid: bool) -> Label:
 	var text := "外援" if aid else TextFormatter.card_type_name(labels, card.card_type)
+	if card.is_project:
+		text += " · 工程"
 	if card.once_per_run:
 		text += " · 一次性"
 	var strip := _label(text, UiTheme.TEXT, 14, false)

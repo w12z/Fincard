@@ -130,7 +130,7 @@ static func modifier_icon(key: String) -> Texture2D:
 		"deficit_spending": "deficit", "political_capital_gain": "political", "turn_draw_bonus": "draw",
 		"growth_confidence_bonus": "growth", "market_overheating": "review", "negative_growth_confidence": "confidence",
 		"next_investment_discount": "fund",
-		"second_investment_discount": "fund", "first_growth_extension": "anchor", "second_investment_budget": "income",
+		"second_investment_discount": "fund", "first_growth_extension": "anchor", "completion_budget": "income", "completion_supply": "anchor", "employment_training": "employment", "fiscal_reserve": "fund",
 		"first_job_confidence": "employment", "confidence_growth_start": "growth", "first_confidence_employment": "confidence",
 		"third_card_budget": "income", "first_political_policy_discount": "political", "second_policy_discount": "fund",
 		"repeat_next_investment": "repeat", "next_investment_political_discount": "political",

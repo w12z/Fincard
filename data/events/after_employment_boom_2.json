@@ -4,7 +4,7 @@
   "act": "第六幕 · 省下的两小时",
   "requires_route": "employment",
   "requires_flags": ["arc_boom"],
-  "description": "食堂午后空了下来。陶铃借来一台旧封罐机，想教临工拆装。厂主也来租这间屋子，好给外商看样品。厨娘攥着钥匙，看看这个，又看看那个。",
+  "description": "午饭过后，食堂空了下来。陶铃借来一台旧封罐机，想教临工拆装。厂主也来租这间屋子，好给外商看样品。厨娘攥着钥匙，看看这个，又看看那个。",
   "choices": [
     {
       "label": "拨款办技校，临工也能报名",
@@ -47,7 +47,7 @@
         "option_count": 3,
         "destination": "hand"
       },
-      "lock_reason": "先在罐头厂试行提前下班。"
+      "lock_reason": "需在第 41 回合试行提前下班"
     }
   ]
 }

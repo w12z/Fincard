@@ -67,7 +67,7 @@
       "story_log": "保留电量写进供电章程。鱼市送来了第一桶冰，铝厂撤回了一张订单。"
     },
     {
-      "label": "凭并网验收簿，按潮汐拆分时段",
+      "label": "凭并网负荷记录，按潮汐拆分时段",
       "effects": [
         {
           "kind": "gain_card",
@@ -95,11 +95,11 @@
       "set_flags": [
         "works_tidal"
       ],
-      "story_log": "苏禾在验收簿那只蓝鹭旁画上潮位线。铝厂同意分时签约。",
+      "story_log": "苏禾在并网负荷表旁画上潮位线。铝厂同意分时签约。",
       "requires_flags": [
         "story_grid_completed"
       ],
-      "lock_reason": "需在第31回合完成并网或买下旧船补电"
+      "lock_reason": "需在第 31 回合完成并网或买下旧船补电"
     }
   ]
 }

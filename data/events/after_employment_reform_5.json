@@ -15,7 +15,7 @@
       "story_log": "临工把名字写在股东栏里。领班在旁边签字作保。",
       "requires_flags": ["job_shop"],
       "set_flags": ["job_worker_owners"],
-      "lock_reason": "先让互助社接下维修长约。"
+      "lock_reason": "需在第 51 回合由互助社接下维修合同"
     },
     {
       "label": "按公开名册考试，合格者领双港工牌",
@@ -27,7 +27,7 @@
       "story_log": "转岗考试取消了户籍一栏。第一张双港工牌交到了钳工手上。",
       "requires_flags": ["job_roster"],
       "set_flags": ["job_passport"],
-      "lock_reason": "先按轮雇簿签约或让承包厂主公开名册。"
+      "lock_reason": "需在第 51 回合按轮雇簿录取或由厂主垫资公开名册"
     },
     {
       "label": "保留季节工名额，赶在开航前签约",

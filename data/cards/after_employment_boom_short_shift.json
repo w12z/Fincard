@@ -11,6 +11,6 @@
   "political_cost": 1,
   "effects": [
     {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1.5}},
-    {"kind": "draw_cards", "params": {"count": 2}}
+    {"kind": "branch", "params": {"condition": {"metric": "investments_played_this_turn", "comparator": "ge", "value": 2}, "then": [{"kind": "draw_cards", "params": {"count": 3}}], "else": [{"kind": "draw_cards", "params": {"count": 2}}]}}
   ]
 }

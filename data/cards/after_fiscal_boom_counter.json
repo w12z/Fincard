@@ -10,18 +10,7 @@
   "requires_flag": "arc_boom",
   "reward_min_turn": 41,
   "effects": [
-    {
-      "kind": "draw_cards",
-      "params": {
-        "count": 2
-      }
-    },
-    {
-      "kind": "adjust_indicator",
-      "params": {
-        "target": "confidence",
-        "amount": 3
-      }
-    }
+    {"kind": "draw_cards", "params": {"count": 2}},
+    {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 0, "scale_by": "relief_plays", "per_unit": 4, "cap": 12}}
   ]
 }

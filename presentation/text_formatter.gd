@@ -267,9 +267,9 @@ static func _scale_rule(metric: String, card_type: StringName, short: bool) -> S
 		"cards_played_this_turn":
 			return "本回合已出的牌" if short else "本回合已打出的牌（含本牌）"
 		"active_growth_mods":
-			return "现有限时潜在增长加成" if short else "现有的限时潜在增长加成（可跨回合）"
+			return "在建项目" if short else "仍提供增长的在建项目（标有「工程」，可跨回合）"
 		"relief_plays":
-			return "本回合此前提信心或降失业的牌" if short else "本回合此前直接提高信心或降低失业率的出牌次数（同时做到两项只计一次，重打另计，状态奖励和外援不计）"
+			return "本回合此前的就业与信心联动" if short else "本回合此前直接提高信心或降低失业率的出牌次数（同时做到两项只计一次，重打另计，状态奖励和外援不计，含就业线每回合至多一次的转岗培训）"
 		"policy_investment_switches":
 			return "本回合截至本牌，政策与投资相邻切换" if short else "本回合政策与投资相邻切换的次数（含本牌，改革隔断相邻关系，已得次数保留）"
 		"enacted_reforms":
@@ -290,10 +290,24 @@ static func _amount_effect(target: String, params: Dictionary, short: bool, card
 	var rule := _scale_rule(metric, card_type, short)
 	var per := float(params.get("per_unit", 0.0))
 	var bonus := amount_text(id, per, short) + unit
+	# Two scaling effects must share one face. Keep the full timing and
+	# attribution rules in the detail panel and derive both caps from data.
+	if short and params.has("cap") and not is_zero_approx(per):
+		var caption := ""
+		match metric:
+			"active_growth_mods": caption = "每项在建工程"
+			"relief_plays": caption = "本回合此前每次就业与信心联动"
+			"policy_investment_switches": caption = "本回合每次切换政策与投资（含本牌）"
+		if not caption.is_empty():
+			var limit := amount_text(id, absf(float(params.cap)), true) + unit
+			var maximum := "最多降 " + limit.trim_prefix("+") if per < 0 else "上限 " + limit
+			if not is_zero_approx(base):
+				return "%s\n%s\n额外 %s，%s" % [body, caption, bonus, maximum]
+			return "%s\n%s %s%s，%s" % [caption, target, bonus, window, maximum]
 	var each := "每张"
 	if metric in ["active_growth_mods", "enacted_reforms"]:
 		each = "每项"
-	elif metric == "policy_investment_switches" or (metric == "relief_plays" and not short):
+	elif metric == "policy_investment_switches" or metric == "relief_plays":
 		each = "每次"
 	elif metric == "confidence_tiers":
 		each = ""
@@ -316,7 +330,7 @@ static func _amount_effect(target: String, params: Dictionary, short: bool, card
 		var limit := amount_text(id, cap, short) + unit
 		body += "\n" if short and (extra or window != "" or counts_self) else "，"
 		if per < 0:
-			body += "最多降低 " + limit.trim_prefix("+")
+			body += ("额外最多降低 " if extra else "最多降低 ") + limit.trim_prefix("+")
 		else:
 			body += ("额外上限 " if extra else "上限 ") + limit
 	if not short and (metric.ends_with("_played_this_turn") or metric in ["relief_plays", "policy_investment_switches"]):
@@ -407,6 +421,8 @@ static func _effect_body(labels: Dictionary, effect: Effect, short: bool = false
 		Effect.Kind.EXTEND_MODIFIERS:
 			var target_label := modifier_target(labels, StringName(params.get("scope", "coefficient")), StringName(params.get("target", "")))
 			var extension := "现有的限时%s加成各延长 %d 回合" % [target_label, maxi(1, int(params.get("amount", 1)))]
+			if params.get("projects_only", false):
+				extension = "在建项目各延长 %d 回合" % maxi(1, int(params.get("amount", 1)))
 			if params.has("extension_cap"):
 				extension += "（每项累计续建最多 %d 回合）" % int(params["extension_cap"])
 			return extension
@@ -436,7 +452,8 @@ static func _branch_condition_text(labels: Dictionary, raw_condition: Dictionary
 			"policies_played_this_turn": "本回合已打出政策牌",
 			"investments_played_this_turn": "本回合已打出投资牌",
 			"cards_played_this_turn": "本回合出牌数（含本牌）",
-			"active_growth_mods": "限时潜在增长加成数",
+			"active_growth_mods": "在建项目数",
+			"relief_plays": "本回合此前就业与信心联动次数",
 			"enacted_reforms": "已颁布改革数",
 			"confidence_tiers": "市场信心档位（每20点）",
 		}

@@ -126,7 +126,7 @@ func _test_repeat_triggers() -> void:
 		var events := _manual(&"starter_small_business")
 		_expect(sim.state.cards_played_this_turn == 3 and sim.state.investments_played_this_turn == 2, "Second play advances total and investment counters: %s" % repeat_id)
 		_expect(research.data["progress"] == 0 and sim.state.hand.size() == 3, "Second play triggers third-investment research and third-card draw: %s" % repeat_id)
-		_expect(sim.state.budget == budget - 2 + 2 + 2 + 2, "Pay once; trigger second-investment refund, third-card refund and two CARD_PLAYED effects: %s" % repeat_id)
+		_expect(sim.state.budget == budget - 2 + 2 + 2, "Pay once; repayment waits for completion. Trigger third-card refund and two CARD_PLAYED effects: %s" % repeat_id)
 		_expect(sim.state.political_capital == political, "Pay one political point and gain one type-synergy refund: %s" % repeat_id)
 		_expect(sim.state.discard.count(&"starter_small_business") == discard + 1, "Second play adds no extra discard copy: %s" % repeat_id)
 		_expect(_automatic_count(events) == 1 and not continuity.data.has("queued_card"), "Second play is automatic and never records itself: %s" % repeat_id)

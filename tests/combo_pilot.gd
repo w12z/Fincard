@@ -6,13 +6,15 @@ var state: GameState
 var route: String
 var hand_limit: int
 var failure := ""
+var adaptive: bool
 
 
-func _init(simulation: Simulation, preferred_route: String, limit: int = 12) -> void:
+func _init(simulation: Simulation, preferred_route: String, limit: int = 12, use_goals: bool = false) -> void:
 	sim = simulation
 	state = sim.state
 	route = preferred_route
 	hand_limit = limit
+	adaptive = use_goals
 
 
 func next_command() -> Command:
@@ -122,6 +124,28 @@ func _switches_type(card: CardDef) -> bool:
 	return card.card_type != previous.card_type and card.card_type != &"reform" and previous.card_type != &"reform"
 
 
+func _threshold(id: StringName, comparator: int, fallback: float) -> float:
+	for condition in sim.current_goal().conditions:
+		if condition.indicator == id and condition.comparator == comparator:
+			return condition.value
+	return fallback
+
+
+func _protect_prices() -> bool:
+	# Use the current chapter's published targets, never a future review or RNG.
+	# A reform mandate has no additional inflation cap.
+	return adaptive and sim.economy.value(state, &"inflation") >= _threshold(&"inflation", Condition.Comparator.LE, INF) - 3.0 \
+		and sim.economy.value(state, &"gdp") >= _threshold(&"gdp", Condition.Comparator.GE, INF)
+
+
+func _direct_delta(id: StringName, amount: float, percent: bool) -> float:
+	var current := float(state.indicators.get(id, 0.0))
+	if id == &"gdp" and percent:
+		amount *= current / 100.0
+	var bounds: Array = sim.economy.bounds.get(id, [])
+	return amount if bounds.is_empty() else clampf(current + amount, bounds[0], bounds[1]) - current
+
+
 func _score(effects: Array, card: CardDef = null) -> float:
 	var result := 0.0
 	for effect: Effect in effects:
@@ -150,18 +174,33 @@ func _score(effects: Array, card: CardDef = null) -> float:
 				result += amount * (0.85 if state.budget < 9 else 0.25)
 			Effect.Kind.EXTEND_MODIFIERS:
 				for modifier in state.modifiers:
-					if sim.resolver.is_limited_growth(modifier, state) and int(modifier.data.get("extended_turns", 0)) < int(p.extension_cap):
+					if sim.resolver.is_project(modifier, state) and int(modifier.data.get("extended_turns", 0)) < int(p.extension_cap):
 						result += 1.2
 			Effect.Kind.SPEND_BUDGET_SCALE: result += 3 if state.budget >= 14 else -2
 			Effect.Kind.GAIN_CARD: result += 3
 			Effect.Kind.APPLY_MODIFIER, Effect.Kind.ADJUST_INDICATOR:
 				var current := sim.economy.value(state, p.target)
 				var horizon := 9 if int(p.get("duration", 1)) < 0 else int(p.get("duration", 1))
+				if adaptive and effect.kind == Effect.Kind.ADJUST_INDICATOR:
+					amount = _direct_delta(p.target, amount, p.get("percent", false))
+				if _protect_prices():
+					if p.target == "gdp" and amount > 0:
+						continue
+					if p.target == "gdp_auto" and amount > 0:
+						result -= amount * horizon
+						continue
+					if p.target == "inflation":
+						result -= 5.0 * amount
+						continue
 				match str(p.target):
 					"gdp_auto": result += amount * horizon * (0.55 if sim.economy.value(state, &"inflation") > 7 else 2.0)
 					"gdp": result += amount * 1.4
-					"confidence": result += amount * (0.7 if current < 55 else (0.2 if current < 93 else 0.03)) * (1.3 if route == "employment" else 1.0)
-					"unemployment": result -= amount * (2.5 if current > 6 else 0.4) * (1.3 if route == "employment" else 1.0)
+					"confidence":
+						var minimum := _threshold(&"confidence", Condition.Comparator.GE, 55) if adaptive else 55.0
+						result += amount * (0.7 if current < minimum else (0.2 if current < 93 else 0.03)) * (1.3 if route == "employment" else 1.0)
+					"unemployment":
+						var maximum := _threshold(&"unemployment", Condition.Comparator.LE, 6) if adaptive else 6.0
+						result -= amount * (2.5 if current > maximum else 0.4) * (1.3 if route == "employment" else 1.0)
 					"inflation": result += (absf(current - 2) - absf(current + amount - 2)) * 1.6
 					"interest_rate": result -= amount * horizon * 0.22
 					"annual_income": result += amount * 0.65

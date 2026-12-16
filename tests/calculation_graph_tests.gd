@@ -159,6 +159,37 @@ func _test_later_stages() -> void:
 	_expect(_find(nodes, "growth_next").is_empty() and float(_find(nodes, "political_capital")["value"]) == 0, "A final settlement does not invent next-turn resets")
 
 
+func _test_supply_settlement() -> void:
+	var sim := _prepare()
+	for id in ["construction_repayment", "completion_supply"]:
+		sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": id, "duration": -1}}), sim.state, sim.rng)
+	sim.state.turn = 8
+	sim.state.turn_in_year = 8
+	sim.state.hand.append(&"starter_infrastructure")
+	sim.apply_command(Command.play_card(&"starter_infrastructure"))
+	sim.state.modifiers.back().remaining_turns = 1
+	sim.state.indicators.inflation = 8.0
+	sim.state.budget = 0
+	var nodes := _check(sim)
+	var budget: Array = _find(nodes, "budget").children
+	_expect(_find(budget, "construction_repayment").get("value") == 2, "Completion proceeds precede annual retention")
+	_expect(_find(budget, "retention").get("value") == -1 and _find(budget, "later").is_empty(), "Only one of the two repaid budget carries over")
+	_expect(is_equal_approx(_find(nodes, "completion_supply").get("value", 0.0), -0.25), "Cooling is attributed to the completed project")
+	sim._appoint_cabinet(&"cabinet_pier")
+	nodes = _check(sim)
+	budget = _find(nodes, "budget").children
+	_expect(_find(budget, "cabinet_pier").get("value") == 1 and _find(budget, "retention").get("value") == -2, "The cabinet's contribution is also subject to retention")
+	sim = _prepare()
+	sim.resolver.resolve(Effect.from_dict({"kind": "apply_modifier", "params": {"scope": "special", "target": "fiscal_reserve", "duration": -1}}), sim.state, sim.rng)
+	sim.state.played_cards_this_turn.assign([&"starter_training", &"combo_fiscal_manifest", &"starter_training", &"policy_procedural_motion"])
+	sim.state.indicators.inflation = 8.0
+	sim.state.budget = 6
+	nodes = _check(sim)
+	_expect(is_equal_approx(_find(nodes, "fiscal_reserve").get("value", 0.0), -0.4), "The reserve names its cooling contribution")
+	sim.state.budget = 5
+	_expect(_find(_check(sim), "fiscal_reserve").is_empty(), "No reserve credit below the budget threshold")
+
+
 func _settle(ui: GameUI) -> void:
 	while ui._pile_motion_active or ui._settlement_active or ui._flight_active:
 		await process_frame
@@ -365,6 +396,7 @@ func _run() -> void:
 	controller.rules["random_event_chance"] = 0
 	_test_arithmetic()
 	_test_later_stages()
+	_test_supply_settlement()
 	_test_views()
 	await _test_ui()
 	controller.free()

@@ -3,7 +3,7 @@ extends SceneTree
 ## records this test's Godot mix only, without changing any player preferences.
 
 const RECIPES := [
-	[&"combo_construction_launch", &"chain_launch", [&"starter_small_business", &"starter_small_business", &"starter_small_business", &"starter_small_business"]],
+	[&"combo_construction_launch", &"chain_launch", [&"starter_infrastructure", &"starter_infrastructure", &"starter_infrastructure", &"starter_infrastructure"]],
 	[&"combo_employment_payday", &"chain_payday", [&"starter_training", &"starter_training", &"starter_training"]],
 	[&"combo_fiscal_clearing", &"chain_clearing", [&"starter_training", &"policy_procedural_motion", &"starter_training", &"policy_procedural_motion"]],
 ]
@@ -87,7 +87,7 @@ func _run() -> void:
 		var wav := recorder.get_recording()
 		_expect(wav != null and wav.save_to_wav(recording) == OK, "Save preview")
 		AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
-	await _prepare([&"combo_construction_launch", &"", [&"starter_small_business"]], 0)
+	await _prepare([&"combo_construction_launch", &"", [&"starter_infrastructure"]], 0)
 	ui._hand_box.get_child(0).pressed.emit()
 	await create_timer(1.8).timeout
 	_expect(played.has(&"chain_hit") and not played.has(&"chain_launch"), "Partial payout must not sound like a capped chain")

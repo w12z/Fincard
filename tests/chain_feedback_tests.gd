@@ -48,10 +48,10 @@ func _run() -> void:
 	sim = main.controller.simulation
 	sim.state.budget = 120
 	sim.state.political_capital = 30
-	_expect(_play(&"starter_small_business")["sources"].is_empty(), "An ordinary investment has no chain")
+	_expect(_play(&"arcadia_relief_works")["sources"].is_empty(), "An ordinary investment has no chain")
 	_play(&"starter_infrastructure")
 	_play(&"policy_procedural_motion")
-	_play(&"starter_small_business")
+	_play(&"arcadia_relief_works")
 	sim.state.hand.assign([&"investment_industrial_cluster", &"policy_combo_momentum", &"starter_training"])
 	ui._render()
 	await _idle()
@@ -72,7 +72,7 @@ func _run() -> void:
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), before + 1.2), "Animation never applies the scaled growth twice")
 	_expect(ui._impact_layer.get_child_count() == 0 and ui._effect_feedback.get_child_count() == 0, "No residual chain, number or stamp")
 	var extension := _play(&"investment_project_extension")
-	_expect(extension["sources"].keys() == [1, 2, 4, 5], "Extensions use the specific projects actually extended")
+	_expect(extension["sources"].keys() == [1, 2, 4], "Extensions use the specific projects actually extended")
 	_expect(extension["cues"][0]["text"] == "+1 回合", "An extension is time, not another grant of growth")
 	var refund := _play(&"route_construction_project_returns")
 	_expect(refund["sources"].keys() == [1, 2] and refund["cues"][0]["text"] == "+4", "Capped refund stops after two investments")

@@ -3,7 +3,7 @@
   "description": "旧海关拍卖日，钟楼上的大钟也编了号。全城的钟表匠都来了。",
   "card_type": "policy", "cost": 0, "political_cost": 1, "once_per_run": false,
   "effects": [
-    { "kind": "gain_budget", "params": { "amount": 2 } },
+    { "kind": "gain_budget", "params": { "amount": 2, "scale_by": "active_growth_mods", "per_unit": 1, "cap": 2 } },
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
   ]
 }

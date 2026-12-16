@@ -80,7 +80,7 @@
       "requires_flags": [
         "works_reverse"
       ],
-      "lock_reason": "需在第51回合向新港借机抢修"
+      "lock_reason": "需在第 51 回合向新港借机抢修"
     },
     {
       "label": "把接线图交给各镇的值班电工",
@@ -88,7 +88,7 @@
         "story_demonstrated",
         "archive_ferry"
       ],
-      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室。",
+      "lock_reason": "需打出两种腾飞牌，并在第 53 回合开办渡船阅览室",
       "effects": [
         {
           "kind": "adjust_indicator",

@@ -3,6 +3,7 @@
   "display_name": "双向变电站",
   "description": "电工苏禾用两支不同颜色的粉笔，在海图上画出电流往返的方向。",
   "card_type": "investment",
+  "is_project": true,
   "rarity": "special",
   "cost": 3,
   "political_cost": 1,
@@ -10,21 +11,7 @@
   "requires_flag": "arc_boom",
   "reward_min_turn": 41,
   "effects": [
-    {
-      "kind": "apply_modifier",
-      "params": {
-        "scope": "coefficient",
-        "target": "gdp_auto",
-        "value": 0.9,
-        "duration": 3,
-        "source": "双向变电站"
-      }
-    },
-    {
-      "kind": "draw_cards",
-      "params": {
-        "count": 2
-      }
-    }
+    {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.9, "duration": 3, "source": "双向变电站", "scale_by": "policy_investment_switches", "per_unit": 0.3, "cap": 1.2}},
+    {"kind": "draw_cards", "params": {"count": 2}}
   ]
 }

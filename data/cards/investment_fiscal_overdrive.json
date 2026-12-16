@@ -3,6 +3,7 @@
   "display_name": "国家总动员拨款",
   "description": "送公文的车陷在泥里。工头卷起裤腿，把盖着红印的信封举过了河。",
   "card_type": "investment",
+  "is_project": true,
   "rarity": "legendary",
   "cost": 0,
   "political_cost": 2,

@@ -2,8 +2,8 @@ extends HBoxContainer
 ## Track the three finishers against live state, including plays by the cabinet.
 
 const FINISHERS := {
-	&"combo_construction_launch": ["在建项目", UiTheme.ACCENT_DARK, "现有的限时潜在增长加成，可跨回合累积。", "项"],
-	&"combo_employment_payday": ["就业与信心", UiTheme.VERDIGRIS, "本回合出牌直接提升信心或降低失业率，自动出牌也计入。\n同一张牌同时做到两项只计一次，状态奖励和外援不计。", "张"],
+	&"combo_construction_launch": ["在建项目", UiTheme.ACCENT_DARK, "仅计标有「工程」且增长仍生效的项目，可跨回合。", "项"],
+	&"combo_employment_payday": ["就业与信心", UiTheme.VERDIGRIS, "本回合出牌直接提升信心或降低失业率，自动出牌也计入。\n同一张牌同时做到两项只计一次，状态奖励和外援不计。\n就业线每回合可将一次完全溢出的改善转为培训，额外计一格。", "张"],
 	&"combo_fiscal_clearing": ["政策与投资", UiTheme.BRASS_INK, "本回合政策与投资相邻切换的次数，含自动出牌和跨港清算本身。\n改革会打断相邻关系，已累计的次数保留。", "次"],
 }
 

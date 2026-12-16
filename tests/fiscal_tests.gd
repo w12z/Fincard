@@ -149,7 +149,7 @@ func _run() -> void:
 	sim.apply_command(Command.resolve_event(1))
 	_expect(sim.state.pending_event == &"", "Free option cannot trap a player in deficit")
 	_play(sim, &"arcadia_reform_austerity")
-	_expect(sim.state.budget == -3, "Zero-budget income cards remain usable in deficit")
+	_expect(sim.state.budget == -2, "Zero-budget income cards remain usable in deficit")
 	sim.state.hand.assign([&"starter_infrastructure"])
 	sim.state.political_capital = 0
 	_expect(sim.apply_command(Command.play_card(&"starter_infrastructure")).is_empty(), "Deficit must not waive political cost")

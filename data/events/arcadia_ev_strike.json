@@ -2,7 +2,7 @@
     "id":  "arcadia_ev_strike",
     "title":  "罢工潮",
     "cooldown":  8,
-    "description":  "多家骨干工厂同时爆发罢工，工人要求提高薪资并缩短工时。",
+    "description":  "几家骨干工厂清晨同时停了传送带，工人们把工具箱挂回墙钉，要求加薪并缩短每日工时。",
     "choices":  [
                     {
                         "label":  "出面调停",

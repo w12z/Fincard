@@ -11,7 +11,7 @@
                         "kind":  "adjust_indicator",
                         "params":  {
                                        "target":  "confidence",
-                                       "amount":  2
+                                       "amount":  4
                                    }
                     },
                     {

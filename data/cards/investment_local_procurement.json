@@ -3,7 +3,7 @@
   "description": "镇上的木匠头一回收到盖着官印的订单。他让儿子把上面的尺寸念了三遍。",
   "card_type": "investment", "cost": 2, "political_cost": 1, "once_per_run": false,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -0.5 } },
-    { "kind": "gain_budget", "params": { "amount": 1 } }
+    {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -0.5}},
+    {"kind": "gain_budget", "params": {"amount": 1, "scale_by": "active_growth_mods", "per_unit": 1, "cap": 2}}
   ]
 }

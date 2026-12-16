@@ -48,17 +48,32 @@ func _check(id: StringName, key: String, expected: float) -> void:
 
 
 func _construction() -> void:
+	_setup(["cabinet_foundry", "cabinet_grid", "cabinet_pier", "arcadia_cab_interior"])
+	for id in [&"starter_small_business", &"investment_inventory_restock", &"combo_employment_orders", &"policy_stimulus_multiplier"]:
+		_play(id)
+		s.modifiers.back().remaining_turns = 1
+	_expect(sim.resolver._scale_count(s, "active_growth_mods") == 0, "Temporary growth alone never starts a project")
+	_check(&"cabinet_foundry", "extension", 0)
+	_check(&"cabinet_grid", "gdp", 0)
+	sim._resolve_played_card(&"combo_fiscal_drydock", true)
+	_expect(sim.resolver._scale_count(s, "active_growth_mods") == 1, "An automatic drydock builds a real cross-route project")
+	_check(&"cabinet_foundry", "extension", 2)
+	_check(&"cabinet_grid", "gdp", 0)
+	sim.apply_command(Command.end_turn())
+	_check(&"cabinet_pier", "budget", 0)
+	_check(&"arcadia_cab_interior", "budget", 0)
+	_expect(sim.resolver._scale_count(s, "active_growth_mods") == 1, "Only the renewed project remains after settlement")
 	_setup(["cabinet_tracks", "cabinet_foundry", "cabinet_grid", "cabinet_shipwright"])
 	var original := s.cabinet_stats.duplicate(true)
-	s.hand.append(&"starter_small_business")
-	var preview := sim.forecast_after_card(&"starter_small_business")
+	s.hand.append(&"combo_construction_yard")
+	var preview := sim.forecast_after_card(&"combo_construction_yard")
 	_expect(preview.immediate.cabinet_stats.cabinet_foundry.totals.extension == 2, "Forecast includes extension")
 	_expect(s.cabinet_stats == original, "Forecast cannot credit or consume a real activation")
-	_play(&"starter_small_business")
-	sim._resolve_played_card(&"starter_small_business", true)
-	_play(&"starter_small_business")
+	_play(&"combo_construction_yard")
+	sim._resolve_played_card(&"combo_construction_yard", true)
+	_play(&"combo_construction_yard")
 	_check(&"cabinet_shipwright", "replay", 0)
-	_play(&"starter_small_business")
+	_play(&"combo_construction_yard")
 	_check(&"cabinet_shipwright", "replay", 1)
 	_check(&"cabinet_tracks", "budget", 2)
 	_check(&"cabinet_grid", "gdp", 5)
@@ -67,7 +82,7 @@ func _construction() -> void:
 	_expect(s.cards_played_this_turn == 5 and s.modifiers.back().remaining_turns == 3, "Free replay runs once and does not get the first project's extension")
 	_setup(["cabinet_pier", "arcadia_cab_interior", "cabinet_reserve"])
 	for index in 4:
-		_play(&"starter_small_business")
+		_play(&"combo_construction_yard")
 		s.modifiers.back().remaining_turns = 1
 	s.political_capital = 3
 	var next := sim.forecast_next_turn()

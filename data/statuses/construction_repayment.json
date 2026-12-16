@@ -1,9 +1,9 @@
 {
     "id":  "construction_repayment",
     "display_name":  "项目回款",
-    "description":  "每回合打出第 2 张投资牌后，预算 +2。",
-    "detail": "自动打出的投资牌也计入，使用外援不计。",
-    "rule":  "second_investment_budget",
+    "description":  "每个自然竣工的工程返还 2 预算，每回合最多计 2 项。",
+    "detail": "回合末结算。延期会推迟回款，提前移除不算竣工。",
+    "rule":  "completion_budget",
     "amount":  2,
     "start_next_turn":  true
 }

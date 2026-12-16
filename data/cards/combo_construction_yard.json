@@ -3,6 +3,7 @@
   "display_name": "联营料场",
   "description": "两岸的工头各自带来一把量尺。比到第十尺，刻度已经差了半个指节。",
   "card_type": "investment",
+  "is_project": true,
   "rarity": "common",
   "cost": 2,
   "political_cost": 1,

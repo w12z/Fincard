@@ -51,15 +51,19 @@ static func branches(sim: Simulation, next: GameState) -> Array[Dictionary]:
 	var state := sim.state
 	var growth := float(model.derived[&"growth"].call(state, model))
 	result.append(_growth(sim, state, "growth_now", "本回合增长率"))
-	var settled := state.snapshot()
-	model.tick(settled, sim.rng.snapshot())
+	var preview := sim._clone_for_preview()
+	var tick := preview.economy.tick(preview.state, preview.rng)
+	var economic_values := {}
+	for id in model.indicator_ids:
+		economic_values[id] = model.value(preview.state, id)
+	var settlement := _settlement_terms(preview, tick)
 	for id in model.indicator_ids:
 		if not model.equations.has(id):
 			continue
 		var current := model.value(state, id)
 		var future := model.value(next, id)
 		var raw := float(model.equations[id].call(state, model, sim.rng.snapshot()))
-		var economic := model.value(settled, id) - current
+		var economic := float(economic_values[id]) - current
 		var node := _node(String(id), short_name(id), future - current, "当前 %s → 预测 %s；净变化 %s" % [_fmt(current), _fmt(future), _signed(future - current)])
 		node["indicator"] = id
 		node["current"] = current
@@ -73,12 +77,22 @@ static func branches(sim: Simulation, next: GameState) -> Array[Dictionary]:
 		if not is_zero_approx(economic - raw):
 			node["children"].append(_node("bounds", "上下限修正", economic - raw, "公式算出 %s，受上下限与修正影响实际变动 %s。" % [_signed(raw), _signed(economic)]))
 		var remainder := future - current - economic
-		if not is_zero_approx(remainder):
+		var known: Array = settlement.get(id, [])
+		if not is_zero_approx(remainder) or not known.is_empty():
 			var later := _node("later", "其他结算影响", remainder, "内阁效果、到期变化、跨年与自动出牌带来的额外变动。")
-			later["children"] = _later_sources(sim, next, id)
+			for term: Dictionary in known:
+				later["children"].append(term)
+				remainder -= term.value
+			if not is_zero_approx(remainder):
+				if not known.is_empty():
+					later["children"].append(_node("residual", "其余变动", remainder))
+				later["children"].append_array(_later_sources(sim, next, id))
+			elif known.size() == 1:
+				later["title"] = known[0].title
+				later["tooltip"] = known[0].tooltip
 			node["children"].append(later)
 		result.append(node)
-	result.append(_resource(sim, next, &"budget"))
+	result.append(_resource(sim, next, &"budget", settlement[&"budget"]))
 	result.append(_resource(sim, next, &"political_capital"))
 	if next.turn > state.turn:
 		result.append(_growth(sim, next, "growth_next", "下回合增长率"))
@@ -193,7 +207,41 @@ static func _sources(_sim: Simulation, state: GameState, scope: StringName, id: 
 	return node
 
 
-static func _resource(sim: Simulation, next: GameState, id: StringName) -> Dictionary:
+# Continue the isolated tick only as far as the payments before year-end.
+# Read realized, capped deltas so supply and cabinet powers share the game rules.
+static func _settlement_terms(preview: Simulation, tick: Array[Event]) -> Dictionary:
+	var terms := {&"budget": [], &"inflation": []}
+	tick.append(Event.new(Event.Kind.TURN_ENDED, {"turn": preview.state.turn}))
+	var events := preview.trigger_engine.process(tick, preview.state, preview.resolver, preview.rng, preview._iteration_limit())
+	var initial := tick.size()
+	preview._settle_supply(events)
+	CabinetRules.on_settlement(preview, events)
+	var status: StatusDef
+	for index in range(initial, events.size()):
+		var event := events[index]
+		var p := event.params
+		if event.kind == Event.Kind.STATUS_TRIGGERED:
+			status = preview.status_db.get(p.status)
+			continue
+		var key := &""
+		var delta := 0.0
+		if event.kind == Event.Kind.RESOURCE_CHANGED and p.resource == &"budget":
+			key = &"budget"
+			delta = p.amount
+		elif event.kind == Event.Kind.INDICATOR_CHANGED and p.indicator == &"inflation":
+			key = &"inflation"
+			delta = p.delta
+		if not is_zero_approx(delta):
+			var cabinet: CabinetDef = preview.cabinet_db.get(p.get("cabinet_id", &""))
+			if cabinet != null:
+				terms[key].append(_node(String(cabinet.id), cabinet.display_name, delta, cabinet.rule_text))
+			elif status != null:
+				terms[key].append(_node(String(status.id), status.display_name, delta, status.description))
+		status = null
+	return terms
+
+
+static func _resource(sim: Simulation, next: GameState, id: StringName, payments: Array = []) -> Dictionary:
 	var budget := id == &"budget"
 	var current := sim.state.budget if budget else sim.state.political_capital
 	var future := next.budget if budget else next.political_capital
@@ -202,13 +250,17 @@ static func _resource(sim: Simulation, next: GameState, id: StringName) -> Dicti
 	node["current"] = float(current)
 	node["future"] = float(future)
 	var explained := 0.0
+	for payment: Dictionary in payments:
+		node["children"].append(payment)
+		explained += payment.value
 	if next.turn > sim.state.turn:
 		if budget and next.year > sim.state.year:
-			var carried := current if current < 0 else int(floor(current * sim.budget_retention()))
-			node["children"].append(_term("retention", "跨年预算折损", carried - current, "%d → %d；结转比例 %d%%" % [current, carried, roundi(sim.budget_retention() * 100)]))
+			var closing := current + int(explained)
+			var carried := closing if closing < 0 else int(floor(closing * sim.budget_retention()))
+			node["children"].append(_term("retention", "跨年预算折损", carried - closing, "%d → %d；结转比例 %d%%" % [closing, carried, roundi(sim.budget_retention() * 100)]))
 			var income := _sources(sim, sim.state, Modifier.SCOPE_FISCAL, &"annual_income", "年度预算收入", sim.state.base_annual_income, sim.annual_income())
 			node["children"].append(income)
-			explained = carried - current + sim.annual_income()
+			explained += carried - closing + sim.annual_income()
 		elif not budget:
 			var reset := sim.political_capital_per_turn()
 			node["children"].append(_term("reset", "每回合重置", reset - current, "每回合重置为 %d（结余不累计）" % reset))

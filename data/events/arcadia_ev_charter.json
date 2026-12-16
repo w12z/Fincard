@@ -2,11 +2,12 @@
   "id": "arcadia_ev_charter",
   "title": "白鹭湾复航公约",
   "act": "第五幕 · 第一班船",
-  "description": "「白鸥号」的缆绳已经解开。新港派来签约的只有余岚一人。她带了两样东西，一张空白蓝单，一枚刻着两岸港名的新印章。",
+  "description": "「白鸥号」的缆绳已经解开。新港方面托余岚捎来了签字授权。她带了两样东西，一张空白蓝单，一枚刻着两岸港名的新印章。",
   "choices": [
     {
       "label": "凭两岸协议和复航保证金，共管航线",
       "requires_flags": ["story_bay_shared", "story_credit_stabilized"],
+      "lock_reason": "需在第 7 回合签署两岸共管或互认协议，且危机后稳定储户存款",
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
@@ -17,6 +18,7 @@
     {
       "label": "以追回的假货款作保，补签两岸公约",
       "requires_flags": ["story_ledger_seized"],
+      "lock_reason": "需在第 14 回合听证会上凭底账追回假货款",
       "effects": [
         { "kind": "gain_budget", "params": { "amount": -4 } },
         { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },

@@ -49,7 +49,7 @@ func _run() -> void:
 	_expect(ui._discard_pile.mouse_filter != Control.MOUSE_FILTER_IGNORE and "下回合" in ui._discard_pile.tooltip_text, "Discard pile explains shuffle timing")
 	sim.state.budget = 100
 	sim.state.political_capital = 30
-	for id in [&"starter_small_business", &"policy_procedural_motion", &"starter_training"]:
+	for id in [&"starter_infrastructure", &"policy_procedural_motion", &"starter_training"]:
 		sim.state.hand.append(id)
 		sim.apply_command(Command.play_card(id))
 	sim.state.hand.assign([launch, payday, clearing])
@@ -58,8 +58,8 @@ func _run() -> void:
 	_expect(meters[payday].text.ends_with("1/3"), "One employment card")
 	_expect(meters[clearing].text.ends_with("2/4"), "Investment, policy, investment makes two switches")
 	for i in 4:
-		sim.state.hand.append(&"starter_small_business")
-		sim.apply_command(Command.play_card(&"starter_small_business"))
+		sim.state.hand.append(&"starter_infrastructure")
+		sim.apply_command(Command.play_card(&"starter_infrastructure"))
 	ui._render()
 	_expect(meters[launch].text.ends_with("4/4"), "Project display stops at the payout cap")
 	root.size = Vector2i(1280, 720)

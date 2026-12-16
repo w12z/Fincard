@@ -2,7 +2,7 @@
   "id": "cabinet_rowan",
   "display_name": "罗恩",
   "rarity": "rare",
-  "rule_text": "下回合开始时免费重放本回合最后打出的牌。自动出牌和改革也能重放。",
+  "rule_text": "本回合手动出过牌时，下回合开始免费重放末张牌一次。末张可为自动出牌或改革。",
   "modifiers": [
     {
       "kind": "apply_modifier",

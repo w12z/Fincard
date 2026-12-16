@@ -3,6 +3,10 @@
   "description": "议会的两扇边门通往同一条小巷。联络官在巷口租了间只有一张桌子的办公室。",
   "card_type": "policy", "cost": 3, "political_cost": 1, "once_per_run": false,
   "effects": [
-    { "kind": "gain_political_capital", "params": { "amount": 3 } }
+    { "kind": "gain_political_capital", "params": { "amount": 3 } },
+    { "kind": "branch", "params": {
+      "condition": { "metric": "investments_played_this_turn", "comparator": "ge", "value": 1 },
+      "then": [{ "kind": "draw_cards", "params": { "count": 1 } }]
+    } }
   ]
 }

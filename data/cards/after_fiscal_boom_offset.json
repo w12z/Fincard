@@ -10,20 +10,7 @@
   "requires_flag": "arc_boom",
   "reward_min_turn": 41,
   "effects": [
-    {
-      "kind": "gain_budget",
-      "params": {
-        "amount": 0,
-        "scale_by": "policy_investment_switches",
-        "per_unit": 1,
-        "cap": 4
-      }
-    },
-    {
-      "kind": "gain_political_capital",
-      "params": {
-        "amount": 1
-      }
-    }
+    {"kind": "gain_budget", "params": {"amount": 0, "scale_by": "policy_investment_switches", "per_unit": 1, "cap": 4}},
+    {"kind": "branch", "params": {"condition": {"metric": "active_growth_mods", "comparator": "ge", "value": 2}, "then": [{"kind": "gain_political_capital", "params": {"amount": 2}}], "else": [{"kind": "gain_political_capital", "params": {"amount": 1}}]}}
   ]
 }

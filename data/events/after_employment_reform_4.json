@@ -15,7 +15,7 @@
       "story_log": "互助社一人一票。陶铃以一票之差当选领班，先给临工排了班。",
       "requires_flags": ["job_coop"],
       "set_flags": ["job_shop"],
-      "lock_reason": "先让互助社接管停工车间。"
+      "lock_reason": "需在第 41 回合由互助社接管停工车间"
     },
     {
       "label": "按轮雇簿顺序录取，公布全部工价",
@@ -27,7 +27,7 @@
       "story_log": "轮雇簿从第一页开始叫名。有人听见自己的名字，跑了两趟才敢进门。",
       "requires_flags": ["job_register"],
       "set_flags": ["job_roster"],
-      "lock_reason": "先由市府统一轮雇。"
+      "lock_reason": "需在第 41 回合由市府统一轮雇"
     },
     {
       "label": "厂主垫资，工会保留一份公开名册",

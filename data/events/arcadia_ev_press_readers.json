@@ -1,7 +1,7 @@
 {
   "id": "arcadia_ev_press_readers",
   "title": "头版留给无名氏",
-  "act": "第六年 · 旧报新刊",
+  "act": "第六幕 · 旧报新刊",
   "description": "《潮汐报》头版印着一封没有落款的信。夜班工说，港口秤房每称十袋米，就会留下一袋当作损耗。卖报的孩子抱来十只空麻袋，请你亲自查一查。",
   "requires_flags": [
     "press_readers"
@@ -82,7 +82,7 @@
       "requires_flags": [
         "story_bay_charter"
       ],
-      "lock_reason": "第 35 回合须签署复航公约"
+      "lock_reason": "需在第 35 回合签署复航公约"
     }
   ]
 }

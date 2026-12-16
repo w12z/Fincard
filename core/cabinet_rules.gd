@@ -107,7 +107,7 @@ static func on_aid(sim: Simulation, events: Array[Event]) -> void:
 static func on_settlement(sim: Simulation, events: Array[Event]) -> void:
 	var complete := 0
 	for modifier in sim.state.modifiers:
-		if modifier.remaining_turns == 1 and sim.resolver.is_limited_growth(modifier, sim.state):
+		if modifier.remaining_turns == 1 and sim.resolver.is_project(modifier, sim.state):
 			complete += 1
 	for cabinet in sim.state.cabinets:
 		var units := 0
@@ -177,7 +177,7 @@ static func on_play(sim: Simulation, card: CardDef, card_events: Array[Event], a
 	var active := 0
 	if investment:
 		for modifier in state.modifiers:
-			if sim.resolver.is_limited_growth(modifier, state):
+			if sim.resolver.is_project(modifier, state):
 				active += 1
 				if modifier.source_order(state.turn) == state.cards_played_this_turn:
 					projects.append(modifier)

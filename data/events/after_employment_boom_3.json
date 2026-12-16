@@ -1,7 +1,7 @@
 {
   "id": "after_employment_boom_3",
   "title": "第七箱桃子",
-  "act": "第七幕 · 省下的两小时",
+  "act": "第六幕 · 省下的两小时",
   "requires_route": "employment",
   "requires_flags": ["arc_boom"],
   "description": "余岚把第七箱桃子退了回来。罐底渗出一圈糖水。陶铃在废料桶里找到了一枚磨平的压轮，工头说，新机器的合格证上没有一栏留给工人签字。",
@@ -32,7 +32,7 @@
       "story_log": "当年工会争下的代表席位派上了用场。两班人轮流看守压轮。",
       "requires_flags": ["story_labor_pact"],
       "set_flags": ["job_safety"],
-      "lock_reason": "需在最低工资争议时签下劳资协议。"
+      "lock_reason": "需在第 27 回合最低工资争议时签下劳资协议"
     }
   ]
 }

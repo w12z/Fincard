@@ -2,7 +2,8 @@
   "rarity": "common",
   "id": "starter_infrastructure", "display_name": "基础设施投资",
   "description": "桥面还没铺好，河两岸的孩子已经约好了，通车那天要在正中间碰头。",
-  "card_type": "investment", "cost": 4, "political_cost": 2,
+  "card_type": "investment",
+  "is_project": true, "cost": 4, "political_cost": 2,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.6, "duration": 4, "source": "基础设施投资" } }
   ]

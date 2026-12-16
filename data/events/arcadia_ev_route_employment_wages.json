@@ -16,14 +16,14 @@
       "story_log": "过渡补贴换来了厂主签字，夜班工人也领到了全薪。"
     },
     {
-      "label": "请劳工部把双方请回谈判桌",
+      "label": "请薇拉把劳资双方请回谈判桌",
       "requires_cabinets": ["arcadia_cab_labor"],
       "effects": [
         { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
       ],
       "set_flags": ["story_labor_pact"],
-      "story_log": "工人代表和厂主在同一张工资表上签了名。夜班的工时单独列在背面。"
+      "story_log": "在薇拉主持下，工人代表和厂主在同一张工资表上签了名。夜班的工时单独列在背面。"
     },
     {
       "label": "暂缓强制工薪标准，改为行业自愿公约",

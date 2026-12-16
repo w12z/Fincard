@@ -33,7 +33,7 @@
       "story_log": "铝厂的炉子没有熄火。鱼商把补偿券贴在了涨价牌的背面。"
     },
     {
-      "label": "保住冷库，钢厂错峰停炉",
+      "label": "保住冷库，铝厂错峰停炉",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -61,7 +61,7 @@
       "set_flags": [
         "works_ice"
       ],
-      "story_log": "钢厂让出晚班电力，码头重新按箱卖鱼。"
+      "story_log": "铝厂让出晚班电力，码头重新按箱卖鱼。"
     },
     {
       "label": "按沿岸保留条款，向铝厂收取调峰费",
@@ -87,7 +87,7 @@
       "requires_flags": [
         "works_shore"
       ],
-      "lock_reason": "需在第41回合保留沿岸电量"
+      "lock_reason": "需在第 41 回合保留沿岸电量"
     }
   ]
 }

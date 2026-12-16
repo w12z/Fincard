@@ -200,7 +200,7 @@ func _build_guide(parent: VBoxContainer) -> void:
 		var plans := {"construction": "铺开在建项目，集中验收", "employment": "改善就业和信心，带动消费", "fiscal": "交替推进政策与投资，完成清算"}
 		for route in scenario.recovery_routes:
 			parent.add_child(_text("%s    ·    %s" % [scenario.recovery_routes[route], plans.get(route, "")], 18, UiTheme.TEXT))
-		parent.add_child(_text("评审后保留原有牌组、内阁和债务。选定路线后至评审前，首次触及危机线由议会托管，评审后必须改革。", 17, UiTheme.MUTED))
+		parent.add_child(_text("评审后保留原有牌组、内阁与财政状态。选定路线后至评审前，首次触及危机线由议会托管，评审后必须改革。", 17, UiTheme.MUTED))
 		for key in ["arc_boom", "arc_reform"]:
 			var branch: Dictionary = review[key]
 			var targets := PackedStringArray()

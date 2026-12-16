@@ -1,7 +1,7 @@
 {
   "id": "arcadia_ev_press_streets",
   "title": "拼不起来的天气图",
-  "act": "第六年 · 旧报新刊",
+  "act": "第六幕 · 旧报新刊",
   "description": "各街区的小报拼出一幅奇怪的天气图，港口晴，河口雾，船上却结了冰。钟砚从新港发来电报，三个报时钟差了整整一班潮。",
   "requires_flags": [
     "press_streets"
@@ -37,7 +37,7 @@
       "story_log": "小报同一刻截稿。相隔一条街的鱼价，终于能印在同一张纸上。"
     },
     {
-      "label": "暂缓查证，把经费留给港务局",
+      "label": "暂缓统一授时，把线路费留给港务局",
       "effects": [
         {
           "kind": "gain_budget",
@@ -56,10 +56,10 @@
       "set_flags": [
         "press_deferred"
       ],
-      "story_log": "港务局拿走了剩下的纸钱。钟砚在抽屉上贴了张字条，写着「待查」。"
+      "story_log": "港务局拿走了线路经费，街区小报继续各用各的钟。钟砚在新港给三张错位天气图贴上「待查」。"
     },
     {
-      "label": "请两岸公约的监督员调阅原始记录",
+      "label": "借两岸公约的航运电台同步校时",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -78,11 +78,11 @@
       "set_flags": [
         "press_open"
       ],
-      "story_log": "公约监督员带来了另一份记录。钟砚把两份原件并排印在同一栏。",
+      "story_log": "公约航运电台每晚统一播报潮位与时刻。钟砚把两岸校时表同时印在了各街区小报上。",
       "requires_flags": [
         "story_bay_charter"
       ],
-      "lock_reason": "第 35 回合须签署复航公约"
+      "lock_reason": "需在第 35 回合签署复航公约"
     }
   ]
 }

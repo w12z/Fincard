@@ -1,0 +1,7 @@
+{
+  "id": "employment_training",
+  "display_name": "转岗培训",
+  "description": "每回合首张因触顶而未能改善就业或信心的牌，仍计一次联动，通胀降低 0.4 个百分点。",
+  "detail": "含自动出牌。只降低超过 4% 的部分，不触发要求实际改善的内阁或改革。",
+  "rule": "employment_training"
+}

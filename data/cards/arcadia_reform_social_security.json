@@ -5,6 +5,7 @@
   "description": "领到第一封邮汇单，老铆工照例在职业一栏写了「船厂」。写完才想起自己已经退休。",
   "card_type": "reform", "once_per_run": true, "cost": 3, "political_cost": 2,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 12 } }
+    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 12 } },
+    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "infl_anchor", "value": 0.01, "duration": -1, "source": "社会保障法" } }
   ]
 }

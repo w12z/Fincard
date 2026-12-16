@@ -32,7 +32,7 @@
       "story_log": "贴过半条街的工资条拼回了原样。厂主照着两道骑缝章补了差额。",
       "requires_flags": ["story_half_wages"],
       "set_flags": ["job_paid"],
-      "lock_reason": "需在最低工资争议时暂缓强制标准。"
+      "lock_reason": "需在第 27 回合最低工资争议时暂缓强制标准"
     }
   ]
 }

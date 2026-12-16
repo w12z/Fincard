@@ -3,7 +3,8 @@
   "reward_min_turn": 17,
   "id": "arcadia_relief_works", "display_name": "以工代赈·公共工程",
   "description": "修桥的队伍从河的两岸同时动工。午休时，隔着水也能听清对面在唱哪一支歌。",
-  "card_type": "investment", "cost": 4, "political_cost": 1,
+  "card_type": "investment",
+  "is_project": true, "cost": 4, "political_cost": 1,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": 0.85, "duration": 3, "source": "公共工程" } },
     { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }

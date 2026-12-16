@@ -16,7 +16,7 @@
       "story_log": "议会通过了逐年偿付表，复兴公债获准向两岸发售。"
     },
     {
-      "label": "请财政部长当庭逐年说明还款安排",
+      "label": "请凯恩当庭逐年说明还款安排",
       "requires_cabinets": ["arcadia_cab_treasury"],
       "effects": [
         { "kind": "gain_budget", "params": { "amount": 6 } },
@@ -24,7 +24,7 @@
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
       ],
       "set_flags": ["story_fiscal_consensus"],
-      "story_log": "财政部长念到最后一年，反对席上那位老议员把手里的蓝鹭样票翻了过来，签下了名字。"
+      "story_log": "凯恩念到最后一年，反对席上那位老议员把手里的蓝鹭样票翻了过来，签下了名字。"
     },
     {
       "label": "缩小发行规模，先在港内认购",

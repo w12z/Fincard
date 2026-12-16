@@ -15,14 +15,14 @@
       "story_log": "工地停工复核。失踪的变压器在承包商的私人仓库里找到了。"
     },
     {
-      "label": "由内政部派驻特别督察组边干边查",
+      "label": "请诺兰派驻特别督察组边干边查",
       "requires_cabinets": ["arcadia_cab_interior"],
       "effects": [
         { "kind": "gain_political_capital", "params": { "amount": 1 } },
         { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
       ],
       "set_flags": ["story_clean_construction"],
-      "story_log": "内政部督察组进驻一线追回虚报款项，重大工程未停一天。"
+      "story_log": "诺兰派出的督察组进驻一线追回虚报款项，重大工程未停一天。"
     },
     {
       "label": "保住主干工期，暂缓港区供电",

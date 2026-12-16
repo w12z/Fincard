@@ -24,7 +24,7 @@
       "story_log": "陶铃在借调单上签了字。第一批教员各带一名学徒上船。",
       "requires_flags": ["job_school"],
       "set_flags": ["job_exchange"],
-      "lock_reason": "先在食堂或短班厂房开办技校。"
+      "lock_reason": "需在第 44 回合开办技校"
     },
     {
       "label": "凭复航公约，派两岸工人换岗带徒",
@@ -35,7 +35,7 @@
       "story_log": "余岚把往返票订在合同上，船头船尾各挂了一排工装。",
       "requires_flags": ["story_bay_charter"],
       "set_flags": ["job_exchange"],
-      "lock_reason": "需在复航谈判中签署两岸公约。"
+      "lock_reason": "需在第 35 回合签署复航公约"
     }
   ]
 }

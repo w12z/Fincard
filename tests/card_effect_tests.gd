@@ -44,6 +44,7 @@ func _run() -> void:
 	_test_card_descriptions()
 	_test_political_cards()
 	_test_funding()
+	_test_construction_support()
 	_test_rebalanced_cards()
 	_test_rates()
 	_test_investments()
@@ -115,15 +116,28 @@ func _test_card_descriptions() -> void:
 
 
 func _test_funding() -> void:
-	var grants := {&"arcadia_reform_austerity": 3}
-	for id in grants:
+	var sim := _prepare()
+	var control := _snapshot(sim.state)
+	_play(sim, &"arcadia_reform_austerity")
+	_expect(sim.state.budget == 104 and sim.state.political_capital == 98, "Austerity converts two political points into four budget")
+	_expect(sim.state.indicators == control.indicators and sim.state.modifiers.size() == control.modifiers.size(), "Austerity only converts political points to budget")
+	sim.economy.tick(sim.state, sim.rng)
+	_expect(sim.state.budget == 104, "Funding must not repeat at settlement")
+
+
+func _test_construction_support() -> void:
+	for count in [0, 1, 3, 4]:
 		var sim := _prepare()
-		var control := _snapshot(sim.state)
-		_play(sim, id)
-		_expect(sim.state.budget == 100 + grants[id], "Funding policy must immediately grant the printed budget: %s" % id)
-		_expect(sim.state.indicators == control.indicators and sim.state.modifiers.size() == control.modifiers.size(), "Funding must not create economic indicators or ongoing fiscal effects")
-		sim.economy.tick(sim.state, sim.rng)
-		_expect(sim.state.budget == 100 + grants[id], "Funding must not repeat at settlement")
+		for i in count:
+			_play(sim, &"starter_infrastructure")
+		var budget := sim.state.budget
+		var confidence := sim.economy.value(sim.state, &"confidence")
+		_play(sim, &"policy_asset_disposal")
+		_expect(sim.state.budget == budget + 2 + mini(count, 2), "Asset disposal grants two plus up to two project bonuses")
+		_expect(sim.economy.value(sim.state, &"confidence") == confidence - 3 and sim.resolver._scale_count(sim.state, "active_growth_mods") == count, "Asset disposal costs confidence and leaves projects intact")
+		sim.state.deck.assign([&"starter_training", &"starter_training"])
+		_play(sim, &"policy_legislative_liaison")
+		_expect(sim.state.hand.size() == mini(count, 1), "Liaison draws one only if there was an investment this turn")
 
 
 func _test_rates() -> void:
@@ -131,9 +145,10 @@ func _test_rates() -> void:
 		var sim := _prepare()
 		var control := _snapshot(sim.state)
 		_play(sim, id)
-		for target in [&"inflation", &"gdp", &"confidence", &"unemployment"]:
-			_expect(sim.state.indicators[target] == control.indicators[target], "Monetary policy must not directly change downstream indicator: %s" % target)
 		var tighter: bool = id == &"arcadia_policy_bond_yield"
+		for target in [&"gdp", &"confidence", &"unemployment"]:
+			_expect(sim.state.indicators[target] == control.indicators[target], "At normal confidence rate cards leave this indicator unchanged: %s" % target)
+		_expect(sim.state.indicators[&"inflation"] == control.indicators[&"inflation"] - 0.4 * int(tighter), "Only the yield hike lowers inflation immediately")
 		var adjustment := 1 if tighter else -1
 		_expect(is_equal_approx(sim.economy.value(sim.state, &"interest_rate"), 3 + adjustment), "Rate policies change the effective rate by exactly one")
 		_expect(sim.state.modifiers.back().remaining_turns == 2, "Rate policies last two turns")
@@ -146,6 +161,11 @@ func _test_rates() -> void:
 		_expect(is_equal_approx(sim.economy.value(sim.state, &"interest_rate"), 3 + adjustment), "Rate modifier still applies after the first settlement")
 		sim._advance_modifiers()
 		_expect(is_equal_approx(sim.economy.value(sim.state, &"interest_rate"), 3), "Rate modifier expires after the second settlement")
+	for confidence in [44, 45]:
+		var sim := _prepare()
+		sim.state.indicators[&"confidence"] = confidence
+		_play(sim, &"arcadia_recover_open_market")
+		_expect(sim.state.indicators[&"confidence"] == (46 if confidence < 45 else 45), "Official bond purchases support confidence only below 45")
 
 
 func _test_rebalanced_cards() -> void:
@@ -160,7 +180,7 @@ func _test_rebalanced_cards() -> void:
 	sim = _prepare()
 	var growth := sim.economy.coefficient(sim.state, &"gdp_auto")
 	_play(sim, &"arcadia_recover_tariff")
-	_expect(sim.state.budget == 100 and sim.state.indicators[&"confidence"] == 52, "Tariff grants two confidence and no budget")
+	_expect(sim.state.budget == 100 and sim.state.indicators[&"confidence"] == 54, "Tariff grants four confidence at no budget cost")
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth - 0.1), "Tariff reduces potential growth by 0.1")
 	sim._advance_modifiers()
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth - 0.1), "Tariff growth penalty includes a second settlement")
@@ -173,6 +193,15 @@ func _test_rebalanced_cards() -> void:
 	sim = _prepare()
 	_play(sim, &"arcadia_reform_social_security")
 	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"natural_unemployment"), 6) and sim.economy.value(sim.state, &"confidence") == 62, "Social security gives twelve confidence without changing natural unemployment")
+	sim._advance_modifiers()
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"infl_anchor"), 0.01), "Social security permanently strengthens inflation reversion")
+	sim = _prepare()
+	sim.state.deck.assign([&"starter_training", &"starter_training", &"starter_training"])
+	growth = sim.economy.coefficient(sim.state, &"gdp_auto")
+	_play(sim, &"special_national_strategy")
+	_expect(sim.state.budget == 97 and sim.state.political_capital == 98 and sim.state.hand.size() == 2, "National strategy draws two immediately for three budget and two political points")
+	sim._advance_modifiers()
+	_expect(is_equal_approx(sim.economy.coefficient(sim.state, &"gdp_auto"), growth + 0.4), "National strategy permanently increases potential growth")
 	sim = _prepare()
 	sim.state.indicators[&"interest_rate"] = 4
 	_play(sim, &"arcadia_recover_gold")

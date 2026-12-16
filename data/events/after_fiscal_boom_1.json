@@ -94,7 +94,7 @@
       "requires_flags": [
         "story_postal_bonds"
       ],
-      "lock_reason": "此前须委托邮局代售小额公债"
+      "lock_reason": "需在第 31 回合委托邮局代售小额债券"
     }
   ]
 }

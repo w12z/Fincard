@@ -1,7 +1,7 @@
 {
   "id": "arcadia_ev_review_boom",
   "title": "议会通过复苏报告",
-  "act": "第五年冬 · 空白的末页",
+  "act": "第五幕 · 空白的末页",
   "description": "林澄把第一年的抵押单压在新账簿下。议长签了两年授权书，把最后一页留白。余岚认出了那张纸，船员们正等着在上面填下一趟的目的地。",
   "requires_flags": [
     "arc_boom"

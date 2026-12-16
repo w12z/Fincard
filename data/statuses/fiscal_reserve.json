@@ -1,0 +1,7 @@
+{
+  "id": "fiscal_reserve",
+  "display_name": "清算备付",
+  "description": "回合末政策与投资切换至少 3 次且结余至少 6 预算，通胀降低 0.4 个百分点。",
+  "detail": "只降低超过 4% 的部分。不消耗结余。",
+  "rule": "fiscal_reserve"
+}

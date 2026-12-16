@@ -1,6 +1,6 @@
 {
     "id":  "last_card_replay",
     "display_name":  "后续落实",
-    "description":  "每回合最后打出的牌，下回合开始时免费自动打出一次（正常触发相关效果）。",
+    "description":  "本回合手动出过牌时，下回合开始免费重放末张牌一次。只自动出牌的回合不续签。",
     "rule":  "last_card_next_turn"
 }

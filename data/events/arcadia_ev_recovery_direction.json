@@ -7,21 +7,24 @@
     {
       "label": "给工地运钢轨",
       "description": "苏禾已经量好了从码头到工地的路。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_construction_launch" } }],
+      "effects": [{ "kind": "gain_card", "params": { "card": "combo_construction_launch" } },
+        { "kind": "apply_modifier", "params": { "scope": "special", "target": "completion_supply", "duration": -1 } }],
       "recovery_route": "construction",
-      "story_log": "余岚在舱单上写下第一批钢轨的尺寸。苏禾赶在落潮前来量了舱门。"
+      "story_log": "余岚在复航舱单上先记下第一批钢轨的尺寸。苏禾赶在落潮前来量好了码头吊臂的跨度。"
     },
     {
       "label": "给码头食堂运口粮",
       "description": "陶铃说，夜班工人已经两天没吃上热饭。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_employment_payday" } }],
+      "effects": [{ "kind": "gain_card", "params": { "card": "combo_employment_payday" } },
+        { "kind": "apply_modifier", "params": { "scope": "special", "target": "employment_training", "duration": -1 } }],
       "recovery_route": "employment",
       "story_log": "码头食堂亮起了灯。陶铃把第一张饭票留给了还在船上值夜的水手。"
     },
     {
       "label": "替两岸票号捎去汇票",
-      "description": "邮局的夜班员想借船上的保险柜用一晚。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_fiscal_clearing" } }],
+      "description": "邮局的夜班员想先清点待发运的汇票。",
+      "effects": [{ "kind": "gain_card", "params": { "card": "combo_fiscal_clearing" } },
+        { "kind": "apply_modifier", "params": { "scope": "special", "target": "fiscal_reserve", "duration": -1 } }],
       "recovery_route": "fiscal",
       "story_log": "邮局的夜班员郁青领走了装汇票的铁箱。第二天清早，窗前多了一块手写的兑付告示。"
     }

@@ -11,6 +11,6 @@
   "political_cost": 1,
   "effects": [
     {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 0.35, "duration": 3, "source": "工余技校", "scale_by": "relief_plays", "per_unit": 0.65, "cap": 1.95}},
-    {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 4}}
+    {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": -0.2, "scale_by": "active_growth_mods", "per_unit": -0.5, "cap": 1.5}}
   ]
 }

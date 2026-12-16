@@ -221,6 +221,10 @@ func _run() -> void:
 	for i in mini(ui._played_table._cards.size(), expected.size()):
 		var card: Button = ui._played_table._cards[i]
 		_expect(card.get_meta("card_id") == expected[i] and card.get_meta("play_order") == i + 1, "Table order must match history")
+		var project_tag := card.find_child("ProjectTag", true, false) as Label
+		_expect((project_tag != null) == (expected[i] == &"starter_infrastructure"), "The decree board distinguishes project cards from other investments")
+		if project_tag != null:
+			_expect(project_tag.text == "工程" and project_tag.get_parent().get_rect().size.y >= project_tag.size.y, "Project tag fits inside the art")
 		_expect(root.get_visible_rect().encloses(card.get_global_rect()), "Played cards must fit the table")
 		if i > 0:
 			var previous: Button = ui._played_table._cards[i - 1]

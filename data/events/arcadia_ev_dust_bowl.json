@@ -1,6 +1,6 @@
 {
   "id": "arcadia_ev_dust_bowl", "title": "尘暴", "min_turn": 21, "cooldown": 10,
-  "description": "干旱与狂风摧毁农田，农民举家西迁。",
+  "description": "连续两季无雨，黄尘翻过内陆麦田，沿河公路上排起拉着农具与家当的篷车。",
   "choices": [
     { "label": "联邦赈灾与安置", "effects": [
       { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },

@@ -1,0 +1,7 @@
+{
+  "id": "completion_supply",
+  "display_name": "竣工投产",
+  "description": "回合末每项自然竣工的工程使通胀降低 0.25 个百分点，最多计 2 项。",
+  "detail": "只降低超过 4% 的部分。提前移除不算竣工。",
+  "rule": "completion_supply"
+}
