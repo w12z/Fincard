@@ -208,6 +208,9 @@ var _pending_forecast_change: Dictionary = {}
 var _calculation_map: CalculationMap
 var _parameters: RichTextLabel
 var _overlay_root: CenterContainer
+var _overlay_scrim: ColorRect
+var _overlay_was_visible := false
+var _overlay_tween: Tween
 var _overlay_scroll: ScrollContainer
 var _overlay_box: VBoxContainer
 var _overlay_panel: PanelContainer
@@ -409,7 +412,7 @@ func _build() -> void:
 	forecast_section.add_child(_growth_bar)
 	var formula_button := Button.new()
 	formula_button.name = "ForecastDetails"
-	formula_button.text = "精确预测与公式 ▸"
+	formula_button.text = "精确预测与公式 ▶"
 	formula_button.toggle_mode = true
 	formula_button.flat = true
 	formula_button.add_theme_font_size_override("font_size", 15)
@@ -436,7 +439,7 @@ func _build() -> void:
 	_formula_details.add_child(_parameters)
 	formula_button.toggled.connect(func(pressed: bool) -> void:
 		_formula_details.visible = pressed
-		formula_button.text = "精确预测与公式 ▾" if pressed else "精确预测与公式 ▸"
+		formula_button.text = "精确预测与公式 ▼" if pressed else "精确预测与公式 ▶"
 	)
 	_calculation_map = CalculationMap.new()
 	_calculation_map.open_button.custom_minimum_size = Vector2(278, 148)
@@ -445,7 +448,7 @@ func _build() -> void:
 	_forecast_change = ForecastChangePanel.new()
 	forecast_section.add_child(_forecast_change)
 	_goal_button = Button.new()
-	_goal_button.text = "最终目标 ▸"
+	_goal_button.text = "最终目标 ▶"
 	_goal_button.toggle_mode = true
 	left.add_child(_goal_button)
 	var goal_parts := _make_section_parts(left, "执政目标")
@@ -454,7 +457,7 @@ func _build() -> void:
 	_goal_section.visible = false
 	_goal_button.toggled.connect(func(pressed: bool) -> void:
 		_goal_section.visible = pressed
-		_goal_button.text = _goal_caption() + (" ▾" if pressed else " ▸")
+		_goal_button.text = _goal_caption() + (" ▼" if pressed else " ▶")
 		if pressed:
 			# The added graph puts this disclosure at the foot of the sidebar.
 			left.sort_children.connect(left_scroll.ensure_control_visible.bind(_goal_section), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
@@ -641,8 +644,8 @@ func _set_pace(mode: int) -> void:
 func _build_header_contents() -> void:
 	var title := Label.new()
 	title.text = "FINCARD"
-	title.add_theme_font_override("font", NarrativeText.FONT)
-	title.add_theme_font_size_override("font_size", 21)
+	title.add_theme_font_override("font", UiTheme.brand_font())
+	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", UiTheme.INK)
 	_header.add_child(title)
 	_header.add_child(SfxAudio.controls(self))
@@ -779,13 +782,14 @@ func _build_overlay() -> void:
 	scrim.color = Color(0.08, 0.12, 0.18, 0.28)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.visible = false
+	_overlay_scrim = scrim
 	add_child(scrim)
 	_overlay_root = CenterContainer.new()
 	_overlay_root.z_index = MODAL_Z + 1
 	_overlay_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay_root.mouse_filter = Control.MOUSE_FILTER_STOP
 	_overlay_root.visible = false
-	_overlay_root.visibility_changed.connect(func() -> void: scrim.visible = _overlay_root.visible)
+	_overlay_root.visibility_changed.connect(_on_overlay_visibility_changed)
 	add_child(_overlay_root)
 
 	var scroll := ScrollContainer.new()
@@ -1013,7 +1017,7 @@ func _goal_caption() -> String:
 func _render_goal() -> void:
 	var rows: Array[Dictionary] = []
 	var goal := controller.simulation.current_goal()
-	_goal_button.text = _goal_caption() + (" ▾" if _goal_button.button_pressed else " ▸")
+	_goal_button.text = _goal_caption() + (" ▼" if _goal_button.button_pressed else " ▶")
 	if goal == null:
 		rows.append({"text": "（无）", "plain": true})
 	else:
@@ -1952,8 +1956,8 @@ func _show_event() -> void:
 	var definition: EconomyEventDef = controller.events.get(_state.pending_event)
 	var title := Label.new()
 	title.text = definition.title if definition != null else String(_state.pending_event)
-	title.add_theme_font_override("font", NarrativeText.FONT)
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_override("font", UiTheme.display_font())
+	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", UiTheme.CRIMSON)
 	_overlay_box.add_child(title)
 	var byline := HBoxContainer.new()
@@ -1984,6 +1988,10 @@ func _show_event() -> void:
 		var review := _wrapped(_review_summary(), UiTheme.ACCENT_DARK, 460)
 		review.name = "ReviewSummary"
 		_overlay_box.add_child(review)
+	var choice_gap := Control.new()
+	choice_gap.custom_minimum_size.y = 4
+	_overlay_box.add_child(choice_gap)
+	_overlay_box.add_child(UiTheme.hairline(false, Color(UiTheme.PANEL_BORDER, 0.55)))
 	if _state.pending_event_choices.is_empty():
 		if definition != null and not definition.effects.is_empty():
 			_overlay_box.add_child(_colored("影响", UiTheme.CRIMSON))
@@ -2022,7 +2030,7 @@ func _ink_stamp(text: String) -> Control:
 	seal.add_theme_stylebox_override("panel", UiTheme.button_style(Color(0.0, 0.0, 0.0, 0.0), UiTheme.CRIMSON, 2, 12, 3))
 	var label := Label.new()
 	label.text = text
-	label.add_theme_font_override("font", NarrativeText.FONT)
+	label.add_theme_font_override("font", UiTheme.display_font())
 	label.add_theme_font_size_override("font_size", 17)
 	label.add_theme_color_override("font_color", UiTheme.CRIMSON)
 	seal.add_child(label)
@@ -2125,7 +2133,7 @@ func _show_reward_options(group_index: int) -> void:
 	box.add_child(_label(str(group.get("title", TYPE_LABELS.get(group.get("type"), "奖励")))))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
+	row.add_theme_constant_override("separation", 18)
 	box.add_child(row)
 	var options: Array = group.get("options", [])
 	if options.is_empty() and group.get("turn_reward", false):
@@ -2138,7 +2146,7 @@ func _show_reward_options(group_index: int) -> void:
 			if cabinet == null:
 				continue
 			var file := PanelContainer.new()
-			file.custom_minimum_size.x = 272
+			file.custom_minimum_size.x = 304
 			file.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.BONE, UiTheme.PANEL_BORDER, 12, 1, 16))
 			row.add_child(file)
 			var column := VBoxContainer.new()
@@ -2157,11 +2165,12 @@ func _show_reward_options(group_index: int) -> void:
 			headline.alignment = BoxContainer.ALIGNMENT_CENTER
 			identity.add_child(headline)
 			var member := _colored(cabinet.display_name, UiTheme.INK, 22)
-			member.add_theme_font_override("font", NarrativeText.FONT)
+			member.add_theme_font_override("font", UiTheme.card_title_font())
 			headline.add_child(member)
 			headline.add_child(_colored(TextFormatter.rarity_name(_labels(), cabinet.rarity) + " · " + cabinet.specialty, UiTheme.rarity_color(cabinet.rarity), 15))
 			column.add_child(UiTheme.hairline(false, UiTheme.PANEL_BORDER))
-			var rule := _wrapped(cabinet.rule_text, UiTheme.INK, 236)
+			var rule := _wrapped(cabinet.rule_text, UiTheme.INK, 268)
+			rule.add_theme_constant_override("line_separation", 5)
 			rule.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			rule.name = "CabinetAbility"
 			column.add_child(rule)
@@ -2216,8 +2225,8 @@ func _show_result() -> void:
 	var ending := controller.simulation.resolve_ending()
 	var title := Label.new()
 	title.text = ending.title if ending != null and ending.title != "" else ("目标达成" if won else "计划失败")
-	title.add_theme_font_override("font", NarrativeText.FONT)
-	title.add_theme_font_size_override("font_size", 24)
+	title.add_theme_font_override("font", UiTheme.display_font())
+	title.add_theme_font_size_override("font_size", 26)
 	title.add_theme_color_override("font_color", UiTheme.POSITIVE if won else UiTheme.NEGATIVE)
 	_overlay_box.add_child(title)
 	if ending != null and ending.subtitle != "":
@@ -2783,7 +2792,7 @@ func _on_card_flight_finished() -> void:
 func _land_card(card: Control) -> void:
 	if not is_instance_valid(_impact_layer) or not is_instance_valid(card) or not card.is_inside_tree():
 		return
-	_impact_layer.land(card)
+	_impact_layer.land(card, bool(card.get_meta("automatic", false)))
 
 
 ## Gain feedback: a buff's flying number lands on its badge with a soft ring.
@@ -2819,11 +2828,41 @@ func _cancel_flight(release_card: bool) -> void:
 	_flight_active = false
 
 
+func _on_overlay_visibility_changed() -> void:
+	if not is_instance_valid(_overlay_root) or not is_instance_valid(_overlay_scrim):
+		return
+	var shown := _overlay_root.visible
+	_overlay_scrim.visible = shown
+	if _overlay_tween != null and _overlay_tween.is_valid():
+		_overlay_tween.kill()
+	_overlay_tween = null
+	if shown and not _overlay_was_visible and _overlay_root.is_inside_tree():
+		_overlay_scrim.modulate.a = 0.0
+		_overlay_scroll.modulate.a = 0.0
+		_overlay_scroll.pivot_offset = _overlay_scroll.size * 0.5
+		_overlay_scroll.scale = Vector2(0.96, 0.96)
+		var duration := 0.06 if _fast_play else 0.18
+		var fade_duration := 0.05 if _fast_play else 0.14
+		_overlay_tween = create_tween().set_parallel(true)
+		_overlay_tween.tween_property(_overlay_scrim, "modulate:a", 1.0, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_overlay_tween.tween_property(_overlay_scroll, "modulate:a", 1.0, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_overlay_tween.tween_property(_overlay_scroll, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	elif not shown:
+		_overlay_scrim.modulate.a = 1.0
+		if is_instance_valid(_overlay_scroll):
+			_overlay_scroll.modulate.a = 1.0
+			_overlay_scroll.scale = Vector2.ONE
+	_overlay_was_visible = shown
+
+
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		if _flight_tween != null and _flight_tween.is_valid():
 			_flight_tween.kill()
 		_flight_tween = null
+		if _overlay_tween != null and _overlay_tween.is_valid():
+			_overlay_tween.kill()
+		_overlay_tween = null
 
 
 func _process(_delta: float) -> void:

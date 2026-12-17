@@ -95,7 +95,7 @@ func highlight_changes(ids: Dictionary) -> void:
 
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := UiTheme.ledger_font()
 	for heading: Dictionary in graph.get("headings", []):
 		draw_string(font, heading["position"], heading["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiTheme.MUTED)
 	if graph.has("note"):

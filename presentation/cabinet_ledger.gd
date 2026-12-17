@@ -2,6 +2,9 @@ class_name CabinetLedger
 extends ColorRect
 ## One view shared by the active government and the final report.
 
+var _open_tween: Tween
+var _panel: PanelContainer
+
 func _init() -> void:
 	name = "CabinetLedger"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -18,6 +21,7 @@ func show_members(state: GameState, labels: Dictionary, selected: StringName = &
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
+	_panel = panel
 	panel.mouse_filter = Control.MOUSE_FILTER_STOP
 	panel.add_theme_stylebox_override("panel", UiTheme.panel_style(UiTheme.PARCHMENT, UiTheme.PANEL_BORDER, 24, 1, 24))
 	center.add_child(panel)
@@ -28,7 +32,7 @@ func show_members(state: GameState, labels: Dictionary, selected: StringName = &
 	var heading := HBoxContainer.new()
 	body.add_child(heading)
 	var title := _line("内阁贡献    /    第 %d 回合" % state.turn, 24, UiTheme.INK)
-	title.add_theme_font_override("font", NarrativeText.FONT)
+	title.add_theme_font_override("font", UiTheme.display_font())
 	heading.add_child(title)
 	var close := Button.new()
 	close.text = "关闭"
@@ -63,7 +67,9 @@ func show_members(state: GameState, labels: Dictionary, selected: StringName = &
 		row.add_child(content)
 		var header := HBoxContainer.new()
 		content.add_child(header)
-		header.add_child(_line("%s   ·   %s" % [member.display_name, member.specialty], 19, UiTheme.INK))
+		var member_title := _line("%s   ·   %s" % [member.display_name, member.specialty], 19, UiTheme.INK)
+		member_title.add_theme_font_override("font", UiTheme.ui_medium_font())
+		header.add_child(member_title)
 		var times := _line("生效 %d 次" % int(stats.get("count", 0)), 16, UiTheme.BRASS_INK)
 		times.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		header.add_child(times)
@@ -74,9 +80,24 @@ func show_members(state: GameState, labels: Dictionary, selected: StringName = &
 		gains.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		content.add_child(gains)
 	show()
+	if _open_tween != null and _open_tween.is_valid():
+		_open_tween.kill()
+	color.a = 0.0
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.96, 0.96)
+	_open_tween = create_tween().set_parallel(true)
+	_open_tween.tween_property(self, "color:a", 0.42, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_open_tween.tween_property(panel, "modulate:a", 1.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_open_tween.tween_property(panel, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	call_deferred("_sync_panel_pivot")
 	close.grab_focus()
 	if focus_row:
 		scroll.call_deferred("ensure_control_visible", focus_row)
+
+
+func _sync_panel_pivot() -> void:
+	if is_instance_valid(_panel):
+		_panel.pivot_offset = _panel.size * 0.5
 
 
 func _line(caption: String, font_size: int, ink: Color) -> Label:

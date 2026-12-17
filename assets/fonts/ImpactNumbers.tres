@@ -1,7 +1,7 @@
 [gd_resource type="FontVariation" load_steps=3 format=3]
 
 [ext_resource type="FontFile" path="res://assets/fonts/RobotoMono.ttf" id="1_font"]
-[ext_resource type="FontFile" path="res://assets/fonts/SourceHanSerifCN-Regular.otf" id="2_cjk"]
+[ext_resource type="FontFile" path="res://assets/fonts/SourceHanSansCN-Medium.otf" id="2_cjk"]
 
 [resource]
 base_font = ExtResource("1_font")

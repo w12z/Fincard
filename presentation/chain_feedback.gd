@@ -225,4 +225,4 @@ func _burst(center: Vector2, age: float, fade: float) -> void:
 		pattern.append(center + Vector2.from_angle(a) * (seal - 7 + 3 * sin(20 * a)))
 	draw_polyline(pattern, Color(GOLD, 0.85 * fade), 1.2, true)
 	var word := "再动" if _automatic else "联动"
-	draw_string(NarrativeText.FONT, center + Vector2(-40, 8), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 25, Color(LIGHT, fade))
+	draw_string(UiTheme.display_font(), center + Vector2(-40, 8), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 25, Color(LIGHT, fade))

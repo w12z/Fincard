@@ -51,6 +51,10 @@ const TYPE_COLORS := {
 }
 
 static var _ledger_font: Font
+static var _ui_medium_font: Font
+static var _card_title_font: Font
+static var _display_font: Font
+static var _brand_font: Font
 static var _textures := {}
 static var _canvas_shader: Shader
 static var _card_shader: Shader
@@ -544,15 +548,54 @@ static func rarity_index(rarity: StringName) -> int:
 
 static func ledger_font() -> Font:
 	if _ledger_font == null:
-		var mono := load("res://assets/fonts/RobotoMono.ttf") as FontFile
-		var body := SystemFont.new()
-		body.font_names = PackedStringArray(["Microsoft YaHei UI", "Hiragino Sans GB", "PingFang SC", "Noto Sans CJK SC"])
-		body.fallbacks = [NarrativeText.FONT]
+		var sans := load("res://assets/fonts/SourceHanSansCN-Regular.otf") as FontFile
 		var font := FontVariation.new()
-		font.base_font = mono
-		font.fallbacks = [body, NarrativeText.FONT]
+		font.base_font = sans
+		font.fallbacks = [NarrativeText.FONT]
 		_ledger_font = font
 	return _ledger_font
+
+
+static func ui_medium_font() -> Font:
+	if _ui_medium_font == null:
+		var medium := load("res://assets/fonts/SourceHanSansCN-Medium.otf") as FontFile
+		var font := FontVariation.new()
+		font.base_font = medium
+		font.fallbacks = [ledger_font()]
+		_ui_medium_font = font
+	return _ui_medium_font
+
+
+static func card_title_font() -> Font:
+	if _card_title_font == null:
+		var semibold := load("res://assets/fonts/SourceHanSerifCN-SemiBold.otf") as FontFile
+		var font := FontVariation.new()
+		font.base_font = semibold
+		font.fallbacks = [NarrativeText.FONT, ledger_font()]
+		_card_title_font = font
+	return _card_title_font
+
+
+static func display_font() -> Font:
+	if _display_font == null:
+		var mincho := load("res://assets/fonts/HuiwenMincho.ttf") as FontFile
+		var font := FontVariation.new()
+		font.base_font = mincho
+		font.fallbacks = [card_title_font(), ledger_font()]
+		_display_font = font
+	return _display_font
+
+
+static func brand_font() -> Font:
+	if _brand_font == null:
+		var cinzel := load("res://assets/fonts/Cinzel.ttf") as FontFile
+		var font := FontVariation.new()
+		font.base_font = cinzel
+		font.variation_opentype = {&"wght": 700.0}
+		font.spacing_glyph = 2
+		font.fallbacks = [display_font()]
+		_brand_font = font
+	return _brand_font
 
 
 static func modifier_color(index: int) -> Color:

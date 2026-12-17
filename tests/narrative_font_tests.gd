@@ -38,10 +38,32 @@ func _stories(node: Node) -> Array[NarrativeText]:
 	return found
 
 
+func _font_has_char(font: Font, code: int) -> bool:
+	if font == null:
+		return false
+	if font is FontFile:
+		return font.has_char(code)
+	if font is FontVariation:
+		if _font_has_char(font.base_font, code):
+			return true
+		for fallback in font.fallbacks:
+			if _font_has_char(fallback, code):
+				return true
+	return font.has_char(code)
+
+
 func _test_font_and_license() -> void:
 	_expect(NarrativeText.FONT is FontFile and NarrativeText.FONT.resource_path.begins_with("res://assets/fonts/"), "Story font is a bundled local resource")
-	var license_text := FileAccess.get_file_as_string("res://assets/fonts/SourceHanSerif-OFL.txt")
-	_expect(license_text.contains("SIL OPEN FONT LICENSE") and license_text.contains("Adobe"), "Official redistribution license and copyright are retained")
+	for lic in ["ZhuqueFangsong-OFL.txt", "SourceHanSerif-OFL.txt", "SourceHanSans-OFL.txt", "Cinzel-OFL.txt", "RobotoMono-OFL.txt", "HuiwenMincho-LICENSE.txt"]:
+		_expect(FileAccess.file_exists("res://assets/fonts/" + lic), "Font license file retained: " + lic)
+	var license_text := FileAccess.get_file_as_string("res://assets/fonts/ZhuqueFangsong-OFL.txt")
+	_expect(license_text.contains("SIL OPEN FONT LICENSE"), "Story font license is retained")
+	for ui_font in [UiTheme.ledger_font(), UiTheme.ui_medium_font(), UiTheme.display_font(), UiTheme.card_title_font(), UiTheme.brand_font()]:
+		_expect(ui_font is FontVariation and ui_font.base_font is FontFile and ui_font.base_font.resource_path.begins_with("res://assets/fonts/"), "UI font tier uses bundled resource")
+	var ledger := UiTheme.ledger_font() as FontVariation
+	_expect(not (ledger.base_font is SystemFont), "Ledger UI font never uses SystemFont")
+	for fb in ledger.fallbacks:
+		_expect(not (fb is SystemFont), "Ledger UI font fallbacks never use SystemFont")
 	var texts: Array[String] = []
 	for scenario: ScenarioDef in controller.scenarios.values():
 		texts.append(scenario.description)
@@ -72,6 +94,22 @@ func _test_font_and_license() -> void:
 				continue
 			seen[code] = true
 			_expect(NarrativeText.FONT.has_char(code), "Bundled font covers story character: %s" % text[index])
+	var title_texts: Array[String] = []
+	for scenario: ScenarioDef in controller.scenarios.values():
+		title_texts.append(scenario.display_name)
+	for event: EconomyEventDef in controller.events.values():
+		title_texts.append(event.title)
+	for card: CardDef in controller.cards.values():
+		title_texts.append(card.display_name)
+	for cabinet: CabinetDef in controller.cabinets.values():
+		title_texts.append(cabinet.display_name)
+	for text in title_texts:
+		for index in text.length():
+			var code := text.unicode_at(index)
+			if code < 32:
+				continue
+			_expect(_font_has_char(UiTheme.display_font(), code), "Display font chain covers heading char: %s" % text[index])
+			_expect(_font_has_char(UiTheme.card_title_font(), code), "Card title font chain covers char: %s" % text[index])
 	var plain := NarrativeText.create("报务员抄下日期，12 月 16 日。")
 	_expect(plain.text == "报务员抄下日期，12 月 16 日。" and not plain.text.contains("[color"), "Numbers inside prose remain ordinary narrative text")
 	_expect(plain.get_theme_font("font") == NarrativeText.FONT, "Narrative uses the distinct font")
@@ -166,7 +204,7 @@ func _test_screens() -> void:
 		var definition: EconomyEventDef = controller.events[id]
 		_expect(stories.size() == 1 and stories[0].text == definition.description, "Every event body has its authored prose in the story font")
 		var title := ui._overlay_box.get_child(0) as Label
-		_expect(title.get_theme_font("font") == NarrativeText.FONT, "Event title matches the narrative typography")
+		_expect(title.get_theme_font("font") == UiTheme.display_font(), "Event title uses the display serif typography")
 		for button in ui._overlay_box.find_children("*", "Button", true, false):
 			_expect(button.get_theme_font("font") != NarrativeText.FONT, "Event choices retain the UI font")
 		_expect(ui._forecast.get_theme_font("normal_font") != NarrativeText.FONT, "Forecast and formulas never inherit the story font")

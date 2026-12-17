@@ -146,16 +146,23 @@ func _animate_lift(raised: bool) -> void:
 	_sync_face_pivot()
 	z_index = 40 if (_hovered and not disabled) else rest_z
 	_lift_tween = create_tween().set_parallel(true)
-	_lift_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	var offset := -LIFT if _lifted else 0.0
 	if _down and _lifted:
 		offset += PRESS_SINK
-	_lift_tween.tween_property(_face, "offset_top", offset, 0.14)
-	_lift_tween.tween_property(_face, "offset_bottom", offset, 0.14)
+	var target_scale := Vector2.ONE
+	if _down and _lifted:
+		target_scale = Vector2.ONE * 0.975
+	elif _lifted:
+		target_scale = Vector2.ONE * 1.032
+	_lift_tween.tween_property(_face, "offset_top", offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_lift_tween.tween_property(_face, "offset_bottom", offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	# Only the paper tilts. Keep the printed text on the pixel grid, even at hover rest.
-	_lift_tween.tween_property(_frame, "rotation", 0.0 if _lifted else rest_rotation, 0.14)
+	_lift_tween.tween_property(_frame, "rotation", 0.0 if _lifted else rest_rotation, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var scale_duration := 0.06 if _down else (0.15 if _lifted else 0.14)
+	var scale_trans := Tween.TRANS_QUAD if _down else (Tween.TRANS_BACK if _lifted else Tween.TRANS_CUBIC)
+	_lift_tween.tween_property(_face, "scale", target_scale, scale_duration).set_trans(scale_trans).set_ease(Tween.EASE_OUT)
 	if _sheet != null:
-		_lift_tween.tween_method(_sheet.set_hover_amount, _sheet._hover_amount, 1.0 if _lifted else 0.0, 0.18)
+		_lift_tween.tween_method(_sheet.set_hover_amount, _sheet._hover_amount, 1.0 if _lifted else 0.0, 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _draw() -> void:

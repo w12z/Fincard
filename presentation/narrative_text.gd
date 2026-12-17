@@ -2,7 +2,7 @@ class_name NarrativeText
 extends Label
 ## Story prose only. Costs, effects and controls retain the UI/numeric fonts.
 
-const FONT := preload("res://assets/fonts/SourceHanSerifCN-Regular.otf")
+const FONT := preload("res://assets/fonts/ZhuqueFangsong-Regular.ttf")
 
 
 static func create(value: String, color: Color = UiTheme.TEXT, font_size: int = 18) -> NarrativeText:

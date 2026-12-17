@@ -317,7 +317,7 @@ static func _title_banner(card: CardDef, font_size: int) -> Control:
 	block.add_child(inset)
 	var title := _label(card.display_name, type_color, font_size, false)
 	title.name = "CardName"
-	title.add_theme_font_override("font", NarrativeText.FONT)
+	title.add_theme_font_override("font", UiTheme.card_title_font())
 	title.autowrap_mode = TextServer.AUTOWRAP_OFF
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	inset.add_child(title)
@@ -438,7 +438,7 @@ static func _effects(card: CardDef, labels: Dictionary, minimum_height: float, d
 	if aid:
 		text = "每份：" + text
 	var effects := ImpactText.create(text, UiTheme.TEXT, 16)
-	effects.add_theme_constant_override("line_separation", 1)
+	effects.add_theme_constant_override("line_separation", 2 if (minimum_height > 0 and text.count("\n") >= 3) else 3)
 	effects.name = "Effects"
 	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if minimum_height > 0:

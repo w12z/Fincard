@@ -31,7 +31,7 @@ func _init() -> void:
 	_country = _label("", 15, UiTheme.BRASS_INK)
 	heading.add_child(_country)
 	_title = _label("", 34, UiTheme.INK)
-	_title.add_theme_font_override("font", NarrativeText.FONT)
+	_title.add_theme_font_override("font", UiTheme.display_font())
 	heading.add_child(_title)
 	var back := Button.new()
 	back.text = "返回菜单"
@@ -63,9 +63,19 @@ func _init() -> void:
 	padding.add_child(panel)
 	content = VBoxContainer.new()
 	content.name = "Rewards"
-	content.custom_minimum_size.x = 720
+	content.custom_minimum_size.x = 960
 	content.add_theme_constant_override("separation", 16)
 	panel.add_child(content)
+	resized.connect(_update_content_width)
+	_update_content_width()
+
+
+func _update_content_width() -> void:
+	if content == null:
+		return
+	var target := clampf(size.x - 96.0, 640.0, 960.0) if size.x > 0.0 else 960.0
+	if not is_equal_approx(content.custom_minimum_size.x, target):
+		content.custom_minimum_size.x = target
 
 
 func update_context(controller: GameController) -> void:

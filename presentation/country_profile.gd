@@ -61,7 +61,7 @@ func _build() -> void:
 	mast.add_child(titles)
 	titles.add_child(_text("FINCARD   /   国家概况", 16, UiTheme.BRASS_INK))
 	var heading := _text(scenario.display_name, 36, UiTheme.INK)
-	heading.add_theme_font_override("font", NarrativeText.FONT)
+	heading.add_theme_font_override("font", UiTheme.display_font())
 	titles.add_child(heading)
 	var term := _text("%d 年任期" % scenario.goal.deadline_years, 20, UiTheme.MUTED)
 	term.autowrap_mode = TextServer.AUTOWRAP_OFF

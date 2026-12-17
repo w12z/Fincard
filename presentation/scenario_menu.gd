@@ -34,7 +34,7 @@ func _build() -> void:
 	accent.add_theme_stylebox_override("panel", UiTheme.asymmetric_panel_style(UiTheme.BRASS, UiTheme.BRASS, 0, 0, 0))
 	brand_row.add_child(accent)
 	var brand := _label("FINCARD", 40, UiTheme.INK)
-	brand.add_theme_font_override("font", NarrativeText.FONT)
+	brand.add_theme_font_override("font", UiTheme.brand_font())
 	brand_row.add_child(brand)
 	heading.add_child(_label("国家经济档案", 16, UiTheme.MUTED))
 	var primary: ScenarioDef = controller.scenarios.get(&"arcadia")
@@ -77,7 +77,7 @@ func _resume_card(info: Dictionary) -> Button:
 		var stamp := "开局会议" if info.turn == 0 else "第 %d 财年  ·  第 %d 回合" % [info.year, info.turn]
 		content.add_child(_label("自动存档  /  " + stamp, 15, UiTheme.MUTED))
 		var title := _label(scenario.display_name.split(" · ")[0], 22, UiTheme.TEXT)
-		title.add_theme_font_override("font", NarrativeText.FONT)
+		title.add_theme_font_override("font", UiTheme.card_title_font())
 		content.add_child(title)
 		content.add_child(_label("继续游戏  →", 17, UiTheme.VERDIGRIS))
 		button.pressed.connect(func(): resume_requested.emit())
@@ -117,7 +117,7 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	dossier.set_anchors_preset(Control.PRESET_FULL_RECT)
 	button.add_child(dossier)
 	var sheet := UiTheme.sheet(dossier, "paper", 30.0, UiTheme.BRASS, Color(0.11, 0.14, 0.19, 0.28))
-	sheet.base = Color("fdf9f1")
+	sheet.base = Color("fefcf6")
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 28)
@@ -134,11 +134,12 @@ func _country_card(scenario: ScenarioDef) -> Button:
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	content.add_child(badge)
 	var title := _label(scenario.display_name, 28, UiTheme.TEXT)
-	title.add_theme_font_override("font", NarrativeText.FONT)
+	title.add_theme_font_override("font", UiTheme.display_font())
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(title)
-	_opening = NarrativeText.create(scenario.description, UiTheme.MUTED, 16)
+	_opening = NarrativeText.create(scenario.description, UiTheme.TEXT, 16)
+	_opening.add_theme_constant_override("line_spacing", 7)
 	_opening.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_opening.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(_opening)
@@ -185,7 +186,9 @@ func _tutorial_card(scenario: ScenarioDef) -> Button:
 	content.add_theme_constant_override("separation", 6)
 	row.add_child(content)
 	content.add_child(_label("新手体验关卡", 15, UiTheme.PRUSSIAN))
-	content.add_child(_label(scenario.display_name.split(" · ")[0], 21, UiTheme.TEXT))
+	var tutorial_title := _label(scenario.display_name.split(" · ")[0], 21, UiTheme.TEXT)
+	tutorial_title.add_theme_font_override("font", UiTheme.card_title_font())
+	content.add_child(tutorial_title)
 	content.add_child(_label("查看档案  →", 14, UiTheme.MUTED))
 	UiTheme.ignore_mouse(dossier)
 	_attach_dossier_motion(button, dossier, sheet, 0.016)

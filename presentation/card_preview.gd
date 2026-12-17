@@ -6,6 +6,8 @@ static func name_label(card: CardDef) -> Label:
 	var label := Label.new()
 	label.name = "CardName"
 	label.text = card.display_name
+	label.add_theme_font_override("font", UiTheme.card_title_font())
+	label.add_theme_font_size_override("font_size", 18)
 	label.add_theme_color_override("font_color", UiTheme.card_type_color(card.card_type))
 	return label
 

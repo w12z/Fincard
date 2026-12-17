@@ -6,12 +6,17 @@ const GAIN_SECONDS := 0.30
 
 
 class Approval extends Control:
+	var glyph := "准"
+
 	func _draw() -> void:
 		var ink := UiTheme.CRIMSON
 		draw_circle(Vector2.ZERO, 24, Color(UiTheme.PARCHMENT, 0.95), true, -1, true)
 		draw_circle(Vector2.ZERO, 23, ink, false, 2.5, true)
 		draw_circle(Vector2.ZERO, 19, ink, false, 1.0, true)
-		draw_polyline(PackedVector2Array([Vector2(-11, 0), Vector2(-3, 8), Vector2(12, -7)]), ink, 4, true)
+		var font := UiTheme.display_font()
+		var font_size := 22
+		var baseline_y := font.get_ascent(font_size) - font.get_height(font_size) * 0.5
+		draw_string(font, Vector2(-18, baseline_y), glyph, HORIZONTAL_ALIGNMENT_CENTER, 36, font_size, ink)
 
 
 func _init() -> void:
@@ -24,11 +29,19 @@ func clear() -> void:
 	UiTheme.clear_children(self)
 
 
-func land(card: Control) -> void:
+func land(card: Control, automatic: bool = false) -> void:
 	if not is_inside_tree():
 		return
+	if card is CardButton and is_instance_valid(card._face):
+		var face: Control = card._face
+		face.pivot_offset = face.size * 0.5
+		var settle := face.create_tween()
+		settle.tween_property(face, "scale", Vector2.ONE * 1.035, 0.06).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		settle.tween_property(face, "scale", Vector2.ONE * 0.985, 0.05).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		settle.tween_property(face, "scale", Vector2.ONE, 0.09).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	# Parent to the actual destination so scrolling or rebuilding cannot leave a floating stamp.
 	var stamp := Approval.new()
+	stamp.glyph = "联" if automatic else "准"
 	stamp.name = "ApprovalStamp"
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stamp.position = card.size - Vector2(35, 35)

@@ -348,9 +348,9 @@ static func _modifier_text(labels: Dictionary, params: Dictionary, short: bool, 
 		var stacks := int(params.get("stacks", 1))
 		var title := "永久" if duration < 0 else ("本回合" if duration == 1 else "%d 回合" % duration)
 		if labels.get("delayed_statuses", {}).has(String(id)):
-			title += "·下回合起"
+			title += " · 下回合起"
 		if stacks > 1:
-			title += "·%d 层" % stacks
+			title += " · %d 层" % stacks
 		var body := _lookup(labels, "status_descriptions" if short else "statuses", id)
 		return title + "\n" + body if short else "【%s】%s" % [title, body]
 	var target := modifier_target(labels, scope, id)
@@ -359,7 +359,7 @@ static func _modifier_text(labels: Dictionary, params: Dictionary, short: bool, 
 		window = "永久" if duration < 0 else "%d 回合" % duration
 		if duration >= 0 and scope == Modifier.SCOPE_FISCAL:
 			window = "%d 财年" % duration if short else "接下来 %d 个财年" % duration
-		window = "·" + (window.replace(" ", "") if short else window)
+		window = " · " + (window.replace(" ", "") if short else window)
 	var value := float(params.get("value", 0.0))
 	match Modifier.op_from(params.get("op", "add")):
 		Modifier.Op.MUL:
@@ -435,7 +435,7 @@ static func _effect_body(labels: Dictionary, effect: Effect, short: bool = false
 			var growth_per := float(params.get("growth_per_unit", 0.0))
 			if growth_per > 0.0:
 				var growth_name := "潜在增长" if short else coefficient(labels, &"gdp_auto")
-				parts.append("每档%s %s·%d回合" % [growth_name, amount_text(&"gdp_auto", growth_per, short), int(params.get("duration", 3))])
+				parts.append("每档%s %s · %d回合" % [growth_name, amount_text(&"gdp_auto", growth_per, short), int(params.get("duration", 3))])
 			var conf_per := float(params.get("confidence_per_unit", 0.0))
 			if not is_zero_approx(conf_per):
 				parts.append("每档立即获得 %s 信心" % fmt(conf_per))

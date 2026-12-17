@@ -88,21 +88,24 @@ static func on_choice(button: Button, consequences: String, lock: String) -> voi
 		button.add_theme_color_override(state, Color.TRANSPARENT)
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for edge in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + edge, 10)
+	margin.add_theme_constant_override("margin_left", 14)
+	margin.add_theme_constant_override("margin_right", 14)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
 	button.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
+	column.add_theme_constant_override("separation", 5)
 	margin.add_child(column)
 	var action := Label.new()
 	action.name = "ChoiceAction"
 	action.text = button.text
 	action.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	action.add_theme_font_size_override("font_size", 17)
-	action.add_theme_color_override("font_color", UiTheme.MUTED if button.disabled else UiTheme.TEXT)
+	action.add_theme_font_override("font", UiTheme.ui_medium_font())
+	action.add_theme_font_size_override("font_size", 18)
+	action.add_theme_color_override("font_color", UiTheme.MUTED if button.disabled else UiTheme.INK)
 	column.add_child(action)
 	if not consequences.is_empty():
-		var rules := create("效果  ·  " + consequences, UiTheme.MUTED if button.disabled else UiTheme.ACCENT_DARK, 15)
+		var rules := create("效果  ·  " + consequences, UiTheme.MUTED if button.disabled else Color("3b5875"), 14)
 		rules.name = "ChoiceEffects"
 		column.add_child(rules)
 	if not lock.is_empty():
@@ -111,7 +114,7 @@ static func on_choice(button: Button, consequences: String, lock: String) -> voi
 		column.add_child(reason)
 	UiTheme.ignore_mouse(margin)
 	column.minimum_size_changed.connect(func() -> void:
-		button.custom_minimum_size.y = maxf(44, column.get_combined_minimum_size().y + 20)
+		button.custom_minimum_size.y = maxf(48, column.get_combined_minimum_size().y + 20)
 	)
 
 

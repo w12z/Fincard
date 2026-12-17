@@ -8,6 +8,9 @@ var _cards: Array[Button] = []
 var _reveal_pending: bool = false
 var _history_signature: String = ""
 var _signature_ready: bool = false
+var _hovered_index: int = -1
+var _part_tweens: Array[Tween] = []
+var _current_overlap: float = 0.0
 
 
 class Pin extends Control:
@@ -35,6 +38,8 @@ func render(history: Array[StringName], definitions: Dictionary, labels: Diction
 	_history_signature = signature
 	_signature_ready = true
 	var previous_count := _cards.size()
+	_clear_part_tweens()
+	_hovered_index = -1
 	UiTheme.clear_children(self)
 	_cards.clear()
 	for index in history.size():
@@ -55,6 +60,7 @@ func render(history: Array[StringName], definitions: Dictionary, labels: Diction
 		button.set_meta("play_order", index + 1)
 		button.tooltip_text = "%d. %s\n%s" % [index + 1, card.display_name, TextFormatter.effects_text(labels, card.effects, card.card_type)]
 		var automatic := automatic_orders.has(index + 1)
+		button.set_meta("automatic", automatic)
 		if automatic:
 			button.tooltip_text = "自动打出（免费）\n" + button.tooltip_text
 		add_child(button)
@@ -66,8 +72,16 @@ func render(history: Array[StringName], definitions: Dictionary, labels: Diction
 		pin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(pin)
 		_cards.append(button)
-		button.mouse_entered.connect(func() -> void: button.z_index = _cards.size() + 10)
-		button.mouse_exited.connect(func() -> void: button.z_index = button.rest_z)
+		var card_index := _cards.size() - 1
+		button.mouse_entered.connect(func() -> void:
+			button.z_index = _cards.size() + 10
+			_part_neighbors(card_index)
+		)
+		button.mouse_exited.connect(func() -> void:
+			button.z_index = button.rest_z
+			if _hovered_index == card_index:
+				_part_neighbors(-1)
+		)
 	_layout_cards()
 	if _cards.size() != previous_count and not _cards.is_empty() and get_parent() is ScrollContainer:
 		call_deferred("_reveal_latest")
@@ -97,9 +111,37 @@ func _layout_cards() -> void:
 	var factor := clampf((size.y - 28.0) / CARD_SIZE.y, 0.60, 1.0)
 	var extent := CARD_SIZE * factor
 	var step := minf(MAX_STEP * factor, maxf(MIN_STEP, (size.x - extent.x) / maxf(1, _cards.size() - 1)))
+	_current_overlap = maxf(0.0, extent.x - step)
 	var start := maxf(0, (size.x - extent.x - step * (_cards.size() - 1)) / 2)
 	for index in _cards.size():
 		var card: CardButton = _cards[index]
 		card.scale = Vector2.ONE * factor
 		card.position = Vector2(start + index * step, maxf(10, (size.y - extent.y) * 0.4) + float(index % 4) * 2.5).round()
 		card.set_rest_pose(TABLE_ANGLES[index % TABLE_ANGLES.size()], index + 1)
+
+
+func _clear_part_tweens() -> void:
+	for tween in _part_tweens:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_part_tweens.clear()
+
+
+func _part_neighbors(hovered_idx: int) -> void:
+	_hovered_index = hovered_idx
+	_clear_part_tweens()
+	if not is_inside_tree():
+		return
+	var push := 0.0
+	if hovered_idx >= 0 and hovered_idx < _cards.size() - 1 and _current_overlap > 12.0:
+		var factor := maxf(0.60, _cards[hovered_idx].scale.x)
+		push = minf(_current_overlap * 0.55, 56.0) / factor
+	for idx in _cards.size():
+		var card := _cards[idx] as CardButton
+		if not is_instance_valid(card) or not is_instance_valid(card._face):
+			continue
+		var target_offset := push if (push > 0.0 and idx > hovered_idx) else 0.0
+		var tween := create_tween().set_parallel(true)
+		tween.tween_property(card._face, "offset_left", target_offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(card._face, "offset_right", target_offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_part_tweens.append(tween)
