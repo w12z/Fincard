@@ -39,6 +39,10 @@ func set_state(p_ratio: float, p_ghost: float, p_ghost_color: Color, p_zones: Ar
 	fill = p_fill
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
+	if UiTheme.reduced_motion:
+		_shown = p_ratio
+		_glow = 0.0
+		return
 	_tween = create_tween().set_parallel(true)
 	_tween.tween_property(self, "_shown", p_ratio, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_glow = 1.0 if celebrate else 0.0
@@ -84,7 +88,7 @@ static func marks_for(goal: GoalDef, labels: Dictionary, state: GameState, econo
 		return marks
 	for condition in goal.conditions:
 		marks[condition.indicator] = {
-			"goals": [{"value": condition.value, "above": condition.comparator in [Condition.Comparator.GE, Condition.Comparator.GT], "text": TextFormatter.condition_text(labels, condition)}],
+			"goals": [{"value": condition.value, "op": TextFormatter.COMPARATORS[condition.comparator], "above": condition.comparator in [Condition.Comparator.GE, Condition.Comparator.GT], "text": TextFormatter.condition_text(labels, condition)}],
 			"losses": [],
 			"met": condition.evaluate(state, economy),
 		}

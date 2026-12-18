@@ -41,6 +41,19 @@ func _idle(ui: GameUI) -> void:
 	await _frames()
 
 
+func _check_hand(ui: GameUI) -> void:
+	var previous := Rect2()
+	for card in ui._hand_box.get_children():
+		if not card is CardButton:
+			continue
+		var rect: Rect2 = card.get_global_rect()
+		_expect(not rect.intersects(previous), "Hand cards must not mask their neighbours")
+		_expect(ui._hand_scroll.get_global_rect().grow(1).encloses(rect), "Five complete proposals should be visible")
+		var title := card.find_child("CardName", true, false) as Label
+		_expect(title != null and title.size.y > 15, "Each hand card keeps a visible title")
+		previous = rect
+
+
 func _run() -> void:
 	_guard = Timer.new()
 	_guard.wait_time = 90.0
@@ -115,6 +128,7 @@ func _run() -> void:
 	ui._sidebar_button.button_pressed = true
 	await _frames(6)
 	_expect(not ui._hand_scroll.get_h_scroll_bar().visible, "Five proposals should fit beside the open log: width %s, content %s" % [ui._hand_scroll.size, ui._hand_box.size])
+	_check_hand(ui)
 	await _capture("12-log-open.png")
 	ui._sidebar_button.button_pressed = false
 	if not ui._overlay_root.visible:
@@ -129,6 +143,24 @@ func _run() -> void:
 		await _frames(10)
 		_expect(root.get_visible_rect().encloses(ui._end_turn_button.get_global_rect()), "Populated cabinet and long effects leave room for the turn action")
 		await _capture("12-small-populated.png")
+		ui._sidebar_button.button_pressed = true
+		await _frames(14)
+		_check_hand(ui)
+		await _capture("12-small-long-log.png")
+		ui._sidebar_button.button_pressed = false
+		ui._set_pace(3)
+		for id in [&"investment_fiscal_overdrive", &"policy_combo_momentum", &"route_construction_key_projects"]:
+			ui._dispatch(Command.play_card(id))
+		await _frames(12)
+		await _capture("12-board-flight.png")
+		await create_timer(1.6).timeout
+		await _capture("12-board-long.png")
+		sim.state.flags.pending_review = true
+		ui._render()
+		await _frames(12)
+		await _capture("12-choose-hand.png")
+		ui._dispatch(Command.choose_review_card(-1))
+		ui._set_pace(0)
 		root.size = full_size
 		sim._fire_event(&"arcadia_ev_bank_panic")
 		ui._render()
@@ -139,6 +171,7 @@ func _run() -> void:
 	var audio := SfxAudio.ensure(main)
 	main.free()
 	audio.free()
+	await create_timer(0.15).timeout
 	await _frames(2)
 	print("UI SCREENSHOTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
 	quit(0 if failures == 0 else 1)

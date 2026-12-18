@@ -36,8 +36,16 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 	if entries.is_empty():
 		return
 	var epoch := generation
-	show()
 	SfxAudio.play(self, &"card_deal", 1.0 if draw else 0.86)
+	if UiTheme.reduced_motion:
+		for entry in entries:
+			var destination: Control = entry.get("destination")
+			if is_instance_valid(destination):
+				destination.modulate.a = 1.0
+		return
+	show()
+	var duration := DURATION * 0.8 if draw else DURATION
+	var stagger := STAGGER * 0.8 if draw else STAGGER
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
 		var ghost := CardButton.new()
@@ -61,22 +69,22 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 			ghost.modulate.a = 0.0
 		var tween := create_tween()
 		_tweens.append(tween)
-		tween.tween_interval(mini(index, 12) * STAGGER)
+		tween.tween_interval(mini(index, 12) * stagger)
 		tween.set_parallel(true)
-		tween.tween_property(ghost, "position", end.position - global_position, DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		tween.tween_property(ghost, "scale", end.size / rect.size, DURATION).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-		tween.tween_property(ghost, "rotation", 0.0 if draw else 0.08, DURATION)
+		tween.tween_property(ghost, "position", end.position - global_position, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+		tween.tween_property(ghost, "scale", end.size / rect.size, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tween.tween_property(ghost, "rotation", 0.0 if draw else 0.08, duration)
 		if draw:
 			tween.tween_property(ghost, "modulate:a", 1.0, 0.07)
 		else:
-			tween.tween_property(ghost, "modulate:a", 0.0, 0.09).set_delay(DURATION - 0.09)
+			tween.tween_property(ghost, "modulate:a", 0.0, 0.09).set_delay(duration - 0.09)
 		tween.chain().tween_callback(func() -> void:
 			var destination: Control = entry.get("destination")
 			if is_instance_valid(destination) and destination.is_inside_tree():
 				destination.modulate.a = 1.0
 			ghost.queue_free()
 		)
-	await get_tree().create_timer(DURATION + mini(entries.size() - 1, 12) * STAGGER + 0.04).timeout
+	await get_tree().create_timer(duration + mini(entries.size() - 1, 12) * stagger + 0.04).timeout
 	if epoch == generation:
 		for entry in entries:
 			var destination: Control = entry.get("destination")
@@ -86,6 +94,8 @@ func transfer(entries: Array[Dictionary], draw: bool, pile: Rect2, labels: Dicti
 
 
 func reshuffle(discard: Rect2, deck: Rect2) -> void:
+	if UiTheme.reduced_motion:
+		return
 	var epoch := generation
 	show()
 	for index in 3:

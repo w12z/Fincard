@@ -30,7 +30,7 @@ func _check_preview(button: Control, budget: String, political: String) -> void:
 	var narrative := preview.find_child("Narrative", true, false) as Label
 	var description := preview.find_child("Description", true, false) as ImpactText
 	_expect(narrative != null and narrative.text == button.preview_card.description, "Cost preview displays card narrative")
-	_expect(description != null and TextFormatter.effects_text(button.preview_labels, button.preview_card.effects) in description.plain_text, "Cost preview retains full card effects")
+	_expect(description != null and TextFormatter.compact_indicators(TextFormatter.effects_text(button.preview_labels, button.preview_card.effects), button.preview_labels) in description.plain_text, "Cost preview retains full card effects")
 	_expect(preview.find_child("CardName", true, false).text == button.preview_card.display_name, "Preview heading retains the card name")
 	preview.free()
 

@@ -25,7 +25,7 @@ var _down := false
 func _make_custom_tooltip(for_text: String) -> Object:
 	if not preview_enabled:
 		return null
-	return CardPreview.build(for_text, preview_budget, preview_political, preview_card, preview_labels, preview_aid)
+	return CardPreview.build(for_text, preview_budget, preview_political, preview_card, preview_labels, preview_aid, not _lift_enabled)
 
 
 func _has_point(point: Vector2) -> bool:
@@ -123,7 +123,7 @@ func visual_global_rect() -> Rect2:
 
 
 func chain_pulse(impact: bool) -> void:
-	if _face == null or _lift_enabled:
+	if _face == null or _lift_enabled or UiTheme.reduced_motion:
 		return
 	if _lift_tween != null:
 		_lift_tween.kill()
@@ -135,6 +135,9 @@ func chain_pulse(impact: bool) -> void:
 func _animate_lift(raised: bool) -> void:
 	_update_face()
 	if _face == null:
+		return
+	if UiTheme.reduced_motion:
+		cancel_lift()
 		return
 	if not _lift_enabled:
 		if _sheet != null:

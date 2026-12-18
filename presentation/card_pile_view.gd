@@ -41,13 +41,20 @@ func setup(is_draw_pile: bool) -> void:
 	set_count(0)
 
 
+func set_compact(compact: bool) -> void:
+	var width := 80.0 if compact else 128.0
+	custom_minimum_size.x = width
+	_prop.custom_minimum_size = Vector2(width, width)
+	_count.add_theme_font_size_override("font_size", 14 if compact else 17)
+
+
 func set_count(count: int) -> void:
 	var text := "%s  %d" % ["公文包" if draw_pile else "归档盘", count]
 	_prop.modulate = Color.WHITE if count > 0 else Color(1, 1, 1, 0.60)
 	if _count.text == text:
 		return
 	_count.text = text
-	if not is_inside_tree() or _count.size.x <= 0.0:
+	if UiTheme.reduced_motion or not is_inside_tree() or _count.size.x <= 0.0:
 		return
 	if _bump != null and _bump.is_valid():
 		_bump.kill()

@@ -88,7 +88,7 @@ func _process(delta: float) -> void:
 	while _beat < _sources.size() and _elapsed >= _beat * _interval:
 		var source := _sources[_beat]
 		if is_instance_valid(source) and source.is_visible_in_tree():
-			if source is CardButton:
+			if source is CardButton and not UiTheme.reduced_motion:
 				source.chain_pulse(false)
 			# Compress very long chains into a bounded register, including the
 			# last note. Keep individual tick levels below the final downbeat.
@@ -100,7 +100,8 @@ func _process(delta: float) -> void:
 				SfxAudio.play(self, &"chain_lift", 1.0, _gain)
 		_beat += 1
 	if _beat == _sources.size() and _elapsed >= impact_time:
-		_target.chain_pulse(true)
+		if not UiTheme.reduced_motion:
+			_target.chain_pulse(true)
 		if _accent != &"":
 			SfxAudio.play(self, _accent, 1.0, _gain)
 		_beat += 1
@@ -123,7 +124,7 @@ func _anchor(control: Control) -> Vector2:
 
 
 func _draw() -> void:
-	if not is_instance_valid(_target):
+	if not is_instance_valid(_target) or UiTheme.reduced_motion:
 		return
 	var end := _anchor(_target)
 	var release := maxf(0, _elapsed - impact_time)
@@ -131,6 +132,12 @@ func _draw() -> void:
 	var charge := smoothstep(0, impact_time, _elapsed)
 	var strength_limit := minf(0.18, 0.06 * _sources.size())
 	draw_rect(Rect2(Vector2.ZERO, size), Color(UiTheme.INK, strength_limit * charge * fade))
+	if _accent not in [&"", &"chain_hit"]:
+		# Darken the perimeter at the downbeat, never pan the table or delay input.
+		var emphasis := smoothstep(0.32, 1.0, charge) * fade
+		for step in 12:
+			var inset := 3.0 + step * 6.0
+			draw_rect(Rect2(Vector2.ZERO, size).grow(-inset), Color(INK, 0.24 * emphasis * (1.0 - step / 12.0)), false, 6.0)
 	for i in _sources.size():
 		var source := _sources[i]
 		var age := _elapsed - i * _interval
@@ -225,4 +232,8 @@ func _burst(center: Vector2, age: float, fade: float) -> void:
 		pattern.append(center + Vector2.from_angle(a) * (seal - 7 + 3 * sin(20 * a)))
 	draw_polyline(pattern, Color(GOLD, 0.85 * fade), 1.2, true)
 	var word := "再动" if _automatic else "联动"
+	match _accent:
+		&"chain_launch": word = "齐发"
+		&"chain_payday": word = "发薪"
+		&"chain_clearing": word = "清算"
 	draw_string(UiTheme.display_font(), center + Vector2(-40, 8), word, HORIZONTAL_ALIGNMENT_CENTER, 80, 25, Color(LIGHT, fade))

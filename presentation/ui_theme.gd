@@ -50,6 +50,29 @@ const TYPE_COLORS := {
 	"reform": TYPE_REFORM,
 }
 
+# Pass the shader uniform through a signal so live materials update immediately.
+# Freed cards disconnect automatically, without keeping their textures alive.
+class MotionSettings extends RefCounted:
+	signal changed(parameter: StringName, enabled: bool)
+
+
+static var _motion := MotionSettings.new()
+static var reduced_motion := false:
+	set(value):
+		if reduced_motion == value:
+			return
+		reduced_motion = value
+		_motion.changed.emit(&"reduced_motion", value)
+
+
+static func _paper_material(shader: Shader) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.set_shader_parameter(&"reduced_motion", reduced_motion)
+	_motion.changed.connect(mat.set_shader_parameter)
+	return mat
+
+
 static var _ledger_font: Font
 static var _ui_medium_font: Font
 static var _card_title_font: Font
@@ -77,6 +100,7 @@ static func _get_canvas_shader() -> Shader:
 		_canvas_shader.code = """
 shader_type canvas_item;
 
+uniform bool reduced_motion = false;
 uniform sampler2D paper_tex : repeat_enable, filter_linear_mipmap;
 
 float hash21(vec2 p) {
@@ -87,6 +111,7 @@ float hash21(vec2 p) {
 
 void fragment() {
 	vec2 uv = UV;
+	float time = reduced_motion ? 0.0 : TIME;
 	// Sunlit diagonal atmospheric wash: pearl ivory top-left -> champagne center -> misty slate-celadon bottom-right.
 	vec3 top_left = vec3(0.968, 0.946, 0.904);
 	vec3 mid_tone = vec3(0.928, 0.904, 0.858);
@@ -96,7 +121,7 @@ void fragment() {
 	col = mix(col, bot_right, smoothstep(0.45, 1.0, diag));
 
 	// Subtle living warm breath upper-left & cool depth lower-right.
-	float breath = 0.5 + 0.5 * sin(TIME * 0.25);
+	float breath = 0.5 + 0.5 * sin(time * 0.25);
 	float warm_glow = exp(-length((uv - vec2(0.24, 0.18)) * vec2(1.1, 1.5)) * 2.1);
 	col += vec3(0.032, 0.024, 0.010) * warm_glow * (0.85 + 0.15 * breath);
 
@@ -106,19 +131,19 @@ void fragment() {
 
 	// Slow drifting diagonal sunlit window rays.
 	float beam_coord = uv.x * 0.78 - uv.y * 0.55;
-	float ray_a = exp(-pow((beam_coord - 0.16 - 0.045 * sin(TIME * 0.22)) / 0.17, 2.0));
-	float ray_b = exp(-pow((beam_coord + 0.24 - 0.035 * cos(TIME * 0.17)) / 0.12, 2.0));
+	float ray_a = exp(-pow((beam_coord - 0.16 - 0.045 * sin(time * 0.22)) / 0.17, 2.0));
+	float ray_b = exp(-pow((beam_coord + 0.24 - 0.035 * cos(time * 0.17)) / 0.12, 2.0));
 	col += vec3(0.046, 0.040, 0.026) * (ray_a * 0.85 + ray_b * 0.55);
 
 	// Drifting soft light motes across the sunlit table.
-	vec2 mote_uv = uv * vec2(8.5, 5.0) + vec2(TIME * 0.025, -TIME * 0.038);
+	vec2 mote_uv = uv * vec2(8.5, 5.0) + vec2(time * 0.025, -time * 0.038);
 	vec2 cell = floor(mote_uv);
 	vec2 f = fract(mote_uv) - 0.5;
 	float h = hash21(cell);
-	if (h > 0.72) {
+	if (!reduced_motion && h > 0.72) {
 		vec2 offset = vec2(hash21(cell + 13.7), hash21(cell + 71.3)) - 0.5;
 		float d = length(f - offset * 0.48);
-		float twinkle = 0.55 + 0.45 * sin(TIME * (0.7 + h) + h * 12.0);
+		float twinkle = 0.55 + 0.45 * sin(time * (0.7 + h) + h * 12.0);
 		col += vec3(0.030, 0.028, 0.018) * smoothstep(0.18, 0.02, d) * twinkle;
 	}
 
@@ -138,6 +163,7 @@ static func _get_card_shader() -> Shader:
 		_card_shader.code = """
 shader_type canvas_item;
 
+uniform bool reduced_motion = false;
 uniform sampler2D paper_tex : repeat_enable, filter_linear_mipmap;
 uniform vec4 base_tint : source_color = vec4(0.992, 0.978, 0.946, 1.0);
 uniform vec4 accent_tint : source_color = vec4(0.12, 0.40, 0.78, 1.0);
@@ -179,16 +205,19 @@ void fragment() {
 	col -= vec3(0.024) * exp(-pow(d2 / 0.007, 2.0)) * smoothstep(0.55, 0.0, uv.x);
 
 	// Living gloss sweep on hover across the angled surface.
-	float sweep_pos = mix(-0.45, 1.45, fract(TIME * 0.28 + crease_seed));
-	float hover_band = exp(-pow(((uv.x * 0.7 + uv.y * 0.45) - (0.38 + 0.22 * sin(TIME * 2.2))) / 0.24, 2.0));
-	col += vec3(0.065, 0.062, 0.054) * hover * hover_band;
+	if (!reduced_motion && hover > 0.0) {
+		float hover_band = exp(-pow(((uv.x * 0.7 + uv.y * 0.45) - (0.38 + 0.22 * sin(TIME * 2.2))) / 0.24, 2.0));
+		col += vec3(0.065, 0.062, 0.054) * hover * hover_band;
+	}
 
 	// Alive rarity shimmer for Rare (1), Legendary (2), Special (3).
 	if (rarity_level >= 0.5) {
-		float band_pos = fract(TIME * 0.19 + crease_seed * 0.7) * 2.2 - 0.5;
-		float foil = exp(-pow(((uv.x * 0.8 + uv.y * 0.45) - band_pos) / 0.14, 2.0));
-		float strength = 0.045 + rarity_level * 0.025 + hover * 0.05;
-		col += mix(rarity_tint.rgb, vec3(1.0, 0.96, 0.86), 0.45) * foil * strength;
+		if (!reduced_motion) {
+			float band_pos = fract(TIME * 0.095 + crease_seed * 0.7) * 2.2 - 0.5;
+			float foil = exp(-pow(((uv.x * 0.8 + uv.y * 0.45) - band_pos) / 0.14, 2.0));
+			float strength = 0.045 + rarity_level * 0.025 + hover * 0.05;
+			col += mix(rarity_tint.rgb, vec3(1.0, 0.96, 0.86), 0.45) * foil * strength;
+		}
 		float edge_rim = smoothstep(0.38, 0.56, max(abs(uv.x - 0.5), abs(uv.y - 0.5)));
 		col = mix(col, rarity_tint.rgb, edge_rim * (0.04 + rarity_level * 0.02));
 	}
@@ -211,10 +240,11 @@ static func _get_button_sheen_shader() -> Shader:
 		_button_sheen_shader = Shader.new()
 		_button_sheen_shader.code = """
 shader_type canvas_item;
+uniform bool reduced_motion = false;
 
 void fragment() {
 	vec4 tex = COLOR;
-	float t = fract(TIME * 0.22);
+	float t = reduced_motion ? 1.0 : fract(TIME * 0.22);
 	float diag = UV.x * 0.75 + UV.y * 0.35;
 	float center = mix(-0.35, 1.45, smoothstep(0.0, 0.42, t));
 	float band = exp(-pow((diag - center) / 0.10, 2.0)) * step(t, 0.45);
@@ -231,8 +261,7 @@ static func add_living_backdrop(host: Control) -> ColorRect:
 	backdrop_rect.color = Color.WHITE
 	backdrop_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	backdrop_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var mat := ShaderMaterial.new()
-	mat.shader = _get_canvas_shader()
+	var mat := _paper_material(_get_canvas_shader())
 	var paper := texture_of("paper")
 	if paper != null:
 		mat.set_shader_parameter("paper_tex", paper)
@@ -243,8 +272,7 @@ static func add_living_backdrop(host: Control) -> ColorRect:
 
 
 static func card_surface_material(rarity_level: int, crease_seed: float, accent: Color, base: Color = Color("fdfaf3"), rarity_tint: Color = Color("737373")) -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _get_card_shader()
+	var mat := _paper_material(_get_card_shader())
 	var paper := texture_of("paper")
 	if paper != null:
 		mat.set_shader_parameter("paper_tex", paper)
@@ -259,9 +287,7 @@ static func card_surface_material(rarity_level: int, crease_seed: float, accent:
 
 
 static func button_sheen_material() -> ShaderMaterial:
-	var mat := ShaderMaterial.new()
-	mat.shader = _get_button_sheen_shader()
-	return mat
+	return _paper_material(_get_button_sheen_shader())
 
 
 static func hairline(vertical: bool = false, color: Color = Color(0.11, 0.14, 0.19, 0.18)) -> TextureRect:
@@ -629,10 +655,30 @@ static func style_recent_modifier_badge(badge: Button, current_turn: bool) -> vo
 		badge.add_theme_color_override(state, border.darkened(0.25))
 
 
+static func _style_scrollbars(theme: Theme) -> void:
+	var blank := ImageTexture.create_from_image(Image.create_empty(1, 1, false, Image.FORMAT_RGBA8))
+	for kind in [&"VScrollBar", &"HScrollBar"]:
+		for icon in ["decrement", "increment"]:
+			for suffix in ["", "_highlight", "_pressed"]:
+				theme.set_icon(icon + suffix, kind, blank)
+		var shades := {"scroll": 0.09, "scroll_focus": 0.16, "grabber": 0.55, "grabber_highlight": 0.78, "grabber_pressed": 1.0}
+		for key: String in shades:
+			var bar := StyleBoxFlat.new()
+			bar.bg_color = Color(BRASS_INK, shades[key])
+			bar.set_corner_radius_all(2)
+			var length := 11 if key.begins_with("grabber") else 0
+			bar.content_margin_left = 2 if kind == &"VScrollBar" else length
+			bar.content_margin_right = bar.content_margin_left
+			bar.content_margin_top = 2 if kind == &"HScrollBar" else length
+			bar.content_margin_bottom = bar.content_margin_top
+			theme.set_stylebox(key, kind, bar)
+
+
 static func build() -> Theme:
 	var theme := Theme.new()
 	theme.default_font = ledger_font()
 	theme.default_font_size = 16
+	_style_scrollbars(theme)
 
 	theme.set_stylebox("panel", "PanelContainer", asymmetric_panel_style(Color(0.99, 0.97, 0.94, 0.94), PANEL_BORDER, 1, 12, 10))
 	theme.set_stylebox("panel", "Panel", asymmetric_panel_style(Color(0.99, 0.97, 0.94, 0.94), PANEL_BORDER, 1, 12, 10))

@@ -70,7 +70,8 @@ func _run() -> void:
 	var combo_text := TextFormatter.card_face_effects_text(labels, combo.effects)
 	_expect("信心 +0" not in combo_text and "信心 +1" in combo_text and "上限 +5" in combo_text, "Scaled effects show the per-card benefit and limit instead of a zero gain")
 	var preview: Control = button._make_custom_tooltip(button.tooltip_text)
-	_expect(expected in preview.find_child("Description", true, false).get_parsed_text(), "Tooltip retains branch indentation and unconditional effects separately from narrative")
+	var short_names := expected.replace("市场信心", "信心").replace("国内生产总值", "GDP")
+	_expect(short_names in preview.find_child("Description", true, false).get_parsed_text(), "Tooltip uses short names and retains branches separately from narrative")
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--capture=") and DisplayServer.get_name() != "headless":
 			var popup := PopupPanel.new()

@@ -40,7 +40,7 @@ static func capture(card: Control) -> Dictionary:
 	var impact := effects as ImpactText
 	for found in _regex().search_all(impact.plain_text):
 		var bounds := impact.number_bounds(found.get_start(), found.get_end() - found.get_start())
-		if not bounds.has_area():
+		if not bounds.has_area() or (impact.visible_characters >= 0 and found.get_end() > impact.visible_characters):
 			continue
 		var origin: Vector2 = impact.get_global_transform() * bounds.position
 		var line_start := impact.plain_text.left(found.get_start()).rfind("\n") + 1
@@ -49,7 +49,7 @@ static func capture(card: Control) -> Dictionary:
 			line_end = impact.plain_text.length()
 		result["tokens"].append({"text": found.get_string(), "position": origin,
 			"context": impact.plain_text.substr(line_start, line_end - line_start),
-			"font_size": impact.get_theme_font_size("normal_font_size")})
+			"font_size": impact.get_theme_font_size("bold_font_size")})
 	return result
 
 
@@ -161,6 +161,9 @@ static func cues(events: Array, sim: Simulation, labels: Dictionary = {}) -> Arr
 func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.0) -> void:
 	if not is_instance_valid(target) or not target.is_inside_tree() or not target.is_visible_in_tree():
 		return
+	if UiTheme.reduced_motion:
+		_pulse(target, cue["color"], cue)
+		return
 	var text := str(cue["text"])
 	var source := {}
 	for token: Dictionary in origin.get("tokens", []):
@@ -184,6 +187,8 @@ func fly(cue: Dictionary, origin: Dictionary, target: Control, delay: float = 0.
 	number.set_meta("effect_key", cue["key"])
 	add_child(number)
 	number.global_position = source.get("position", origin.get("fallback", get_global_rect().get_center()))
+	# Start above the printed token, even when several values leave together.
+	number.position.y -= number.get_combined_minimum_size().y + 4.0
 	var start := number.position
 	var end := target.get_global_rect().get_center() - global_position - number.get_combined_minimum_size() * 0.5
 	if target is Label:
@@ -222,6 +227,9 @@ func _pulse(target: Control, color: Color, cue: Dictionary = {}) -> void:
 			SfxAudio.play(self, &"effect_arrive")
 		elif cue.get("key") == "indicator:gdp" and str(cue.get("text", "")).begins_with("+"):
 			SfxAudio.play(self, &"payout")
+	if UiTheme.reduced_motion:
+		arrived.emit(target, cue)
+		return
 	var pulse := Panel.new()
 	pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()

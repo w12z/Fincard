@@ -1,9 +1,9 @@
 class_name CardTable
 extends Control
 
-const CARD_SIZE := Vector2(200, 260)
+const CARD_SIZE := Vector2(200, 160)
 const MIN_STEP := 44.0
-const MAX_STEP := 196.0
+const MAX_WIDTH := 246.0
 var _cards: Array[Button] = []
 var _reveal_pending: bool = false
 var _history_signature: String = ""
@@ -107,17 +107,19 @@ func _layout_cards() -> void:
 	if _cards.is_empty():
 		return
 	const TABLE_ANGLES := [-0.036, 0.026, -0.018, 0.034, -0.028, 0.020]
-	# Leave room for the pin, the tilt and the GDP strip even in a short window.
-	var factor := clampf((size.y - 28.0) / CARD_SIZE.y, 0.60, 1.0)
-	var extent := CARD_SIZE * factor
-	var step := minf(MAX_STEP * factor, maxf(MIN_STEP, (size.x - extent.x) / maxf(1, _cards.size() - 1)))
-	_current_overlap = maxf(0.0, extent.x - step)
-	var start := maxf(0, (size.x - extent.x - step * (_cards.size() - 1)) / 2)
+	# Reflow at the native font size. Short boards use a wide decree slip;
+	# taller boards give spare height to the illustration.
+	var width := clampf(floorf(size.x / _cards.size()), CARD_SIZE.x, MAX_WIDTH)
+	var extent := Vector2(width, clampf(floorf(size.y) - 21, CARD_SIZE.y, 240.0))
+	var step := clampf((size.x - width) / maxf(1, _cards.size() - 1), MIN_STEP, width - 2)
+	_current_overlap = maxf(0.0, width - step)
+	var start := maxf(0, (size.x - width - step * (_cards.size() - 1)) / 2)
 	for index in _cards.size():
 		var card: CardButton = _cards[index]
-		card.scale = Vector2.ONE * factor
-		card.position = Vector2(start + index * step, maxf(10, (size.y - extent.y) * 0.4) + float(index % 4) * 2.5).round()
-		card.set_rest_pose(TABLE_ANGLES[index % TABLE_ANGLES.size()], index + 1)
+		card.size = extent
+		card.get_node("DecreePin").position.x = width / 2
+		card.position = Vector2(start + index * step, maxf(9, (size.y - extent.y) * 0.46) + float(index % 3) * 1.5).round()
+		card.set_rest_pose(TABLE_ANGLES[index % TABLE_ANGLES.size()] * 0.62, index + 1)
 
 
 func _clear_part_tweens() -> void:
@@ -134,13 +136,16 @@ func _part_neighbors(hovered_idx: int) -> void:
 		return
 	var push := 0.0
 	if hovered_idx >= 0 and hovered_idx < _cards.size() - 1 and _current_overlap > 12.0:
-		var factor := maxf(0.60, _cards[hovered_idx].scale.x)
-		push = minf(_current_overlap * 0.55, 56.0) / factor
+		push = minf(_current_overlap * 0.55, 56.0)
 	for idx in _cards.size():
 		var card := _cards[idx] as CardButton
 		if not is_instance_valid(card) or not is_instance_valid(card._face):
 			continue
 		var target_offset := push if (push > 0.0 and idx > hovered_idx) else 0.0
+		if UiTheme.reduced_motion:
+			card._face.offset_left = 0
+			card._face.offset_right = 0
+			continue
 		var tween := create_tween().set_parallel(true)
 		tween.tween_property(card._face, "offset_left", target_offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		tween.tween_property(card._face, "offset_right", target_offset, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

@@ -30,9 +30,11 @@ func clear() -> void:
 
 
 func land(card: Control, automatic: bool = false) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or UiTheme.reduced_motion:
 		return
 	if card is CardButton and is_instance_valid(card._face):
+		if card.preview_card != null and card.preview_card.rarity == &"legendary":
+			_gild(card)
 		var face: Control = card._face
 		face.pivot_offset = face.size * 0.5
 		var settle := face.create_tween()
@@ -44,25 +46,48 @@ func land(card: Control, automatic: bool = false) -> void:
 	stamp.glyph = "联" if automatic else "准"
 	stamp.name = "ApprovalStamp"
 	stamp.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	stamp.position = card.size - Vector2(35, 35)
-	var effects := card.find_child("Effects", true, false) as ImpactText
-	# A just-revealed target has not yet wrapped its text or laid out its children.
-	if effects != null and effects.plain_text.count("\n") >= 3:
-		stamp.position.y = card.size.y * 0.30
+	# Seal the illustration so even a short printed effect remains readable.
+	var art := card.find_child("ArtWindow", true, false) as Control
+	stamp.position = Vector2(card.size.x - 31, 54)
+	if art != null and art.size.y > 0 and art.size.x > 40:
+		var point := art.get_global_transform() * Vector2(art.size.x - 20, art.size.y * 0.5)
+		stamp.position = card.get_global_transform().affine_inverse() * point
 	stamp.rotation = -0.19
-	stamp.scale = Vector2.ONE * 1.55
+	stamp.scale = Vector2.ONE * 0.82
 	card.add_child(stamp)
 	var tween := stamp.create_tween()
-	tween.tween_property(stamp, "scale", Vector2.ONE * 0.9, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(stamp, "scale", Vector2.ONE, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(stamp, "scale", Vector2.ONE * 0.53, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(stamp, "scale", Vector2.ONE * 0.62, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(0.32)
 	tween.tween_property(stamp, "modulate:a", 0.0, 0.35)
 	tween.tween_callback(stamp.queue_free)
 
 
+func _gild(card: CardButton) -> void:
+	# A non-blocking edge highlight follows the card even when the board shifts.
+	var foil := Panel.new()
+	foil.name = "LegendaryEdge"
+	foil.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color.TRANSPARENT
+	style.set_border_width_all(3)
+	style.border_color = Color("ffe1a0")
+	style.set_corner_radius_all(6)
+	style.shadow_color = Color(UiTheme.BRASS, 0.55)
+	style.shadow_size = 10
+	foil.add_theme_stylebox_override("panel", style)
+	card.add_child(foil)
+	foil.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	foil.modulate.a = 0.0
+	var tween := foil.create_tween()
+	tween.tween_property(foil, "modulate:a", 1.0, 0.11)
+	tween.tween_property(foil, "modulate:a", 0.0, 0.64).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tween.tween_callback(foil.queue_free)
+
+
 ## A gained effect arrives: one outline that expands from the target centre.
 func gain(rect: Rect2, color: Color) -> void:
-	if not is_inside_tree():
+	if not is_inside_tree() or UiTheme.reduced_motion:
 		return
 	var frame := _frame(color, 0.14, 0.85)
 	var local := _local(rect)

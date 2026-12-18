@@ -3,6 +3,7 @@ extends RefCounted
 ## Hand-cut asymmetric card with folded dog-ear corner, off-center paper crease, and shader sheen.
 
 const WIDTH := 200.0
+const HAND_MIN_WIDTH := 144.0
 const HEIGHT := 300.0
 
 
@@ -13,6 +14,7 @@ class CardSheet extends Control:
 	var crease_seed := 0.35
 	var playable := false
 	var dog_ear := 22.0
+	var subtle_seal := false
 	var disabled_state := false
 	var hovered := false
 	var _hover_amount := 0.0
@@ -154,6 +156,8 @@ class CardSheet extends Control:
 			var seal_center := Vector2(w - 34.0 - sheet.crease_seed * 10.0, h - 34.0 - fmod(sheet.crease_seed * 3.1, 1.0) * 10.0)
 			var seal_angle := (sheet.crease_seed - 0.5) * 0.6
 			var seal_color := Color("c9363e", 0.15) if sheet.type_color != UiTheme.TYPE_INVESTMENT else Color(sheet.type_color.r, sheet.type_color.g, sheet.type_color.b, 0.14)
+			if sheet.subtle_seal:
+				seal_color.a = 0.05
 			if sheet.disabled_state:
 				seal_color.a *= 0.55
 			draw_arc(seal_center, seal_r, 0.0, TAU, 36, seal_color, 1.5, true)
@@ -228,6 +232,7 @@ static func style(button: CardButton, rarity: StringName, playable: bool = false
 
 static func fill(button: Button, card: CardDef, labels: Dictionary, budget: String, political: String, options: Dictionary = {}) -> Control:
 	var compact := bool(options.get("compact", false))
+	var hand := bool(options.get("hand", false))
 	var playable := bool(button.get_meta("playable_card", false))
 	var face := Control.new()
 	face.name = "CardFace"
@@ -252,20 +257,31 @@ static func fill(button: Button, card: CardDef, labels: Dictionary, budget: Stri
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	margin.add_theme_constant_override("margin_left", 13)
 	margin.add_theme_constant_override("margin_right", 11)
-	margin.add_theme_constant_override("margin_top", 9)
-	margin.add_theme_constant_override("margin_bottom", 10)
+	margin.add_theme_constant_override("margin_top", 7 if compact else 9)
+	margin.add_theme_constant_override("margin_bottom", 6 if compact else 10)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4 if compact else 5)
+	content.add_theme_constant_override("separation", 3 if compact else 5)
 	margin.add_child(content)
-	if options.get("automatic", false):
-		content.add_child(_label("自动", UiTheme.BRASS_INK, 14))
-	content.add_child(_title_banner(card, 17 if compact else 18))
-	var duration := _short_duration(card)
-	var effects := _effects(card, labels, 58 if compact else 0, duration, bool(options.get("aid", false)))
-	var dense := effects.plain_text.count("\n") >= 3 or effects.plain_text.length() > 32
+	var automatic := bool(options.get("automatic", false))
+	var duration := 0 if compact else _short_duration(card)
+	content.add_child(_title_banner(card, 16 if hand or compact else 18, hand))
+	var effects := _effects(card, labels, 32 if compact else 0, duration, bool(options.get("aid", false)), hand)
+	var dense := effects.plain_text.count("\n") >= 2 or effects.plain_text.length() > 30
+	sheet.subtle_seal = compact or dense
 	if compact:
-		var art := _art_window(card, 52 if dense else 72)
+		var art := _art_window(card, 28)
 		content.add_child(art)
+		var tags := HBoxContainer.new()
+		tags.size_flags_vertical = Control.SIZE_SHRINK_END
+		tags.add_theme_constant_override("separation", 2)
+		art.add_child(tags)
+		if automatic:
+			var auto_tag := _label("自动", UiTheme.BONE, 13)
+			auto_tag.autowrap_mode = TextServer.AUTOWRAP_OFF
+			auto_tag.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			auto_tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			auto_tag.add_theme_stylebox_override("normal", UiTheme.panel_style(UiTheme.BRASS_INK, Color.TRANSPARENT, 2, 0, 2))
+			tags.add_child(auto_tag)
 		if card.is_project:
 			# Overlay the exposed edge of the picture without taking room from effects.
 			var tag := _label("工程", UiTheme.TYPE_INVESTMENT, 14)
@@ -278,25 +294,38 @@ static func fill(button: Button, card: CardDef, labels: Dictionary, budget: Stri
 			paper.set_content_margin_all(2)
 			paper.corner_radius_top_right = 4
 			tag.add_theme_stylebox_override("normal", paper)
-			art.add_child(tag)
-		if duration > 0:
-			content.add_child(_duration_marks(duration))
+			tags.add_child(tag)
 		content.add_child(effects)
+		# Give the printed rule as much space as it needs before expanding art.
+		# The disclosure is an overlay, so it cannot increase the sheet height.
+		var more := _label("… 悬停看完整规则", UiTheme.BRASS_INK, 13)
+		more.name = "RuleOverflow"
+		more.autowrap_mode = TextServer.AUTOWRAP_OFF
+		more.hide()
+		effects.add_child(more)
+		effects.resized.connect(_fit_decree.bind(effects, art, more), CONNECT_DEFERRED)
 	else:
 		var aid := bool(options.get("aid", false))
 		if not aid:
 			content.add_child(_cost_strip(budget, political))
-		content.add_child(_art_window(card, 74 if dense else 90))
+		if hand and dense:
+			effects.add_theme_constant_override("line_separation", 0)
+			effects.add_theme_font_size_override("normal_font_size", 15)
+			effects.add_theme_font_size_override("bold_font_size", 14)
+		var picture := _art_window(card, 50 if dense else 84)
+		picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		effects.size_flags_vertical = Control.SIZE_FILL
+		content.add_child(picture)
 		var type_row := HBoxContainer.new()
 		if duration > 0:
-			type_row.add_child(_duration_marks(duration))
+			type_row.add_child(_duration_marks(duration, hand))
 		var category := _category(card, labels, aid)
 		category.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		type_row.add_child(category)
 		content.add_child(type_row)
 		content.add_child(effects)
 		content.minimum_size_changed.connect(func() -> void:
-			button.custom_minimum_size.x = maxf(WIDTH, content.get_combined_minimum_size().x + 24)
+			button.custom_minimum_size.x = maxf(HAND_MIN_WIDTH if hand else WIDTH, content.get_combined_minimum_size().x + 24)
 			button.custom_minimum_size.y = maxf(HEIGHT, content.get_combined_minimum_size().y + 20)
 		)
 	UiTheme.ignore_mouse(face)
@@ -305,21 +334,52 @@ static func fill(button: Button, card: CardDef, labels: Dictionary, budget: Stri
 	return face
 
 
-static func _title_banner(card: CardDef, font_size: int) -> Control:
+static func _fit_decree(effects: ImpactText, art: Control, more: Label) -> void:
+	if not is_instance_valid(effects) or not effects.is_inside_tree() or effects.size.x <= 0:
+		return
+	var height := effects.get_content_height()
+	var available := effects.size.y + art.size.y
+	var art_height := clampf(available - height - 1, 32, 98)
+	if not is_equal_approx(art.custom_minimum_size.y, art_height):
+		art.custom_minimum_size.y = art_height
+		if not is_equal_approx(art.size.y, art_height):
+			return
+	var overflow := height > effects.size.y
+	more.visible = overflow
+	if not overflow:
+		effects.visible_characters = -1
+		return
+	var boundary := effects.size.y - more.get_combined_minimum_size().y
+	more.position.y = maxf(0, boundary)
+	var visible_chars := 0
+	for line in effects.get_line_count():
+		if effects.get_line_offset(line) + effects.get_line_height(line) > boundary:
+			break
+		visible_chars = effects.get_line_range(line).y
+	effects.visible_characters = visible_chars
+
+
+static func _title_banner(card: CardDef, font_size: int, wrap: bool) -> Control:
 	var type_color := UiTheme.card_type_color(card.card_type)
 	var block := VBoxContainer.new()
 	block.name = "TitleBand"
 	block.add_theme_constant_override("separation", 3)
 	var inset := MarginContainer.new()
 	# Leave right room so the title never crowds the top-right dog-ear fold.
-	inset.add_theme_constant_override("margin_right", 16)
+	inset.add_theme_constant_override("margin_right", 12 if wrap else 16)
 	inset.add_theme_constant_override("margin_left", 2)
 	block.add_child(inset)
 	var title := _label(card.display_name, type_color, font_size, false)
 	title.name = "CardName"
 	title.add_theme_font_override("font", UiTheme.card_title_font())
-	title.autowrap_mode = TextServer.AUTOWRAP_OFF
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if wrap else TextServer.AUTOWRAP_OFF
+	if wrap:
+		# A wrapping Label with ellipsis has no intrinsic minimum height in Godot.
+		title.custom_minimum_size.y = 22
+		if card.display_name.length() >= 7:
+			title.add_theme_font_size_override("font_size", 15)
+	else:
+		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	inset.add_child(title)
 	# Classic official "红头文件" asymmetric double rule beneath the serif headline.
 	var rules := VBoxContainer.new()
@@ -328,11 +388,11 @@ static func _title_banner(card: CardDef, font_size: int) -> Control:
 		var line_row := HBoxContainer.new()
 		line_row.add_theme_constant_override("separation", 0)
 		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(spec[0], spec[1])
+		bar.custom_minimum_size = Vector2(spec[0] * (0.80 if wrap else 1.0), spec[1])
 		bar.color = Color(type_color.r, type_color.g, type_color.b, spec[2])
 		line_row.add_child(bar)
 		var tail := UiTheme.hairline(false, Color(type_color.r, type_color.g, type_color.b, spec[3]))
-		tail.custom_minimum_size.y = spec[1]
+		tail.custom_minimum_size = Vector2(0.0, spec[1])
 		tail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		line_row.add_child(tail)
 		rules.add_child(line_row)
@@ -416,7 +476,11 @@ static func _short_duration(card: CardDef) -> int:
 	return count if count in range(1, 7) else 0
 
 
-static func _duration_marks(count: int) -> Control:
+static func _duration_marks(count: int, narrow: bool) -> Control:
+	if narrow:
+		var caption := _label("%d回合" % count, UiTheme.BRASS_INK, 14)
+		caption.autowrap_mode = TextServer.AUTOWRAP_OFF
+		return caption
 	var row := HBoxContainer.new()
 	var unit := _label("回合", UiTheme.TEXT, 14)
 	unit.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -431,17 +495,30 @@ static func _duration_marks(count: int) -> Control:
 	return row
 
 
-static func _effects(card: CardDef, labels: Dictionary, minimum_height: float, duration: int, aid: bool) -> ImpactText:
+static func _effects(card: CardDef, labels: Dictionary, minimum_height: float, duration: int, aid: bool, hand: bool = false) -> ImpactText:
 	var text := card.face_text.strip_edges()
 	if text.is_empty():
 		text = TextFormatter.card_face_effects_text(labels, card.effects, duration > 0, card.card_type)
+		if hand:
+			# Keep a duration with its unit on narrow proposals, even with
+			# mixed Latin digits and Chinese text. Never rewrite authored prose.
+			var lines := text.split("\n")
+			for i in lines.size():
+				if "潜在增长" in lines[i] and lines[i].ends_with("回合") and "·" in lines[i]:
+					lines[i] = lines[i].replace("·", "\n持续")
+			text = "\n".join(lines)
 	if aid:
 		text = "每份：" + text
 	var effects := ImpactText.create(text, UiTheme.TEXT, 16)
-	effects.add_theme_constant_override("line_separation", 2 if (minimum_height > 0 and text.count("\n") >= 3) else 3)
+	effects.add_theme_font_size_override("bold_font_size", 15)
+	effects.add_theme_constant_override("line_separation", 1 if minimum_height > 0 else 2)
 	effects.name = "Effects"
 	effects.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if minimum_height > 0:
+		effects.add_theme_font_size_override("normal_font_size", 15)
+		effects.add_theme_font_size_override("bold_font_size", 14)
+		effects.add_theme_constant_override("line_separation", -1)
+		effects.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
 		effects.fit_content = false
 		effects.clip_contents = true
 		effects.custom_minimum_size.y = minimum_height

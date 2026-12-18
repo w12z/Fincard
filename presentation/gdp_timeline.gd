@@ -78,9 +78,9 @@ func update_series(history: Array, forecast: float, fast: bool) -> void:
 		_history = history.duplicate(true)
 	_refresh_window()
 	_clear_hover()
-	_progress = 0.0 if extending else 1.0
+	_progress = 0.0 if extending and not UiTheme.reduced_motion else 1.0
 	_duration = 0.20 if fast else 0.72
-	set_process(extending)
+	set_process(_progress < 1.0)
 	queue_redraw()
 
 
@@ -119,7 +119,7 @@ func _switch_range() -> void:
 
 
 func _process(delta: float) -> void:
-	_progress = minf(1.0, _progress + delta / _duration)
+	_progress = 1.0 if UiTheme.reduced_motion else minf(1.0, _progress + delta / _duration)
 	if _progress >= 1.0:
 		set_process(false)
 	queue_redraw()

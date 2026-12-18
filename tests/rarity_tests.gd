@@ -33,6 +33,7 @@ func _run() -> void:
 	_test_rewards()
 	_test_modifiers()
 	_test_special_grants()
+	_test_annual_review()
 	await _test_ui()
 	controller.free()
 	print("RARITY TESTS %s (%d failures)" % ["PASS" if failures == 0 else "FAIL", failures])
@@ -229,8 +230,39 @@ func _check_card_colors(control: Control, card: CardDef) -> void:
 			expected = UiTheme.card_type_color(card.card_type)
 		elif label.name == "Amount":
 			expected = ImpactText.GOLD
+		elif label.name == "RuleOverflow":
+			expected = UiTheme.BRASS_INK
 		_expect(label.name != "Rarity", "Card faces must not contain a text rarity label")
 		_expect(label.get_theme_color("font_color") == expected, "Only card names use type colors and costs use gold; other card text stays black: %s" % label.text)
+
+
+func _test_annual_review() -> void:
+	var sim := controller.simulation
+	var ui := FiscalMeeting.new()
+	var history := sim.start_run(&"arcadia")
+	var opening := float(sim.state.indicators.gdp)
+	history.append_array(sim.apply_command(Command.choose_reward([])))
+	var guard := 0
+	while sim.state.turn <= 8 and not (sim.state.turn == 8 and not sim.state.pending_rewards.is_empty() and not sim.state.pending_rewards[0].get("turn_reward", false)):
+		guard += 1
+		if guard > 50:
+			break
+		var cmd := Command.end_turn()
+		if sim.state.pending_event != &"":
+			cmd = Command.resolve_event(0 if sim.event_db[sim.state.pending_event].has_choices() else -1)
+		elif not sim.state.pending_rewards.is_empty():
+			cmd = Command.choose_reward([0])
+		history.append_array(sim.apply_command(cmd))
+	_expect(guard <= 50 and sim.state.turn == 8, "First fiscal review reached")
+	ui.observe(history, sim)
+	var review := ui._review(sim)
+	var chart := review.find_child("AnnualGDP", true, false) as FiscalMeeting.AnnualGDP
+	_expect(chart != null and chart.points.size() == 9 and chart.points[0] == opening and chart.points[-1] == sim.state.indicators.gdp, "Annual chart includes the real opening value and every turn, including the closing value")
+	var close := float(sim.state.indicators.confidence)
+	ui.observe([Event.new(Event.Kind.INDICATOR_CHANGED, {"indicator": &"confidence", "current": close + 5})], sim)
+	_expect(ui._closing_values.get(&"confidence") == close and ui._current_values.confidence == close + 5, "Appointments cannot rewrite the closing report")
+	review.free()
+	ui.free()
 
 
 func _test_ui() -> void:
@@ -246,6 +278,14 @@ func _test_ui() -> void:
 	_expect(segments.size() == 3, "The opening meeting displays all three rarity tiers")
 	for i in mini(3, segments.size()):
 		_expect(segments[i].size_flags_stretch_ratio == [5, 2, 1][i] and segments[i].color == UiTheme.rarity_color(CardDef.REWARD_RARITIES[i]), "Rarity strip widths and colors match the roll weights")
+		_expect(segments[i].get_child(0).text == str([5, 2, 1][i]), "Weights remain readable without hovering")
+	var grid: GridContainer = ui._meeting_page.content.get_node("Agenda")
+	_expect(grid.columns == 2 and grid.get_child_count() == controller.simulation.state.pending_rewards.size(), "Two-column agenda reflects all remaining offers")
+	for i in grid.get_child_count():
+		var thumbnails := grid.get_child(i).find_children("*", "TextureRect", true, false)
+		_expect(thumbnails.size() == controller.simulation.state.pending_rewards[i].options.size(), "Each candidate has one preview image")
+		for image in thumbnails:
+			_expect(image.texture != null and image.mouse_filter == Control.MOUSE_FILTER_IGNORE, "A thumbnail is loaded and cannot intercept reward selection")
 	ui._reward_group_index = 0
 	ui._overlay_signature = GameUI.UNSET_SIGNATURE
 	ui._render_overlay()

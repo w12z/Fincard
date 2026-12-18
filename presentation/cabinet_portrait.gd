@@ -37,8 +37,14 @@ func setup(cabinet: CabinetDef, labels: Dictionary) -> void:
 	pivot_offset = Vector2(27, 27)
 	var tilt := -0.032 if (abs(hash(String(cabinet.id))) % 2 == 0) else 0.028
 	rotation = tilt
-	mouse_entered.connect(func() -> void: create_tween().tween_property(self, "rotation", 0.0, 0.14))
-	mouse_exited.connect(func() -> void: create_tween().tween_property(self, "rotation", tilt, 0.14))
+	mouse_entered.connect(func() -> void:
+		if not UiTheme.reduced_motion:
+			create_tween().tween_property(self, "rotation", 0.0, 0.14)
+	)
+	mouse_exited.connect(func() -> void:
+		if not UiTheme.reduced_motion:
+			create_tween().tween_property(self, "rotation", tilt, 0.14)
+	)
 	_base_tip = cabinet.display_name + " · " + cabinet.specialty + "\n" + cabinet.rule_text
 	tooltip_text = _base_tip
 	portrait = TextureRect.new()
@@ -107,7 +113,7 @@ func show_contribution(stats: Dictionary, pulse: bool) -> void:
 		_counter.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 		_counter.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_counter.text = str(count)
-	if pulse:
+	if pulse and not UiTheme.reduced_motion:
 		if _flash and _flash.is_valid():
 			_flash.kill()
 		_flash = create_tween().set_parallel()

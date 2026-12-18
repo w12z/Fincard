@@ -2,11 +2,17 @@ extends Control
 
 var controller: GameController
 var _screen: Control
+var _outgoing: Control
+var _fade: Tween
 var _sound_controls: HBoxContainer
 var _base_canvas: Vector2i
 
 
 func _ready() -> void:
+	if get_tree().current_scene == self:
+		var settings := ConfigFile.new()
+		if settings.load(GameUI.PACE_PATH) == OK:
+			UiTheme.reduced_motion = int(settings.get_value("playback", "mode", 0)) == 4
 	_base_canvas = get_window().content_scale_size
 	get_window().size_changed.connect(_fit_table)
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -102,16 +108,42 @@ func _enter_game(scenario_id: StringName, resuming: bool = false) -> void:
 
 
 func _swap(screen: Control) -> void:
+	# Only the new screen receives input. Rapid back-and-forth navigation
+	# must never leave an old profile in front of the current one.
+	if _fade != null and _fade.is_valid():
+		_fade.kill()
+	_release_outgoing()
+	var transition := _screen != null and not UiTheme.reduced_motion
 	if _screen != null:
-		remove_child(_screen)
-		_screen.queue_free()
+		_outgoing = _screen
+		if transition and not _screen is GameUI:
+			_outgoing.process_mode = Node.PROCESS_MODE_DISABLED
+			_outgoing.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_DISABLED
+			_outgoing.focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
+		else:
+			# Stop gameplay animations and pending presentation callbacks now.
+			_release_outgoing()
 	_screen = screen
 	_fit_table()
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(screen)
+	if transition:
+		screen.modulate.a = 0.0
+		_fade = create_tween().set_parallel(true)
+		if _outgoing != null:
+			_fade.tween_property(_outgoing, "modulate:a", 0.0, 0.14).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_fade.tween_property(screen, "modulate:a", 1.0, 0.23).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		_fade.chain().tween_callback(_release_outgoing)
 	if is_instance_valid(_sound_controls):
 		_sound_controls.visible = not screen is GameUI
 		move_child(_sound_controls, get_child_count() - 1)
+
+
+func _release_outgoing() -> void:
+	if _outgoing != null:
+		remove_child(_outgoing)
+		_outgoing.queue_free()
+		_outgoing = null
 
 
 func _fit_table() -> void:

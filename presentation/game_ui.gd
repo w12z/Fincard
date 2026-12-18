@@ -176,6 +176,7 @@ var _cabinets_box: HBoxContainer
 var _cabinet_bar: PanelContainer
 var _aids_box: HBoxContainer
 var _aids_title: Label
+var _desk_inset: MarginContainer
 var _hand_box: Control
 var _hand_scroll: ScrollContainer
 var _draw_pile: CardPileView
@@ -238,6 +239,7 @@ var _flight_generation: int = 0
 var _automatic_flights: Array[Dictionary] = []
 
 var _log_lines: Array[String] = []
+var _number_choices: Array[Button] = []
 var _reward_group_index: int = -1
 
 var _year_label: Label
@@ -259,6 +261,9 @@ var _hover_immediate: GameState = null
 var _formula_details: VBoxContainer
 var _indicator_rows: Array[Dictionary] = []
 var _log_rendered_lines: int = 0
+var _log_first := 0
+var _turn_start_line := 0
+var _turn_filter: CheckBox
 var _chronicle: RichTextLabel
 var _chronicle_size := -1
 var _built: bool = false
@@ -305,6 +310,8 @@ func setup(p_controller: GameController, scenario_id: StringName, resuming: bool
 	controller = p_controller
 	_log_lines.clear()
 	_log_rendered_lines = 0
+	_log_first = 0
+	_turn_start_line = 0
 	_reward_group_index = -1
 	_effect_icons = null
 	_indicator_rows.clear()
@@ -325,6 +332,7 @@ func setup(p_controller: GameController, scenario_id: StringName, resuming: bool
 
 func _restore_presentation() -> void:
 	_state = controller.simulation.state
+	_meeting_page.observe(controller.replayed_events, controller.simulation)
 	for event: Event in controller.replayed_events:
 		if event.kind == Event.Kind.TURN_ENDED:
 			_cleared_turn = event.params.turn
@@ -332,9 +340,7 @@ func _restore_presentation() -> void:
 			_manual_play_orders.clear()
 		elif event.kind == Event.Kind.CARD_PLAYED and not event.params.get("automatic", false):
 			_manual_play_orders.append(int(event.params.play_order))
-		var line := _describe(event)
-		if line != "":
-			_append_log_line(line)
+	_log_events(controller.replayed_events)
 	controller.replayed_events.clear()
 	for member in _state.cabinets:
 		_announced_cabinets[member.id] = true
@@ -492,6 +498,7 @@ func _build() -> void:
 	)
 	var hand_section := _make_section(center, "桌上提案", false, 0, true)
 	var desk := _office_panel(hand_section, false)
+	_desk_inset = desk
 	var hand_lane := HBoxContainer.new()
 	hand_lane.add_theme_constant_override("separation", 6)
 	desk.add_child(hand_lane)
@@ -532,6 +539,7 @@ func _build() -> void:
 	_build_pace_control(footer)
 	_sidebar_button = Button.new()
 	_sidebar_button.text = "显示日志"
+	_sidebar_button.tooltip_text = "展开或收起日志  [L]"
 	_sidebar_button.toggle_mode = true
 	_sidebar_button.button_pressed = false
 	_sidebar_button.toggled.connect(_toggle_sidebar)
@@ -539,6 +547,7 @@ func _build() -> void:
 	_end_turn_button = Button.new()
 	_end_turn_button.text = "结束本回合"
 	_end_turn_button.custom_minimum_size = Vector2(170, 46)
+	_end_turn_button.tooltip_text = "结束本回合  [E]"
 	_end_turn_button.theme_type_variation = "PrimaryButton"
 	_end_turn_button.material = UiTheme.button_sheen_material()
 	_end_turn_button.pressed.connect(func() -> void: _dispatch(Command.end_turn()))
@@ -556,9 +565,16 @@ func _build() -> void:
 	log_panel.add_theme_stylebox_override("panel", log_style)
 	var log_section: VBoxContainer = log_parts["content"]
 	log_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_turn_filter = CheckBox.new()
+	_turn_filter.name = "CurrentTurnOnly"
+	_turn_filter.text = "只看本回合"
+	_turn_filter.add_theme_font_size_override("font_size", 15)
+	_turn_filter.toggled.connect(func(_on: bool) -> void: _sync_log())
+	log_section.add_child(_turn_filter)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
-	ImpactText.configure(_log)
+	ImpactText.configure(_log, 15)
+	_log.add_theme_constant_override("line_separation", 4)
 	_log.scroll_following = true
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_log.custom_minimum_size = Vector2(240, 0)
@@ -578,6 +594,7 @@ func _build() -> void:
 	history.toggle_mode = true
 	history.toggled.connect(func(pressed: bool) -> void:
 		_log.visible = not pressed
+		_turn_filter.visible = not pressed
 		_chronicle.visible = pressed
 		history.text = "事件日志" if pressed else "执政纪要"
 		log_parts["title"].text = "执政纪要" if pressed else "事件日志"
@@ -620,12 +637,12 @@ func _build() -> void:
 func _build_pace_control(footer: HBoxContainer) -> void:
 	var pace := OptionButton.new()
 	pace.name = "Pace"
-	pace.tooltip_text = "快速出牌省去飞牌和抽牌等待，快速结算直接进入下一步。所有选择仍由你决定。"
-	for caption in ["标准速度", "快速出牌", "快速结算", "全部加速"]:
+	pace.tooltip_text = "减少动效会关闭飞牌、结算动画和背景运动。\n快捷键  E 结束回合 · L 日志 · 1–9 出牌或选牌"
+	for caption in ["标准速度", "快速出牌", "快速结算", "全部加速", "减少动效"]:
 		pace.add_item(caption)
 	var settings := ConfigFile.new()
 	if remember_pace and settings.load(PACE_PATH) == OK:
-		pace.select(clampi(int(settings.get_value("playback", "mode", 0)), 0, 3))
+		pace.select(clampi(int(settings.get_value("playback", "mode", 0)), 0, 4))
 	_set_pace(pace.selected)
 	pace.item_selected.connect(func(index: int) -> void:
 		_set_pace(index)
@@ -637,8 +654,9 @@ func _build_pace_control(footer: HBoxContainer) -> void:
 
 
 func _set_pace(mode: int) -> void:
-	_fast_play = (mode & 1) != 0
-	_fast_settlement = (mode & 2) != 0
+	UiTheme.reduced_motion = mode == 4
+	_fast_play = UiTheme.reduced_motion or (mode & 1) != 0
+	_fast_settlement = UiTheme.reduced_motion or (mode & 2) != 0
 
 
 func _build_header_contents() -> void:
@@ -675,7 +693,7 @@ func _build_header_contents() -> void:
 	_inflation_gauge = inflation["gauge"]
 	_header.add_child(_inflation_cell)
 	_header.add_child(UiTheme.hairline(true, Color(0.11, 0.14, 0.19, 0.14)))
-	var stability := _ledger_cell("市场信心", Balance.new())
+	var stability := _ledger_cell("信心", Balance.new())
 	_stability_cell = stability["cell"]
 	_stability_value = stability["value"]
 	_stability_gauge = stability["gauge"]
@@ -725,6 +743,11 @@ func _style_balance(display: ResourceAmount) -> void:
 
 func _toggle_sidebar(pressed: bool) -> void:
 	_sidebar.visible = pressed
+	for pile: CardPileView in [_discard_pile, _draw_pile]:
+		pile.set_compact(pressed)
+	for side in ["left", "right"]:
+		_desk_inset.add_theme_constant_override("margin_" + side, 12 if pressed else 26)
+	_layout_hand_fan.call_deferred()
 	_sidebar_button.text = "收起日志" if pressed else "显示日志"
 	if pressed:
 		_sync_log()
@@ -779,7 +802,7 @@ func _build_overlay() -> void:
 	scrim.name = "OverlayScrim"
 	scrim.z_index = MODAL_Z
 	scrim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	scrim.color = Color(0.08, 0.12, 0.18, 0.28)
+	scrim.color = Color(0.08, 0.12, 0.18, 0.45)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	scrim.visible = false
 	_overlay_scrim = scrim
@@ -909,7 +932,7 @@ func _render() -> void:
 		_deck_label.text = deck_text
 	_draw_pile.set_count(_state.deck.size())
 	_discard_pile.set_count(_state.discard.size())
-	_end_turn_button.disabled = _busy() or _flight_active or _state.run_status != GameState.RunStatus.RUNNING
+	_sync_action_button()
 	_render_log()
 	_render_overlay()
 
@@ -958,7 +981,7 @@ func _render_ledger_cells(income: int) -> void:
 	var heat := 0.5 + (inflation - target) / 16.0
 	_inflation_value.add_theme_color_override("font_color", inf_tag["color"])
 	_inflation_gauge.set_value(clampf(heat, 0.0, 1.0), inf_tag["color"])
-	_inflation_cell.tooltip_text = "通货膨胀率：%s%%\n温和区间 %s%% ～ %s%%" % [TextFormatter.fmt(inflation), TextFormatter.fmt(target - 2.0), TextFormatter.fmt(target + 2.0)]
+	_inflation_cell.tooltip_text = "通胀（通货膨胀率） %s%%\n温和区间 %s%% ～ %s%%" % [TextFormatter.fmt(inflation), TextFormatter.fmt(target - 2.0), TextFormatter.fmt(target + 2.0)]
 	var confidence := economy.value(_state, &"confidence")
 	var stab_tag := TextFormatter.status_tag(controller.simulation, &"confidence", confidence)
 	var stability_text := str(stab_tag["text"])
@@ -966,7 +989,7 @@ func _render_ledger_cells(income: int) -> void:
 		_stability_value.text = stability_text
 	_stability_value.add_theme_color_override("font_color", stab_tag["color"])
 	_stability_gauge.set_tilt(clampf((confidence - 50.0) / 50.0, -1.0, 1.0))
-	_stability_cell.tooltip_text = "市场信心 %s" % TextFormatter.fmt(confidence)
+	_stability_cell.tooltip_text = "信心（市场信心） %s" % TextFormatter.fmt(confidence)
 
 
 func _set_resource_amount(display: ResourceAmount, text: String, color: Color) -> void:
@@ -980,7 +1003,7 @@ func _set_resource_amount(display: ResourceAmount, text: String, color: Color) -
 
 ## Resource feedback: a spent or gained amount bumps once, then settles.
 func _pop_amount(display: Control, amount: Label) -> void:
-	if not display.is_inside_tree() or amount.size.x <= 0.0:
+	if UiTheme.reduced_motion or not display.is_inside_tree() or amount.size.x <= 0.0:
 		return
 	var key := display.get_instance_id()
 	var running: Tween = _amount_tweens.get(key)
@@ -1106,8 +1129,15 @@ func _refresh_indicator_row(row: Dictionary, economy: EconomyModel, goals: Dicti
 	if label.text != value_text:
 		label.text = value_text
 	var tag := TextFormatter.status_tag(controller.simulation, id, value)
-	status.text = str(tag["text"])
-	status.add_theme_color_override("font_color", tag["color"])
+	var mark: Dictionary = goals.get(id, {})
+	if not mark.get("goals", []).is_empty():
+		var target: Dictionary = mark.goals[0]
+		var met := bool(mark.met)
+		status.text = "%s %s%s%s" % ["已达" if met else "目标", target.op, TextFormatter.fmt(target.value), EconomyCalculation.suffix(id)]
+		status.add_theme_color_override("font_color", UiTheme.POSITIVE if met else UiTheme.ACCENT_DARK)
+	else:
+		status.text = str(tag["text"])
+		status.add_theme_color_override("font_color", tag["color"])
 	if record_delta:
 		_show_indicator_delta(row, value)
 	var preview := _hover_immediate != null
@@ -1210,15 +1240,18 @@ func _update_goal_bar(row: Dictionary, value: float, marks: Dictionary, forecast
 
 func _goal_tooltip(id: StringName, value: float, mark: Dictionary, forecast: float) -> String:
 	var suffix := EconomyCalculation.suffix(String(id))
-	var lines := PackedStringArray(["%s  %s%s" % [TextFormatter.indicator(_labels(), id), TextFormatter.fmt(value), suffix]])
+	var full := TextFormatter.indicator(_labels(), id)
+	var short := EconomyCalculation.short_name(id, full)
+	var title := short if full == short else "%s（%s）" % [short, full]
+	var lines := PackedStringArray(["%s  %s%s" % [title, TextFormatter.fmt(value), suffix]])
 	if not is_nan(forecast):
 		lines.append("下回合  %s%s" % [TextFormatter.fmt(forecast), suffix])
 	for goal: Dictionary in mark.get("goals", []):
 		var target := float(goal["value"])
 		var gap := absf(target - value)
-		lines.append("目标  %s  %s" % [goal["text"], "已达标" if mark["met"] else "差 %s" % TextFormatter.fmt(gap)])
+		lines.append("目标  %s  %s" % [String(goal["text"]).replace(full, short), "已达标" if mark["met"] else "差 %s" % TextFormatter.fmt(gap)])
 	for loss: Dictionary in mark.get("losses", []):
-		lines.append("危机线  " + str(loss["text"]))
+		lines.append("危机线  " + str(loss["text"]).replace(full, short))
 	return "\n".join(lines)
 
 
@@ -1255,7 +1288,7 @@ func _show_indicator_delta(row: Dictionary, value: float) -> void:
 	var popping: Tween = row["chip_pop"]
 	if popping != null and popping.is_valid():
 		popping.kill()
-	if chip.size.x > 0.0:
+	if chip.size.x > 0.0 and not UiTheme.reduced_motion:
 		chip.pivot_offset = chip.size * 0.5
 		chip.scale = Vector2(1.3, 1.3)
 		var pop := chip.create_tween()
@@ -1277,26 +1310,28 @@ func _render_statuses() -> void:
 	if signature == _status_signature:
 		return
 	_status_signature = signature
+	_retire_effects(entries)
 	_clear(_statuses_box)
 	_effect_icons = null
 	if entries.is_empty():
-		var empty_note := _colored("（无生效效果）", UiTheme.MUTED)
-		empty_note.add_theme_font_size_override("font_size", 12)
+		var empty_note := _colored("打出持续牌后在这里查看", UiTheme.MUTED)
+		empty_note.add_theme_font_size_override("font_size", 14)
 		_statuses_box.add_child(empty_note)
 		return
 	var strip := ScrollContainer.new()
 	strip.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	strip.custom_minimum_size.y = 42
+	strip.custom_minimum_size.y = 43
 	_statuses_box.add_child(strip)
 	_effect_icons = GridContainer.new()
 	_effect_icons.columns = entries.size()
-	_effect_icons.add_theme_constant_override("h_separation", 14)
+	_effect_icons.add_theme_constant_override("h_separation", 8)
 	strip.add_child(_effect_icons)
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
 		var badge := ModifierDisplay.Badge.new()
 		badge.flavor_text = str(entry.get("flavor_text", ""))
-		badge.custom_minimum_size = Vector2(26, 26)
+		var caption := _effect_caption(entry)
+		badge.custom_minimum_size.y = 32
 		badge.text = ""
 		badge.tooltip_text = entry["tooltip"]
 		if entry["recent_change"]:
@@ -1311,17 +1346,55 @@ func _render_statuses() -> void:
 			UiTheme.style_modifier_badge(badge, index)
 		_effect_icons.add_child(badge)
 		var icon := TextureRect.new()
-		icon.texture = ArtAssets.modifier_icon(str(entry["icon"]))
-		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		icon.offset_left = 4
-		icon.offset_top = 4
-		icon.offset_right = -4
-		icon.offset_bottom = -4
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.texture = ArtAssets.modifier_icon(str(entry["icon"]))
+		icon.position = Vector2(5, 6)
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		badge.add_child(icon)
+		icon.size = Vector2(20, 20)
+		badge.add_child(caption)
+		caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		caption.offset_left = 29
+		caption.offset_right = -5
+		badge.custom_minimum_size.x = 36 + caption.get_combined_minimum_size().x
 		_announce_badge(badge, entry)
+
+
+func _effect_caption(entry: Dictionary) -> Label:
+	var names := {"gdp_auto": "潜在增长", "natural_unemployment": "自然失业", "infl_anchor": "通胀回归",
+		"u_revert": "就业恢复", "budget_retention": "结转", "annual_income": "年收入", "political_capital_gain": "政治点"}
+	var title := str(names.get(entry.icon, String(entry.name).left(5)))
+	var counter := str(entry.get("value_text", entry.counter))
+	if counter.length() > 6 or counter == "1层":
+		counter = ""
+	var caption := _colored((title + " " + counter).strip_edges(), UiTheme.INK, 14)
+	caption.name = "EffectCaption"
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return caption
+
+
+func _retire_effects(entries: Array[Dictionary]) -> void:
+	if UiTheme.reduced_motion or not is_instance_valid(_effect_icons) or not _effect_icons.is_visible_in_tree():
+		return
+	var kept := {}
+	for entry in entries:
+		kept[entry.key] = true
+	var visible_area := (_effect_icons.get_parent() as Control).get_global_rect()
+	for badge: Control in _effect_icons.get_children():
+		if kept.has(badge.get_meta("effect_key")) or not visible_area.encloses(badge.get_global_rect()):
+			continue
+		var origin := badge.global_position
+		badge.reparent(_flight_layer)
+		badge.global_position = origin
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.focus_mode = Control.FOCUS_NONE
+		badge.pivot_offset = badge.size * 0.5
+		var tween := badge.create_tween().set_parallel()
+		tween.tween_property(badge, "scale", Vector2(0.78, 0.78), 0.22)
+		tween.tween_property(badge, "modulate:a", 0.0, 0.22)
+		tween.chain().tween_callback(badge.queue_free)
 
 
 ## Buff gain feedback: a newly gained or refreshed effect pops in once.
@@ -1336,7 +1409,7 @@ func _announce_badge(badge: Control, entry: Dictionary) -> void:
 
 
 func _pop_control(control: Control, from_scale: float, seconds: float) -> void:
-	if not control.is_inside_tree():
+	if UiTheme.reduced_motion or not control.is_inside_tree():
 		return
 	var basis := control.size if control.size.x > 0.0 else control.custom_minimum_size
 	if basis.x <= 0.0:
@@ -1387,16 +1460,23 @@ func _render_cabinets() -> void:
 	_cabinet_signature = signature
 	_clear(_cabinets_box)
 	if _state.cabinets.is_empty():
-		var empty_cab := _colored("（空缺）", UiTheme.MUTED)
-		empty_cab.add_theme_font_size_override("font_size", 12)
+		var empty_cab := _colored("在财年会议任命阁员", UiTheme.MUTED)
+		empty_cab.add_theme_font_size_override("font_size", 14)
 		_cabinets_box.add_child(empty_cab)
 		_set_cabinet_size(Vector2(210.0, 26.0))
 		return
-	_set_cabinet_size(Vector2(clampf(float(_state.cabinets.size()) * 62.0 + 12.0, 210.0, 560.0), 60.0))
+	_set_cabinet_size(Vector2(clampf(float(_state.cabinets.size()) * 62.0 + 12.0, 210.0, 560.0), 78.0))
 	for cabinet in _state.cabinets:
 		var badge := CabinetPortrait.new()
 		badge.setup(cabinet, _labels())
 		_cabinets_box.add_child(badge)
+		badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var caption := _colored(cabinet.display_name.left(4), UiTheme.INK, 14)
+		caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		caption.position = Vector2(-3, 55)
+		caption.size = Vector2(60, 19)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		badge.add_child(caption)
 		badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		badge.pressed.connect(_open_ledger.bind(cabinet.id))
 		_update_contribution(badge)
@@ -1425,8 +1505,8 @@ func _render_aids() -> void:
 	_clear(_aids_box)
 	var aid_scroll := _aids_box.get_parent() as Control
 	if _state.aids.is_empty():
-		var empty_aid := _colored("（无）", UiTheme.MUTED)
-		empty_aid.add_theme_font_size_override("font_size", 12)
+		var empty_aid := _colored("领取援助后在此使用", UiTheme.MUTED)
+		empty_aid.add_theme_font_size_override("font_size", 14)
 		_aids_box.add_child(empty_aid)
 		if aid_scroll != null:
 			aid_scroll.custom_minimum_size = Vector2(190.0, 26.0)
@@ -1436,7 +1516,7 @@ func _render_aids() -> void:
 	for entry in _state.aids:
 		var definition: AidDef = entry["def"]
 		var use := ImpactButton.new()
-		use.text = definition.display_name
+		use.text = definition.display_name + (" ×%d" % int(entry.uses) if int(entry.uses) > 1 else "")
 		use.prose = definition.description
 		use.custom_minimum_size = Vector2(110, 64)
 		use.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1488,17 +1568,18 @@ func _render_hand() -> void:
 		button.preview_political = political_text
 		for id in costs["sources"]:
 			button.tooltip_text += "\n★ " + controller.statuses[id].display_name + "减免"
-		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
+		button.custom_minimum_size = Vector2(CardFace.HAND_MIN_WIDTH, CardFace.HEIGHT)
 		button.disabled = _hand_card_disabled(costs)
 		CardFace.style(button, card.rarity, not button.disabled)
 		button.pressed.connect(func() -> void: _play_card_from_hand(card_id, button))
 		button.mouse_entered.connect(func() -> void: _preview_card(card, not button.disabled))
 		button.mouse_exited.connect(_clear_preview)
 		_hand_box.add_child(button)
-		var margin := CardFace.fill(button, card, _labels(), str(costs["budget"]), str(costs["political"]))
+		var margin := CardFace.fill(button, card, _labels(), str(costs["budget"]), str(costs["political"]), {"hand": true})
 		margin.get_node("ContentMargin").modulate.a = 0.78 if button.disabled else 1.0
 		button.enable_lift(margin)
 		button.minimum_size_changed.connect(_layout_hand_height)
+		button.minimum_size_changed.connect(_layout_hand_fan, CONNECT_DEFERRED)
 	_layout_hand_height()
 	_layout_hand_fan()
 
@@ -1515,30 +1596,29 @@ func _layout_hand_fan() -> void:
 	if count == 0:
 		_hand_box.custom_minimum_size = Vector2.ZERO
 		return
-	var card_width := CardFace.WIDTH
-	for card in cards:
-		card.size = card.get_combined_minimum_size()
-		card_width = maxf(card_width, card.size.x)
-	# Use the actual viewport, since the box can still be as wide as the
-	# previous fan when the log opens. Its two inner margins are 12px each.
-	var width := _hand_scroll.size.x - 24.0
+	# Reserve the real viewport width. When the fifth proposal just fits,
+	# straighten the row. Extra proposals scroll rather than hiding their text.
+	var width := floorf(_hand_scroll.size.x - 24)
 	if _hand_scroll.get_v_scroll_bar().visible:
 		width -= _hand_scroll.get_v_scroll_bar().size.x
-	var available := maxf(width, card_width + 40.0)
-	var step := clampf((available - card_width) / maxf(1, count - 1), 116.0, card_width + 16.0)
-	var total := floorf(card_width + step * (count - 1))
+	var minimum := CardFace.HAND_MIN_WIDTH
+	for card in cards:
+		minimum = maxf(minimum, card.get_combined_minimum_size().x)
+	var gap := 12.0 if width >= count * (CardFace.WIDTH + 12) else 6.0
+	var card_width := maxf(minimum, minf(CardFace.WIDTH, floorf((width - gap * (count - 1)) / count)))
+	var total := card_width * count + gap * (count - 1)
 	_hand_box.custom_minimum_size.x = total
-	var start := maxf(0.0, (available - total) * 0.5)
+	var start := maxf(0.0, (width - total) * 0.5)
 	var middle := (count - 1) * 0.5
 	for index in count:
+		var card := cards[index]
+		card.size = Vector2(card_width, card.get_combined_minimum_size().y)
 		var t := (index - middle) / maxf(middle, 1.0)
-		var jitter := sin(float(index) * 2.1 + 0.6) * 0.008
-		var angle := deg_to_rad(t * 2.0) + jitter
-		var offset := absf(t)
-		var lift_room := maxf(0.0, _hand_scroll.size.y - cards[index].size.y - 28.0)
-		var arc := minf(lift_room, 9.0 * offset * offset + float(index % 2) * 2.0)
-		cards[index].position = Vector2(start + index * step, arc).round()
-		cards[index].set_rest_pose(angle, index + 1)
+		var angle := deg_to_rad(t * 1.4) if gap >= 12 else 0.0
+		var lift_room := maxf(0.0, _hand_scroll.size.y - card.size.y - 28.0)
+		var arc := minf(lift_room, 8.0 * t * t)
+		card.position = Vector2(start + index * (card_width + gap), arc).round()
+		card.set_rest_pose(angle, index + 1)
 
 
 ## Hovering a card highlights targets and previews its live effect on indicators.
@@ -1647,35 +1727,45 @@ func _sync_chronicle() -> void:
 func _sync_log() -> void:
 	if _log == null:
 		return
-	if _log_rendered_lines > _log_lines.size():
-		# A defensive reset for any caller that clears the backing array directly.
+	var first := _turn_start_line if _turn_filter.button_pressed else 0
+	if first != _log_first or _log_rendered_lines > _log_lines.size():
 		_log.clear()
-		_log_rendered_lines = 0
+		_log_first = first
+		_log_rendered_lines = first
 	var appended := false
 	while _log_rendered_lines < _log_lines.size():
-		if _log_rendered_lines > 0:
+		if _log_rendered_lines > _log_first:
 			_log.append_text("\n")
-		_log.append_text(ImpactText.highlight_bbcode(_log_lines[_log_rendered_lines]))
+		var line := _log_lines[_log_rendered_lines]
+		if line.begins_with("━━"):
+			_log.append_text("[color=#%s]%s[/color]" % [UiTheme.ACCENT_DARK.to_html(false), line])
+		else:
+			_log.append_text(ImpactText.highlight_bbcode(line.replace("个百分点", "点"), true))
 		_log_rendered_lines += 1
 		appended = true
 	if appended and _log.is_visible_in_tree():
-		_log.scroll_to_line(_log_rendered_lines - 1)
+		_log.scroll_to_line(maxi(0, _log.get_line_count() - 1))
 
 
-func _append_log_line(line: String) -> void:
-	_sync_log()
+func _append_log_line(line: String, starts_turn: bool = false) -> void:
+	if starts_turn:
+		_turn_start_line = _log_lines.size()
 	_log_lines.append(line)
 	if _log_lines.size() > LOG_LIMIT:
 		_log_lines.remove_at(0)
-		if _log != null and _log_rendered_lines > 0:
+		_turn_start_line = maxi(0, _turn_start_line - 1)
+		if _log_first == 0 and _log_rendered_lines > 0:
 			_log.remove_paragraph(0)
-			_log_rendered_lines -= 1
+		_log_first = maxi(0, _log_first - 1)
+		_log_rendered_lines = maxi(0, _log_rendered_lines - 1)
 	_sync_log()
 
 
 func _clear_log() -> void:
 	_log_lines.clear()
 	_log_rendered_lines = 0
+	_log_first = 0
+	_turn_start_line = 0
 	if _log != null:
 		_log.clear()
 
@@ -1683,7 +1773,7 @@ func _clear_log() -> void:
 func _scroll_log_to_end() -> void:
 	if _log == null or _log_rendered_lines == 0:
 		return
-	_log.scroll_to_line(_log_rendered_lines - 1)
+	_log.scroll_to_line(maxi(0, _log.get_line_count() - 1))
 
 
 func _render_forecast() -> void:
@@ -1810,6 +1900,7 @@ func _render_overlay() -> void:
 	if signature == _overlay_signature:
 		return
 	_overlay_signature = signature
+	_number_choices.clear()
 	_overlay_scroll.scroll_vertical = 0
 	_fit_overlay()
 	_clear(_overlay_box)
@@ -1882,14 +1973,29 @@ func _show_hand_choice(retain: bool, discard_draw: bool = false) -> void:
 	if discard_draw:
 		var request: Dictionary = _state.flags["pending_discard_draw"][0]
 		title = "弃掉一张手牌，再抽%d张牌" % int(request.get("draw_count", 2))
-	_overlay_box.add_child(_label(title))
+	_overlay_box.add_child(_label(title + "  ·  数字键按顺序选牌"))
+	var grid := GridContainer.new()
+	grid.name = "HandChoices"
+	grid.columns = mini(3, maxi(1, _state.hand.size()))
+	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 12)
+	_overlay_box.add_child(grid)
 	for index in _state.hand.size():
 		var card: CardDef = controller.cards.get(_state.hand[index])
 		if card == null:
 			continue
-		var button := ImpactButton.new()
-		button.text = card.display_name
+		var button := CardButton.new()
+		button.preview_card = card
+		button.preview_labels = _labels()
+		button.preview_enabled = false
+		button.custom_minimum_size = Vector2(CardFace.WIDTH, CardFace.HEIGHT)
 		button.tooltip_text = TextFormatter.effects_text(_labels(), card.effects, card.card_type)
+		button.accessibility_name = "%d  %s" % [index + 1, card.display_name]
+		CardFace.style(button, card.rarity)
+		grid.add_child(button)
+		CardFace.fill(button, card, _labels(), str(card.cost), str(card.political_cost))
+		_number_choices.append(button)
 		var hand_index := index
 		button.pressed.connect(func() -> void:
 			if discard_draw:
@@ -1897,7 +2003,6 @@ func _show_hand_choice(retain: bool, discard_draw: bool = false) -> void:
 			else:
 				_dispatch(Command.choose_retained_card(hand_index) if retain else Command.choose_review_card(hand_index))
 		)
-		_overlay_box.add_child(button)
 	if discard_draw:
 		_overlay_root.visible = true
 		return
@@ -1949,7 +2054,7 @@ func _choice_rules(choice: EventChoice) -> String:
 	if not choice.card_reward.is_empty():
 		var destination := "手牌" if choice.card_reward.get("destination", "hand") == "hand" else "牌库"
 		parts.append("自选 1 张 → " + destination)
-	return "  ·  ".join(parts)
+	return TextFormatter.compact_indicators("  ·  ".join(parts), _labels())
 
 
 func _show_event() -> void:
@@ -1963,7 +2068,20 @@ func _show_event() -> void:
 	var byline := HBoxContainer.new()
 	byline.add_theme_constant_override("separation", 16)
 	_overlay_box.add_child(byline)
-	byline.add_child(_ink_stamp("机密"))
+	var review_turn := _state.flags.has("review_gdp") and _state.turn == int(controller.simulation._scenario.goal.review.get("turn", -1))
+	var crisis := _state.pending_event in [&"arcadia_ev_black_thursday", &"arcadia_ev_bank_panic", &"arcadia_ev_credit_freeze"]
+	var seal := _ink_stamp("评审" if review_turn else ("急件" if crisis else "机密"))
+	byline.add_child(seal)
+	if (review_turn or crisis) and not UiTheme.reduced_motion and not _fast_play:
+		# Emphasize the seal independently. Choices remain available immediately.
+		var stamp := seal.get_child(0) as Control
+		stamp.pivot_offset = Vector2(32, 14)
+		stamp.scale = Vector2(1.6, 1.6)
+		stamp.modulate.a = 0.0
+		var emphasis := stamp.create_tween()
+		emphasis.tween_interval(0.12)
+		emphasis.tween_property(stamp, "modulate:a", 1.0, 0.14)
+		emphasis.parallel().tween_property(stamp, "scale", Vector2.ONE, 0.44).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var header := Label.new()
 	header.text = "财政与内务部 · 第 %d 财年 · 总第 %d 回合" % [_state.year, _state.turn]
 	header.add_theme_font_size_override("font_size", 15)
@@ -2052,34 +2170,14 @@ func _show_rewards() -> void:
 	if _reward_group_index >= 0:
 		_show_reward_options(_reward_group_index)
 		return
-	var box := _reward_container()
-	box.add_child(FiscalMeeting.rarity_strip(controller.simulation))
-	var card_number := 0
-	for group_index in range(_state.pending_rewards.size()):
-		var group: Dictionary = _state.pending_rewards[group_index]
-		var button := Button.new()
-		match int(group.get("type", -1)):
-			Reward.Type.CARD:
-				card_number += 1
-				button.text = "领取卡牌奖励 %d" % card_number
-			Reward.Type.AID:
-				button.text = "领取援助奖励"
-			_:
-				button.text = "任命内阁"
-		button.custom_minimum_size.y = 44
-		var index := group_index
-		button.pressed.connect(func() -> void:
-			_reward_group_index = index
-			_overlay_signature = UNSET_SIGNATURE
-			_render_overlay()
-		)
-		box.add_child(button)
-	var next := Button.new()
-	next.text = "继续"
-	next.theme_type_variation = "PrimaryButton"
-	next.pressed.connect(_continue_meeting)
-	box.add_child(next)
+	_meeting_page.show_agenda(controller, _open_meeting_group, _continue_meeting)
 	_overlay_root.visible = not _is_annual_meeting()
+
+
+func _open_meeting_group(index: int) -> void:
+	_reward_group_index = index
+	_overlay_signature = UNSET_SIGNATURE
+	_render_overlay()
 
 
 func _continue_meeting() -> void:
@@ -2177,6 +2275,7 @@ func _show_reward_options(group_index: int) -> void:
 			var appoint := ImpactButton.new()
 			appoint.text = "任命" + cabinet.display_name
 			appoint.tooltip_text = cabinet.rule_text
+			_number_choices.append(appoint)
 			appoint.pressed.connect(func() -> void: _claim_reward(group_index, pick, token))
 			column.add_child(appoint)
 			continue
@@ -2196,6 +2295,7 @@ func _show_reward_options(group_index: int) -> void:
 		button.enable_lift(face)
 		const REWARD_ANGLES := [-0.022, 0.008, 0.024]
 		button.set_rest_pose(REWARD_ANGLES[option_index % REWARD_ANGLES.size()], option_index + 1)
+		_number_choices.append(button)
 		button.pressed.connect(func() -> void: _claim_reward(group_index, pick, token))
 	if not group.has("event") and not group.get("turn_reward", false):
 		var back := Button.new()
@@ -2279,6 +2379,52 @@ func _show_result() -> void:
 	back.pressed.connect(func() -> void: exit_requested.emit())
 	actions.add_child(back)
 	_overlay_root.visible = true
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo or event.is_command_or_control_pressed() or event.alt_pressed or event.shift_pressed:
+		return
+	if not _built or not is_visible_in_tree() or _state == null or _state.run_status != GameState.RunStatus.RUNNING:
+		return
+	if _cabinet_report.visible or _calculation_map.overlay.visible or _settlement_active or _pile_motion_active or _flight_active:
+		return
+	var index: int = event.keycode - KEY_1
+	if _overlay_root.visible or _meeting_page.visible:
+		if index < 0 or index > 8 or index >= _number_choices.size():
+			return
+		var choice := _number_choices[index]
+		if is_instance_valid(choice) and choice.is_visible_in_tree() and not choice.disabled:
+			get_viewport().set_input_as_handled()
+			choice.pressed.emit()
+		return
+	if _busy():
+		return
+	match event.keycode:
+		KEY_L:
+			_sidebar_button.button_pressed = not _sidebar_button.button_pressed
+		KEY_E:
+			_dispatch(Command.end_turn())
+		_:
+			if index < 0 or index > 8 or index >= _hand_box.get_child_count():
+				return
+			var button := _hand_box.get_child(index) as CardButton
+			if button == null or button.disabled:
+				return
+			_hand_scroll.ensure_control_visible(button)
+			_play_card_from_hand(button.preview_card.id, button)
+	get_viewport().set_input_as_handled()
+
+
+func _sync_action_button() -> void:
+	_end_turn_button.disabled = _busy() or _flight_active or _state.run_status != GameState.RunStatus.RUNNING
+	if _settlement_active:
+		_end_turn_button.text = "结算中…"
+	elif _flight_active:
+		_end_turn_button.text = "签发中…"
+	elif _pile_motion_active:
+		_end_turn_button.text = "整理提案中…"
+	else:
+		_end_turn_button.text = "结束本回合"
 
 
 func _dispatch(command: Command) -> void:
@@ -2380,7 +2526,7 @@ func _prepare_pile_batch(batch: Dictionary) -> void:
 	_pending_pile_batch = batch
 	_pile_motion_active = true
 	_overlay_root.hide()
-	_end_turn_button.disabled = true
+	_sync_action_button()
 	_pile_motion.show()
 	if not _flight_active:
 		_run_pile_batch()
@@ -2476,7 +2622,7 @@ func _animate_turn_settlement(events: Array, before: GameState, context: Diction
 	_effect_feedback.clear()
 	_impact_layer.clear()
 	_overlay_root.hide()
-	_end_turn_button.disabled = true
+	_sync_action_button()
 	_end_turn_button.text = "结算中…"
 	var settled := TurnSettlement.settled_state(before, events, controller.simulation)
 	var changes: Array[Dictionary] = []
@@ -2488,7 +2634,7 @@ func _animate_turn_settlement(events: Array, before: GameState, context: Diction
 			continue
 		changes.append({"id": id, "name": TextFormatter.indicator(_labels(), id), "label": row["label"],
 			"from": old_value, "to": new_value, "color": EconomyForecast.change_color(controller.simulation, id, old_value, new_value)})
-	await _turn_settlement.play(changes, _calculation_map.open_button.get_global_rect())
+	await _turn_settlement.play(changes, _calculation_map.open_button.get_global_rect(), _played_table.get_global_rect(), before, events, controller.simulation)
 	if not is_inside_tree() or epoch != _presentation_generation:
 		return
 	# The settlement just showed these deltas. Only announce subsequent turn-start effects.
@@ -2661,7 +2807,7 @@ func _start_next_automatic_flight() -> void:
 		_begin_card_flight(button, Rect2(_hand_scroll.global_position, Vector2(CardFace.WIDTH, CardFace.HEIGHT)))
 		SfxAudio.play(self, &"card_replay")
 		_flight_active = true
-		_end_turn_button.disabled = true
+		_sync_action_button()
 		_animate_card_flight(card_id, order)
 		return
 	if _pile_motion_active and not _pending_pile_batch.is_empty():
@@ -2784,7 +2930,7 @@ func _on_card_flight_finished() -> void:
 	_flight_card = null
 	_flight_target = null
 	_flight_active = false
-	_end_turn_button.disabled = _busy() or _state.run_status != GameState.RunStatus.RUNNING
+	_sync_action_button()
 	_start_next_automatic_flight()
 
 
@@ -2836,7 +2982,7 @@ func _on_overlay_visibility_changed() -> void:
 	if _overlay_tween != null and _overlay_tween.is_valid():
 		_overlay_tween.kill()
 	_overlay_tween = null
-	if shown and not _overlay_was_visible and _overlay_root.is_inside_tree():
+	if shown and not _overlay_was_visible and _overlay_root.is_inside_tree() and not UiTheme.reduced_motion:
 		_overlay_scrim.modulate.a = 0.0
 		_overlay_scroll.modulate.a = 0.0
 		_overlay_scroll.pivot_offset = _overlay_scroll.size * 0.5
@@ -2847,7 +2993,7 @@ func _on_overlay_visibility_changed() -> void:
 		_overlay_tween.tween_property(_overlay_scrim, "modulate:a", 1.0, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_overlay_tween.tween_property(_overlay_scroll, "modulate:a", 1.0, fade_duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		_overlay_tween.tween_property(_overlay_scroll, "scale", Vector2.ONE, duration).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	elif not shown:
+	elif not shown or UiTheme.reduced_motion:
 		_overlay_scrim.modulate.a = 1.0
 		if is_instance_valid(_overlay_scroll):
 			_overlay_scroll.modulate.a = 1.0
@@ -2894,6 +3040,7 @@ func _recover_stuck_animation() -> void:
 
 
 func _play_events(events: Array, postpone_notifications: bool = false) -> void:
+	_meeting_page.observe(events, controller.simulation)
 	var audible: Array[Event] = []
 	for event: Event in events:
 		if not postpone_notifications or event.kind not in [Event.Kind.EVENT_TRIGGERED, Event.Kind.RUN_WON, Event.Kind.RUN_LOST]:
@@ -2921,9 +3068,25 @@ func _play_events(events: Array, postpone_notifications: bool = false) -> void:
 			_manual_play_orders.clear()
 		elif event.kind == Event.Kind.CARD_PLAYED and not event.params.get("automatic", false):
 			_manual_play_orders.append(int(event.params.get("play_order", 0)))
-		var line := _describe(event)
-		if line != "":
-			_append_log_line(line)
+	_log_events(events)
+
+
+func _log_events(events: Array) -> void:
+	# A turn's resources are granted before TURN_STARTED. Move only the
+	# printed divider, including when rebuilding a save from its event stream.
+	var boundaries := {}
+	for i in events.size():
+		var event: Event = events[i]
+		if event.kind == Event.Kind.TURN_STARTED:
+			boundaries[maxi(0, i - int(event.params.get("opening_events", 0)))] = event
+	for i in events.size():
+		if boundaries.has(i):
+			_append_log_line(_describe(boundaries[i]), true)
+		var event: Event = events[i]
+		if event.kind != Event.Kind.TURN_STARTED:
+			var line := _describe(event)
+			if line != "":
+				_append_log_line(line)
 
 
 func _describe(event: Event) -> String:
@@ -2947,7 +3110,7 @@ func _describe_effect(event: Event) -> String:
 		Event.Kind.YEAR_ENDED:
 			return "[b]—— 第 %d 财年结束 ——[/b]" % int(params.get("year", 0))
 		Event.Kind.TURN_STARTED:
-			return "%s %d" % [name, int(params.get("turn_in_year", 0))]
+			return "━━  第 %d 回合  ━━" % int(params.get("turn", params.get("turn_in_year", 0)))
 		Event.Kind.TURN_ENDED:
 			return name
 		Event.Kind.CARD_PLAYED:
@@ -2962,7 +3125,7 @@ func _describe_effect(event: Event) -> String:
 			var indicator_id := StringName(params.get("indicator", ""))
 			var suffix := EconomyCalculation.suffix(String(indicator_id))
 			return "%s：%s → %s（%s）" % [
-				TextFormatter.indicator(_labels(), indicator_id),
+				EconomyCalculation.short_name(indicator_id, TextFormatter.indicator(_labels(), indicator_id)),
 				TextFormatter.fmt(float(params.get("previous", 0.0))) + suffix,
 				TextFormatter.fmt(float(params.get("current", 0.0))) + suffix,
 				TextFormatter.amount_text(indicator_id, float(params.get("delta", 0.0))),
@@ -2989,7 +3152,7 @@ func _describe_effect(event: Event) -> String:
 			return "%s：%s（来自%s）" % [name, _modifier_event_name(params), exp_source] if exp_source != "" else "%s：%s" % [name, _modifier_event_name(params)]
 		Event.Kind.RESOURCE_CHANGED:
 			return "%s %s" % [
-				TextFormatter.resource(_labels(), StringName(params.get("resource", ""))),
+				{"budget": "预算", "political_capital": "政治点"}.get(params.get("resource", ""), TextFormatter.resource(_labels(), StringName(params.get("resource", "")))),
 				TextFormatter.signed(float(params.get("amount", 0.0))),
 			]
 		Event.Kind.EVENT_TRIGGERED:
@@ -3020,7 +3183,7 @@ func _modifier_event_name(params: Dictionary) -> String:
 	var target := StringName(params.get("target", ""))
 	if scope == Modifier.SCOPE_SPECIAL:
 		return _display_name(controller.statuses, target) if controller.statuses.has(target) else str(params.get("source", "修正"))
-	return TextFormatter.modifier_target(_labels(), scope, target)
+	return EconomyCalculation.short_name(target, TextFormatter.modifier_target(_labels(), scope, target))
 
 
 func _busy() -> bool:
@@ -3036,9 +3199,9 @@ func _turns_per_year() -> int:
 func _indicator_summary() -> String:
 	var parts := PackedStringArray()
 	for id in controller.simulation.economy.indicator_ids:
-		parts.append("%s=%s" % [TextFormatter.indicator(_labels(), id), TextFormatter.fmt(controller.simulation.economy.value(_state, id))])
+		parts.append("%s=%s" % [EconomyCalculation.short_name(id, TextFormatter.indicator(_labels(), id)), TextFormatter.fmt(controller.simulation.economy.value(_state, id))])
 	for id in controller.simulation.economy.derived_ids:
-		parts.append("%s=%s" % [TextFormatter.indicator(_labels(), id), TextFormatter.fmt(controller.simulation.economy.value(_state, id))])
+		parts.append("%s=%s" % [EconomyCalculation.short_name(id, TextFormatter.indicator(_labels(), id)), TextFormatter.fmt(controller.simulation.economy.value(_state, id))])
 	return "，".join(parts)
 
 

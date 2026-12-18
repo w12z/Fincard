@@ -210,7 +210,7 @@ func _test_reward_ui() -> void:
 	var count := sim.state.pending_rewards.size()
 	var deck_count := sim.state.deck.size()
 	var token := str(sim.state.pending_rewards[0]["token"])
-	for child in ui._meeting_page.content.get_children():
+	for child in ui._meeting_page.content.find_children("*", "Button", true, false):
 		if child is Button and child.text.begins_with("领取卡牌奖励"):
 			child.pressed.emit()
 			break
@@ -226,9 +226,9 @@ func _test_reward_ui() -> void:
 	while ui._pile_motion_active:
 		await process_frame
 	for badge: Button in ui._effect_icons.get_children():
-		_expect(badge.text.is_empty() and badge.custom_minimum_size.x <= 36 and not badge.tooltip_text.is_empty(), "Modifier badges are compact icons with hover-only details")
+		_expect(badge.find_child("EffectCaption", true, false) != null and not badge.tooltip_text.is_empty(), "Modifier badges expose a caption and hover details")
 	ui.setup(controller, &"arcadia")
-	for child in ui._meeting_page.content.get_children():
+	for child in ui._meeting_page.content.find_children("*", "Button", true, false):
 		if child is Button and child.text == "领取援助奖励":
 			child.pressed.emit()
 			break

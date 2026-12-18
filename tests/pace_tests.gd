@@ -22,7 +22,7 @@ func _idle(ui: GameUI) -> void:
 
 func _run() -> void:
 	var baseline := ""
-	for mode in [0, 1, 2, 3]:
+	for mode in [0, 1, 2, 3, 4]:
 		var c := GameController.new()
 		c.seed_value = 17
 		root.add_child(c)
@@ -48,7 +48,7 @@ func _run() -> void:
 			await process_frame
 			var card := ui._hand_box.get_child(0) as CardButton
 			ui._play_card_from_hand(card.preview_card.id, card)
-			_check(ui._flight_active == (mode & 1 == 0), "Play speed affects the manual flight only")
+			_check(ui._flight_active == (mode != 4 and mode & 1 == 0), "Play speed affects the manual flight only")
 			await _idle(ui)
 		_check(s.played_cards_this_turn.size() == 4 and ui._played_table._cards.size() == 4, "Three investments and one automatic replay")
 		_check(s.gdp_history.size() == 3 and s.gdp_history.back().source.ends_with("自动"), "Both investment payouts appear in GDP history")
@@ -57,7 +57,7 @@ func _run() -> void:
 		sim.forecast_next_turn()
 		_check(s.gdp_history == before, "Forecast leaves actual history untouched")
 		ui._dispatch(Command.end_turn())
-		_check(ui._settlement_active == (mode & 2 == 0), "Settlement speed independent of play speed")
+		_check(ui._settlement_active == (mode != 4 and mode & 2 == 0), "Settlement speed independent of play speed")
 		await _idle(ui)
 		_check(s.turn == 2 and s.gdp_history.back().source == "回合结算", "Settlement records an actual point")
 		ui._dispatch(Command.end_turn())

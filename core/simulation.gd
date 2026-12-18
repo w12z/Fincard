@@ -202,7 +202,7 @@ func _reset_state() -> void:
 	turns.phase = TurnStateMachine.Phase.TURN_START
 
 
-func _start_turn(year_started: bool = false) -> Array[Event]:
+func _start_turn(year_started: bool = false, year_opening_events: int = 0) -> Array[Event]:
 	var events: Array[Event] = []
 	turns.enter(TurnStateMachine.Phase.TURN_START)
 	state.turn += 1
@@ -228,6 +228,8 @@ func _start_turn(year_started: bool = false) -> Array[Event]:
 		events.append_array(trigger_engine.process(year_events, state, resolver, rng, _iteration_limit()))
 	var turn_events: Array[Event] = []
 	turn_events.append(Event.new(Event.Kind.TURN_STARTED, {
+		# Display the boundary before refills without changing trigger order.
+		"opening_events": year_opening_events + events.size(),
 		"turn": state.turn,
 		"turn_in_year": state.turn_in_year,
 		"year": state.year,
@@ -1156,7 +1158,7 @@ func _finish_year_setup() -> Array[Event]:
 		state.flags.erase("opening_setup")
 		events.append_array(_grant_year_resources())
 		events = trigger_engine.process(events, state, resolver, rng, _iteration_limit())
-		events.append_array(_start_turn(true))
+		events.append_array(_start_turn(true, events.size()))
 		return events
 	events.append_array(_advance_year())
 	return events
@@ -1271,7 +1273,7 @@ func _advance_year() -> Array[Event]:
 	state.year += 1
 	events.append_array(_grant_year_resources())
 	events = trigger_engine.process(events, state, resolver, rng, _iteration_limit())
-	events.append_array(_start_turn(true))
+	events.append_array(_start_turn(true, events.size()))
 	return events
 
 

@@ -47,25 +47,29 @@ static func _tag_regex() -> RegEx:
 	return _tags_regex
 
 
-static func highlight(value: String) -> String:
+static func highlight(value: String, signed_colors: bool = false) -> String:
 	# Strings are ordinary content here, not BBCode. Preserve literal brackets.
 	var result := ""
 	var offset := 0
 	for found in _regex().search_all(value):
 		result += _escape(value.substr(offset, found.get_start() - offset))
-		result += "[color=#%s][b]%s[/b][/color]" % [GOLD.to_html(false), found.get_string()]
+		var token := found.get_string()
+		var color := GOLD
+		if signed_colors and token.left(1) in ["+", "-", "−"]:
+			color = UiTheme.POSITIVE if token.begins_with("+") else UiTheme.NEGATIVE
+		result += "[color=#%s][b]%s[/b][/color]" % [color.to_html(false), token]
 		offset = found.get_end()
 	return result + _escape(value.substr(offset))
 
 
-static func highlight_bbcode(value: String) -> String:
+static func highlight_bbcode(value: String, signed_colors: bool = false) -> String:
 	# Internal log/formula markup: never style digits inside a tag/color code.
 	var result := ""
 	var offset := 0
 	for tag in _tag_regex().search_all(value):
-		result += highlight(value.substr(offset, tag.get_start() - offset)) + tag.get_string()
+		result += highlight(value.substr(offset, tag.get_start() - offset), signed_colors) + tag.get_string()
 		offset = tag.get_end()
-	return result + highlight(value.substr(offset))
+	return result + highlight(value.substr(offset), signed_colors)
 
 
 static func _escape(value: String) -> String:
@@ -125,13 +129,14 @@ func number_bounds(start: int, length: int) -> Rect2:
 	var begin := get_line_range(line).x
 	var prefix := plain_text.substr(begin, start - begin)
 	var size_px := get_theme_font_size("normal_font_size")
+	var number_px := get_theme_font_size("bold_font_size")
 	var normal := get_theme_font("normal_font")
 	var x := 0.0
 	var offset := 0
 	for token in _regex().search_all(prefix):
 		x += normal.get_string_size(prefix.substr(offset, token.get_start() - offset), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-		x += NUMBER_FONT.get_string_size(token.get_string(), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+		x += NUMBER_FONT.get_string_size(token.get_string(), HORIZONTAL_ALIGNMENT_LEFT, -1, number_px).x
 		offset = token.get_end()
 	x += normal.get_string_size(prefix.substr(offset), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
-	var width := NUMBER_FONT.get_string_size(plain_text.substr(start, length), HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	var width := NUMBER_FONT.get_string_size(plain_text.substr(start, length), HORIZONTAL_ALIGNMENT_LEFT, -1, number_px).x
 	return Rect2(Vector2(x, get_line_offset(line)), Vector2(width, get_line_height(line)))

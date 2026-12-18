@@ -116,7 +116,7 @@ func _test_modifier_grid() -> void:
 	var scroll := grid.get_parent() as ScrollContainer
 	_expect(ceili(float(grid.get_child_count()) / grid.columns) <= 3, "Modifier grid never exceeds three rows")
 	for badge in grid.get_children():
-		_expect(badge.size.x <= 26 and badge.size.y <= 26, "Modifier badges are compact 24px icons")
+		_expect(badge.size.y <= 34 and badge.get_child(0).size.x <= 26 and not badge.get_node("EffectCaption").text.is_empty(), "Compact modifier icons have visible names")
 	_expect(scroll.get_h_scroll_bar().visible, "Only excess beyond three rows requires horizontal scrolling")
 	await _capture("fincard-modifier-grid.png")
 	await _prepare()
