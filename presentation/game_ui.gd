@@ -1364,11 +1364,12 @@ func _render_statuses() -> void:
 func _effect_caption(entry: Dictionary) -> Label:
 	var names := {"gdp_auto": "潜在增长", "natural_unemployment": "自然失业", "infl_anchor": "通胀回归",
 		"u_revert": "就业恢复", "budget_retention": "结转", "annual_income": "年收入", "political_capital_gain": "政治点"}
-	var title := str(names.get(entry.icon, String(entry.name).left(5)))
+	# Never cut a status name mid-word. Long names use a smaller face instead.
+	var title := str(names.get(entry.icon, String(entry.name)))
 	var counter := str(entry.get("value_text", entry.counter))
 	if counter.length() > 6 or counter == "1层":
 		counter = ""
-	var caption := _colored((title + " " + counter).strip_edges(), UiTheme.INK, 14)
+	var caption := _colored((title + " " + counter).strip_edges(), UiTheme.INK, 14 if title.length() <= 5 else 13)
 	caption.name = "EffectCaption"
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -1740,7 +1741,7 @@ func _sync_log() -> void:
 		if line.begins_with("━━"):
 			_log.append_text("[color=#%s]%s[/color]" % [UiTheme.ACCENT_DARK.to_html(false), line])
 		else:
-			_log.append_text(ImpactText.highlight_bbcode(line.replace("个百分点", "点"), true))
+			_log.append_text(ImpactText.highlight_bbcode(TextFormatter.compact_units(line), true))
 		_log_rendered_lines += 1
 		appended = true
 	if appended and _log.is_visible_in_tree():
@@ -1879,8 +1880,22 @@ func _reward_container() -> VBoxContainer:
 
 
 func _fit_overlay() -> void:
-	var desired := 810.0 if _state != null and _state.pending_event_choices.size() >= 3 else 650.0
-	_overlay_scroll.custom_minimum_size.y = minf(desired, maxf(1.0, _overlay_root.size.y - 48.0))
+	# Size the dialog to its own content, so a full hand never hides a row.
+	var limit := maxf(1.0, _overlay_root.size.y - 48.0)
+	var needed := _overlay_panel.get_combined_minimum_size().y
+	if _overlay_box.get_child_count() == 0:
+		needed = 810.0 if _state != null and _state.pending_event_choices.size() >= 3 else 650.0
+	_overlay_scroll.custom_minimum_size.y = minf(needed, limit)
+
+
+## Measure the dialog once its new content has been laid out.
+func _refit_overlay() -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().process_frame
+	if not is_inside_tree():
+		return
+	_fit_overlay()
 
 
 func _render_overlay() -> void:
@@ -1903,6 +1918,7 @@ func _render_overlay() -> void:
 	_number_choices.clear()
 	_overlay_scroll.scroll_vertical = 0
 	_fit_overlay()
+	_refit_overlay.call_deferred()
 	_clear(_overlay_box)
 	_clear(_meeting_page.content)
 	if _state.run_status != GameState.RunStatus.RUNNING:
@@ -1976,7 +1992,8 @@ func _show_hand_choice(retain: bool, discard_draw: bool = false) -> void:
 	_overlay_box.add_child(_label(title + "  ·  数字键按顺序选牌"))
 	var grid := GridContainer.new()
 	grid.name = "HandChoices"
-	grid.columns = mini(3, maxi(1, _state.hand.size()))
+	# Keep a full hand within two rows; the dialog itself grows to fit them.
+	grid.columns = clampi(ceili(_state.hand.size() / 2.0), 3, 5)
 	grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 12)
@@ -2054,7 +2071,7 @@ func _choice_rules(choice: EventChoice) -> String:
 	if not choice.card_reward.is_empty():
 		var destination := "手牌" if choice.card_reward.get("destination", "hand") == "hand" else "牌库"
 		parts.append("自选 1 张 → " + destination)
-	return TextFormatter.compact_indicators("  ·  ".join(parts), _labels())
+	return TextFormatter.compact_units(TextFormatter.compact_indicators("  ·  ".join(parts), _labels()))
 
 
 func _show_event() -> void:
@@ -2113,7 +2130,7 @@ func _show_event() -> void:
 	if _state.pending_event_choices.is_empty():
 		if definition != null and not definition.effects.is_empty():
 			_overlay_box.add_child(_colored("影响", UiTheme.CRIMSON))
-			_overlay_box.add_child(_wrapped(TextFormatter.effects_text(_labels(), controller.simulation.event_effects(definition.effects)), UiTheme.TEXT, 460.0))
+			_overlay_box.add_child(_wrapped(TextFormatter.compact_units(TextFormatter.effects_text(_labels(), controller.simulation.event_effects(definition.effects))), UiTheme.TEXT, 460.0))
 		var cont := Button.new()
 		cont.text = "继续"
 		cont.theme_type_variation = "EventChoice"
@@ -2228,7 +2245,8 @@ func _show_reward_options(group_index: int) -> void:
 	var group: Dictionary = _state.pending_rewards[group_index]
 	var token := str(group.get("token", ""))
 	var box := _reward_container()
-	box.add_child(_label(str(group.get("title", TYPE_LABELS.get(group.get("type"), "奖励")))))
+	var title := _label(str(group.get("title", TYPE_LABELS.get(group.get("type"), "奖励"))))
+	box.add_child(title)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 18)
@@ -2297,6 +2315,9 @@ func _show_reward_options(group_index: int) -> void:
 		button.set_rest_pose(REWARD_ANGLES[option_index % REWARD_ANGLES.size()], option_index + 1)
 		_number_choices.append(button)
 		button.pressed.connect(func() -> void: _claim_reward(group_index, pick, token))
+	# The same shortcut as the hand choice, so say so when it can be used.
+	if _number_choices.size() >= 2:
+		title.text += "  ·  数字键按顺序选牌"
 	if not group.has("event") and not group.get("turn_reward", false):
 		var back := Button.new()
 		back.text = "返回"
@@ -2634,7 +2655,9 @@ func _animate_turn_settlement(events: Array, before: GameState, context: Diction
 			continue
 		changes.append({"id": id, "name": TextFormatter.indicator(_labels(), id), "label": row["label"],
 			"from": old_value, "to": new_value, "color": EconomyForecast.change_color(controller.simulation, id, old_value, new_value)})
-	await _turn_settlement.play(changes, _calculation_map.open_button.get_global_rect(), _played_table.get_global_rect(), before, events, controller.simulation)
+	# The receipt belongs to the visible part of a scrolling board, not to its full extent.
+	var board_view := (_played_table.get_parent() as Control).get_global_rect()
+	await _turn_settlement.play(changes, _calculation_map.open_button.get_global_rect(), board_view, before, events, controller.simulation)
 	if not is_inside_tree() or epoch != _presentation_generation:
 		return
 	# The settlement just showed these deltas. Only announce subsequent turn-start effects.

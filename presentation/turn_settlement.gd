@@ -143,9 +143,9 @@ func _show_receipt(changes: Array[Dictionary], board: Rect2, before: GameState, 
 	var sources := _main_sources(before, events, sim)
 	var panel := PanelContainer.new()
 	panel.name = "SettlementReceipt"
-	panel.add_theme_stylebox_override("panel", UiTheme.asymmetric_panel_style(UiTheme.BONE, UiTheme.BRASS, 1, 16, 8))
+	panel.add_theme_stylebox_override("panel", UiTheme.asymmetric_panel_style(UiTheme.BONE, UiTheme.BRASS, 1, 12, 8))
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 9)
+	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
 	var title := HBoxContainer.new()
 	column.add_child(title)
@@ -177,8 +177,9 @@ func _show_receipt(changes: Array[Dictionary], board: Rect2, before: GameState, 
 		row.add_child(FiscalMeeting._label("主要指标持平", 17, UiTheme.MUTED))
 	UiTheme.ignore_mouse(panel)
 	add_child(panel)
-	panel.size = Vector2(minf(board.size.x - 24, 810), 0)
-	panel.global_position = (board.get_center() - panel.size * 0.5).round()
+	# Dock to the top of the board so the printed rules stay readable underneath.
+	panel.size = Vector2(minf(board.size.x - 24, 640), 0)
+	panel.global_position = Vector2(roundf(board.get_center().x - panel.size.x * 0.5), board.position.y + 4).round()
 	if not UiTheme.reduced_motion:
 		panel.modulate.a = 0
 		_receipt_tween = panel.create_tween()

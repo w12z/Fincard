@@ -23,6 +23,11 @@ static func compact_indicators(text: String, labels: Dictionary) -> String:
 	return text
 
 
+## Generated rules in the game UI share one unit word with the log and the receipt.
+static func compact_units(text: String) -> String:
+	return text.replace("个百分点", "点")
+
+
 static func coefficient(labels: Dictionary, id: StringName) -> String:
 	return _lookup(labels, "coefficients", id)
 

@@ -140,7 +140,7 @@ func _review(sim: Simulation) -> Control:
 			var delta := value - base
 			var change := TextFormatter.signed(snappedf(delta, 0.01))
 			if id in [&"inflation", &"unemployment"]:
-				change += " 个百分点"
+				change += " 点"
 			item.add_child(_label(change, 15, EconomyForecast.change_color(sim, id, base, value)))
 		summary.add_child(item)
 	if not opening and _opening_values.has(&"gdp") and state.turn_in_year > 0:

@@ -2,8 +2,9 @@ class_name CardTable
 extends Control
 
 const CARD_SIZE := Vector2(200, 160)
-const MIN_STEP := 44.0
 const MAX_WIDTH := 246.0
+## 牌面右侧留白。下一张牌从文字区右缘开始，印刷规则永远不会被遮住。
+const TEXT_INSET := 11.0
 var _cards: Array[Button] = []
 var _reveal_pending: bool = false
 var _history_signature: String = ""
@@ -26,7 +27,8 @@ func _ready() -> void:
 
 
 func render(history: Array[StringName], definitions: Dictionary, labels: Dictionary, automatic_orders: Array = []) -> void:
-	var minimum := Vector2(0 if history.is_empty() else CARD_SIZE.x + MIN_STEP * (history.size() - 1), 0.0)
+	# Reserve a readable step. A crowded board scrolls instead of masking text.
+	var minimum := Vector2(0 if history.is_empty() else CARD_SIZE.x + (CARD_SIZE.x - TEXT_INSET) * (history.size() - 1), 0.0)
 	if custom_minimum_size != minimum:
 		custom_minimum_size = minimum
 	var ids := PackedStringArray()
@@ -111,7 +113,7 @@ func _layout_cards() -> void:
 	# taller boards give spare height to the illustration.
 	var width := clampf(floorf(size.x / _cards.size()), CARD_SIZE.x, MAX_WIDTH)
 	var extent := Vector2(width, clampf(floorf(size.y) - 21, CARD_SIZE.y, 240.0))
-	var step := clampf((size.x - width) / maxf(1, _cards.size() - 1), MIN_STEP, width - 2)
+	var step := clampf((size.x - width) / maxf(1, _cards.size() - 1), width - TEXT_INSET, width - 2)
 	_current_overlap = maxf(0.0, width - step)
 	var start := maxf(0, (size.x - width - step * (_cards.size() - 1)) / 2)
 	for index in _cards.size():
