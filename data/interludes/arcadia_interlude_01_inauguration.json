@@ -1,0 +1,64 @@
+{
+  "id": "arcadia_interlude_01_inauguration",
+  "scenario": "arcadia",
+  "trigger": "run_start",
+  "chapter_tag": "序幕 · 就职晨会",
+  "title": "盛世橱窗下的第一份密电",
+  "subtitle": "白鹭湾正逢航运高峰，联邦内阁首次联席汇报",
+  "lines": [
+    {
+      "bg": "arcadia_ev_market_flourish",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "宣誓礼的钟声尚未散尽，联邦行政厅的长桌已被港务、证券与农产急报铺满。白鹭湾泊位预订排到下月，可每一份繁荣简报的末尾都压着同一行警示。"
+    },
+    {
+      "bg": "arcadia_ev_market_flourish",
+      "speaker": "塞琳",
+      "role": "首席经济顾问 · 智囊团",
+      "portrait": "arcadia_cab_braintrust",
+      "side": "left",
+      "tone": "macro",
+      "text": "执政官阁下，近三个季度的工业产出与港口吞吐确实连创新高，但仓单贴现和保证金交易的增速，已经把实体订单甩在了后面。"
+    },
+    {
+      "bg": "arcadia_ev_margin_boom",
+      "speaker": "马洛",
+      "role": "联邦储备委员会代表",
+      "portrait": "arcadia_cab_fed",
+      "side": "right",
+      "tone": "macro",
+      "text": "全国银行体系的隔夜拆借正源源不断流向证券柜台。只要有人敢以一成首付认购航运股契，就有人敢用同一批仓单抵押三次。"
+    },
+    {
+      "bg": "arcadia_ev_margin_boom",
+      "speaker": "凯恩",
+      "role": "财政部长",
+      "portrait": "arcadia_cab_treasury",
+      "side": "left",
+      "tone": "macro",
+      "text": "税收表面丰沛，议会各党团却正忙着递交减税与扩张案。若我们在高位贸然收紧银根，明天见报的就是整排反对派质询。"
+    },
+    {
+      "bg": "bay_ev_partners",
+      "speaker": "",
+      "role": "晨雾中的白鹭湾",
+      "portrait": "",
+      "side": "center",
+      "tone": "micro",
+      "text": "同一时刻，三号码头的理货棚刚亮起煤气灯。老装卸工把未拆封的面粉袋推回磅秤旁，听着远方证券行传来的开盘铜铃，低声叹了一句：但愿今年的价码，别再像上个月那样一夜翻倍。"
+    },
+    {
+      "bg": "arcadia_ev_market_flourish",
+      "speaker": "塞琳",
+      "role": "首席经济顾问 · 智囊团",
+      "portrait": "arcadia_cab_braintrust",
+      "side": "left",
+      "tone": "macro",
+      "text": "内阁成员已在各自席位待命，执政官。在市场自己摊牌之前，阿卡迪亚每一分财政授权与信用秩序，都得由这张桌子亲手落笔。"
+    }
+  ]
+}

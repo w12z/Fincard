@@ -1,29 +1,67 @@
 {
   "id": "after_employment_boom_1",
-  "title": "下午三点的汽笛",
+  "title": "机械化提效后的两小时归属",
   "act": "第六幕 · 省下的两小时",
   "requires_route": "employment",
-  "requires_flags": ["arc_boom"],
-  "description": "复苏后的头一批新机器进了罐头厂。下午三点，整天的订单就做完了。封罐工陶铃把怀表拨给厂主看。「这多出来的两小时，算谁的？」",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "复苏后首批高速自动产线全面投产，下午三时整日定额订单即宣告完工。产业劳工联合会主席萨拉携工会怀表赶赴听证会，正面质询资方联盟：技术进步省下的这两小时价值，究竟应当归属于工时缩短还是加倍产出？",
   "choices": [
     {
-      "label": "补齐全薪，试行提前下班",
+      "label": "立法保障维持全薪不变，在全国重点工厂试行缩短工时",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -3}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}},
-        {"kind": "gain_card", "params": {"card": "after_employment_boom_seamer"}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_boom_seamer"
+          }
+        }
       ],
-      "story_log": "汽笛提早了两小时，码头上第一次排起等孩子放学的队伍。",
-      "set_flags": ["job_short_day"]
+      "story_log": "工业区提早两小时拉响下班汽笛，工人薪资分毫不减、家庭育儿照护显著改善。",
+      "set_flags": [
+        "job_short_day"
+      ]
     },
     {
-      "label": "加开出口班，按件分成",
+      "label": "把握海外旺盛需求加开计件出口班，额外收益按劳分成",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 3, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": 1}},
-        {"kind": "gain_card", "params": {"card": "after_employment_boom_seamer"}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 1
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_boom_seamer"
+          }
+        }
       ],
-      "story_log": "新港追加订单。熟手领了双份计件钱，几个慢手的工位空了。"
+      "story_log": "出口订单暴增下熟手工人收入大涨，但高强度排班也拉开了不同技能工种差距。"
     }
   ]
 }

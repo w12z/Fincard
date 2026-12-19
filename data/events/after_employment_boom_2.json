@@ -1,49 +1,104 @@
 {
   "id": "after_employment_boom_2",
-  "title": "炉边那排空椅子",
+  "title": "闲置工区空间的培训与商用之争",
   "act": "第六幕 · 省下的两小时",
   "requires_route": "employment",
-  "requires_flags": ["arc_boom"],
-  "description": "午饭过后，食堂空了下来。陶铃借来一台旧封罐机，想教临工拆装。厂主也来租这间屋子，好给外商看样品。厨娘攥着钥匙，看看这个，又看看那个。",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "提前下班令各大厂区及大型食堂在午后大面积空置。劳工联合会主席萨拉申报利用闲置场地开设新式机械实训班，制造资方却同步提交商业租赁报告，欲将其改建为外贸客商样品展厅。",
   "choices": [
     {
-      "label": "拨款办技校，临工也能报名",
+      "label": "财政直接拨款办起联邦技工夜校，向所有临时工敞开报名",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -2}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1.2}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1.2
+          }
+        }
       ],
-      "story_log": "厨娘在饭票背面印了课程表。陶铃把拆下的螺丝分装进茶碗。",
-      "set_flags": ["job_school"],
+      "story_log": "工区闲置礼堂变身产线实训课堂，大批零散劳工开始系统学习精密机械维修。",
+      "set_flags": [
+        "job_school"
+      ],
       "card_reward": {
-        "cards": ["after_employment_boom_short_shift", "after_employment_boom_workshop", "after_employment_boom_dividend"],
+        "cards": [
+          "after_employment_boom_short_shift",
+          "after_employment_boom_workshop",
+          "after_employment_boom_dividend"
+        ],
         "option_count": 3,
         "destination": "hand"
       }
     },
     {
-      "label": "把食堂租作样品间，收取订金",
+      "label": "优先支持外贸订单，将空间租作客商样品展厅收取外汇订金",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": 4}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -3}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
       ],
-      "story_log": "午饭改在厂门口吃。第一笔海外订金付清了码头的运费。",
+      "story_log": "展厅很快签回首批海外预付货款，原车间职工则在厂门外另寻临时用餐摊位。",
       "card_reward": {
-        "cards": ["after_employment_boom_short_shift", "after_employment_boom_workshop", "after_employment_boom_dividend"],
+        "cards": [
+          "after_employment_boom_short_shift",
+          "after_employment_boom_workshop",
+          "after_employment_boom_dividend"
+        ],
         "option_count": 3,
         "destination": "hand"
       }
     },
     {
-      "label": "用短班空出的厂房上课，保留食堂",
+      "label": "利用提前完工空出的主车间机器直接教学，保留工人食堂",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 4}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
       ],
-      "story_log": "三点钟，白班交出的机器还带着余温，正好用来试车。",
-      "requires_flags": ["job_short_day"],
-      "set_flags": ["job_school"],
+      "story_log": "下午三点停机带着余温的生产线直接变成实训机台，技校与食堂实现了无缝共存。",
+      "requires_flags": [
+        "job_short_day"
+      ],
+      "set_flags": [
+        "job_school"
+      ],
       "card_reward": {
-        "cards": ["after_employment_boom_short_shift", "after_employment_boom_workshop", "after_employment_boom_dividend"],
+        "cards": [
+          "after_employment_boom_short_shift",
+          "after_employment_boom_workshop",
+          "after_employment_boom_dividend"
+        ],
         "option_count": 3,
         "destination": "hand"
       },

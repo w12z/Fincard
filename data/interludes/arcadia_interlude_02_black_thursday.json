@@ -1,0 +1,56 @@
+{
+  "id": "arcadia_interlude_02_black_thursday",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_black_thursday",
+  "chapter_tag": "第二幕 · 幕间急报",
+  "title": "九点十五分的电报室",
+  "subtitle": "白鹭湾蓝单拒付引爆全国信用连锁垮塌",
+  "lines": [
+    {
+      "bg": "arcadia_ev_black_thursday",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "九点整，全国交易所钟声未落，连续三封加急电报同时打穿内阁机要室。白鹭湾跨海结算票据遭集体拒收，各州商业银行的同业拆借窗口在十分钟内齐齐落闸。"
+    },
+    {
+      "bg": "arcadia_ev_black_thursday",
+      "speaker": "马洛",
+      "role": "联邦储备委员会代表",
+      "portrait": "arcadia_cab_fed",
+      "side": "right",
+      "tone": "macro",
+      "text": "执政官，这已不是单一港口的仓单穿帮，而是全国杠杆链条的同步断裂。证券行情板上的市值正在以每小时两位数蒸发。"
+    },
+    {
+      "bg": "arcadia_ev_bank_panic",
+      "speaker": "凯恩",
+      "role": "财政部长",
+      "portrait": "arcadia_cab_treasury",
+      "side": "left",
+      "tone": "macro",
+      "text": "中部几家工业州的储蓄行刚刚致电财政部请求暂停兑付。倘若今天中午之前拿不出联邦担保声明，挤兑浪潮将在日落前蔓延到首都。"
+    },
+    {
+      "bg": "arcadia_ev_depositor_anger",
+      "speaker": "",
+      "role": "雨夜的银行长阶",
+      "portrait": "",
+      "side": "center",
+      "tone": "micro",
+      "text": "冷雨把白鹭湾储蓄行门外的长队浇得透湿。前排一位抱着存折的老海员把伞让给身旁的孩子，一遍遍仰头看着二楼始终没拉开的百叶窗——他一辈子的航运补贴都压在里面。"
+    },
+    {
+      "bg": "arcadia_ev_credit_freeze",
+      "speaker": "薇拉",
+      "role": "劳工与社会保障部长",
+      "portrait": "arcadia_cab_labor",
+      "side": "right",
+      "tone": "macro",
+      "text": "信贷冻结的下一波就是全行业停薪与解雇潮。执政官，应急室已连通所有电报专线——百日抢险，从这一纸急令开始。"
+    }
+  ]
+}

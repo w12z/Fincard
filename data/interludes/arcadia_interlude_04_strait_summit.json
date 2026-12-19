@@ -1,0 +1,56 @@
+{
+  "id": "arcadia_interlude_04_strait_summit",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_charter",
+  "chapter_tag": "第五幕 · 外交峰会",
+  "title": "海峡对岸的签字席",
+  "subtitle": "阿卡迪亚与新港全权代表首次同席重启跨海公约",
+  "lines": [
+    {
+      "bg": "arcadia_ev_charter",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "白鹭湾的海关旗杆三年来头一次并排升起两国徽章。外交大厅内，阿卡迪亚财政代表与新港特使隔着长桌落座，桌上摆着复航公约与跨海清算协议的最终文本。"
+    },
+    {
+      "bg": "arcadia_ev_charter",
+      "speaker": "艾琳",
+      "role": "新港财政代表",
+      "portrait": "example_cabinet",
+      "side": "right",
+      "tone": "macro",
+      "text": "执政官阁下，新港议会愿意重开机器零件出口并互认港口泊位，前提是贵国为当年那批争议蓝单确立联署担保规则。"
+    },
+    {
+      "bg": "arcadia_ev_charter",
+      "speaker": "奥伦",
+      "role": "农业与外贸协调专员",
+      "portrait": "arcadia_cab_agriculture",
+      "side": "left",
+      "tone": "macro",
+      "text": "只要海峡关税与结算壁垒降下来，阿卡迪亚滞销三季的小麦与罐头就能重新装船北上，连带盘活整条沿岸物流链。"
+    },
+    {
+      "bg": "bay_ev_partners",
+      "speaker": "克莱尔",
+      "role": "海峡航运同业会主席",
+      "portrait": "cabinet_shipwright",
+      "side": "right",
+      "tone": "macro",
+      "text": "我们代表两岸三十八家商船公司作证：海峡不能永远靠单边护盘硬撑。一份双方共担风险的公约，胜过百趟空驶的补贴航线。"
+    },
+    {
+      "bg": "arcadia_ev_charter",
+      "speaker": "",
+      "role": "入夜的浅滩灯塔",
+      "portrait": "",
+      "side": "center",
+      "tone": "micro",
+      "text": "港外浅滩的领航灯在暮色里亮了三闪。对岸值班台几乎在同一秒打回回应信号——多年未听见的满载汽笛声，正从雾层深处稳稳传回码头。"
+    }
+  ]
+}

@@ -1,41 +1,98 @@
 {
   "id": "bay_ev_partners",
-  "title": "白鹭湾的第一张蓝单",
+  "title": "白鹭湾跨海首航的三方陈情",
   "act": "两岸来函 · 首航",
-  "description": "「白鸥号」刚靠岸，三个等在栈桥上的人就迎了上来。船厂的工头夹着一卷图纸，工会的厨娘提着饭篮，票号的伙计把账簿藏在雨衣里。余岚翻过蓝色货单，问林澄：「咱们先去哪一家？」",
+  "description": "「白鸥号」破开晨雾抵港之际，三份代表不同产业命脉的加急照会同时呈上办公桌：两岸造船联合会的共享料场规划、全港劳工总会的民生食堂补贴方案，以及商业票据行的跨海信用贴现请求。克莱尔与里昂就位待命，主政者必须抉择优先结盟对象。",
   "choices": [
     {
-      "label": "跟工头去看两岸合用的料场",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_construction_yard" } }],
+      "label": "优先对接造船工业同盟，审批两岸共享钢材料场",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_construction_yard"
+          }
+        }
+      ],
       "card_reward": {
-        "cards": ["combo_construction_launch", "combo_construction_cranes", "combo_construction_salvage"],
-        "option_count": 3, "destination": "hand"
+        "cards": [
+          "combo_construction_launch",
+          "combo_construction_cranes",
+          "combo_construction_salvage"
+        ],
+        "option_count": 3,
+        "destination": "hand"
       },
-      "set_flags": ["story_partner_construction"],
-      "followup_events": [{ "event": "bay_ev_shipyard", "delay": 4 }],
-      "story_log": "两岸船厂合用料场，余岚在第一张蓝单上按了手印。"
+      "set_flags": [
+        "story_partner_construction"
+      ],
+      "followup_events": [
+        {
+          "event": "bay_ev_shipyard",
+          "delay": 4
+        }
+      ],
+      "story_log": "两岸造船联席协议达成并划定共享料场，克莱尔代表同业会在首张蓝单落印签字。"
     },
     {
-      "label": "陪厨娘去码头筹办食堂",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_employment_canteen" } }],
+      "label": "优先扶植工会与产业劳工，拨付筹办跨港民生食堂",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_employment_canteen"
+          }
+        }
+      ],
       "card_reward": {
-        "cards": ["combo_employment_payday", "combo_employment_orders", "combo_employment_night_shift"],
-        "option_count": 3, "destination": "hand"
+        "cards": [
+          "combo_employment_payday",
+          "combo_employment_orders",
+          "combo_employment_night_shift"
+        ],
+        "option_count": 3,
+        "destination": "hand"
       },
-      "set_flags": ["story_partner_employment"],
-      "followup_events": [{ "event": "bay_ev_meal_tickets", "delay": 4 }],
-      "story_log": "工会接下码头食堂，第一本饭票缝进了船长的航海日志。"
+      "set_flags": [
+        "story_partner_employment"
+      ],
+      "followup_events": [
+        {
+          "event": "bay_ev_meal_tickets",
+          "delay": 4
+        }
+      ],
+      "story_log": "总工会正式接管港口综合食堂，跨港劳工营养补给与保障凭证随即投入运转。"
     },
     {
-      "label": "去票号商量垫付货款的事",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_fiscal_manifest" } }],
+      "label": "优先拉拢商业银行财团，开通跨海蓝色货单贴现通道",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_fiscal_manifest"
+          }
+        }
+      ],
       "card_reward": {
-        "cards": ["combo_fiscal_clearing", "combo_fiscal_drydock", "combo_fiscal_telegraph"],
-        "option_count": 3, "destination": "hand"
+        "cards": [
+          "combo_fiscal_clearing",
+          "combo_fiscal_drydock",
+          "combo_fiscal_telegraph"
+        ],
+        "option_count": 3,
+        "destination": "hand"
       },
-      "set_flags": ["story_partner_fiscal"],
-      "followup_events": [{ "event": "bay_ev_duplicate", "delay": 4 }],
-      "story_log": "两岸票号接受蓝单贴现。林澄留了一张拓印，收进铁盒。"
+      "set_flags": [
+        "story_partner_fiscal"
+      ],
+      "followup_events": [
+        {
+          "event": "bay_ev_duplicate",
+          "delay": 4
+        }
+      ],
+      "story_log": "两岸商业票据行同意正式受理蓝单贴现，海事审计专员里昂封存首份样本备案。"
     }
   ]
 }

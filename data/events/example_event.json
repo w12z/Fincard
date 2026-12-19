@@ -1,14 +1,50 @@
 {
-  "id": "example_event", "title": "国际市场波动",
-  "description": "进口商换了今天的价目表。面包师傅捏着昨天的订货单，问柜员能不能再照旧价卖他一袋面粉。",
+  "id": "example_event",
+  "title": "国际大宗原料输入性涨价",
+  "description": "外贸易所深夜上调了基础面粉与工业品进口牌价表。本港食品与民生行业公会联名拿着昨天的旧定价合同涌向商业行与议事厅，抗议输入性通胀正撕裂既有合同秩序。",
   "choices": [
-    { "label": "请银行调高贴现利率", "description": "请银行经理来议事厅。", "effects": [
-      { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": 1.5, "duration": 3, "source": "进口价格波动" } },
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -0.5 } }
-    ] },
-    { "label": "沿用原来的利率", "description": "把旧告示留在柜台上。", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.8 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
-    ] }
+    {
+      "label": "紧急召见中央银行总裁，上调基准贴现利率抑制过热",
+      "description": "召央行行长进厅紧急议息。",
+      "effects": [
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "target": "interest_rate",
+            "op": "add",
+            "value": 1.5,
+            "duration": 3,
+            "source": "进口价格波动"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -0.5
+          }
+        }
+      ]
+    },
+    {
+      "label": "保持冷静定力，沿用现行温和利率消化短期波动",
+      "description": "维持既有货币公告牌价不变。",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.8
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        }
+      ]
+    }
   ]
 }

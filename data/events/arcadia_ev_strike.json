@@ -1,53 +1,55 @@
 {
-    "id":  "arcadia_ev_strike",
-    "title":  "罢工潮",
-    "cooldown":  8,
-    "description":  "几家骨干工厂清晨同时停了传送带，工人们把工具箱挂回墙钉，要求加薪并缩短每日工时。",
-    "choices":  [
-                    {
-                        "label":  "出面调停",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "inflation",
-                                                           "amount":  0.6
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_political_capital",
-                                            "params":  {
-                                                           "amount":  -1
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "强制复工",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -4
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "gdp",
-                                                           "amount":  0.6,
-                                                           "percent":  true
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_strike",
+  "title": "全国支柱产业联合大罢工",
+  "cooldown": 8,
+  "description": "黎明换班时刻，首都圈数家核心制造重厂同时停拉传送带。全行业劳工代表联合提出总诉求：全面提高底薪并削减超长日工时。",
+  "choices": [
+    {
+      "label": "指派劳工部出面居中调停，以妥协让步换取复工",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.6
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": -1
+          }
+        }
+      ],
+      "story_log": "劳资政三方签署过渡复工协议，工人赢得薪酬调整承诺，各大厂线重新轰鸣。"
+    },
+    {
+      "label": "援引国家重要产业保护法，强令立刻恢复生产秩序",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 0.6,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "行政强制令勉强维持了产线照转，但劳工界与执政内阁之间的裂痕已深难弥合。"
+    }
+  ]
 }

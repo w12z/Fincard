@@ -1,0 +1,37 @@
+{
+  "id": "newharbor_interlude_01_opening",
+  "scenario": "example_country",
+  "trigger": "run_start",
+  "chapter_tag": "序幕 · 港务枢机",
+  "title": "海峡商邦的新年账本",
+  "subtitle": "新港共和国三年经济统领简报",
+  "lines": [
+    {
+      "bg": "starter_export",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "作为连接海峡两岸的商贸枢纽，新港共和国靠精密制造与转口结算立国。周三黎明，海关与造船同业会的季度汇算刚呈上执政官办公桌。"
+    },
+    {
+      "bg": "example_event",
+      "speaker": "艾琳",
+      "role": "新港港务与财政特派员",
+      "portrait": "example_cabinet",
+      "side": "left",
+      "tone": "macro",
+      "text": "阁下，海峡航线每周承运着机器零件与大宗粮单，创业活力依然旺盛；但南岸阿卡迪亚的信贷波动与国际物价正频频传导至本港。"
+    },
+    {
+      "bg": "bay_ev_partners",
+      "speaker": "艾琳",
+      "role": "新港港务与财政特派员",
+      "portrait": "example_cabinet",
+      "side": "left",
+      "tone": "macro",
+      "text": "本港三年任期内既要稳住充分就业与物价秩序，又必须审慎应对两岸同号清算与供应链冲击。执政官，请就位批阅首季预算。"
+    }
+  ]
+}

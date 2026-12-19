@@ -1,10 +1,30 @@
 {
-  "id": "arcadia_ev_market_flourish", "title": "出口订单回暖",
-  "description": "一封用两种文字写成的订货电报送到了厂里。厂长念到交货日期时，已经有人去拉汽笛了。",
+  "id": "arcadia_ev_market_flourish",
+  "title": "海外复工大单集中涌入港口",
+  "description": "外贸署急报：一份以两国文字加签的巨额工业成品跨海长约刚刚送抵重点制造区。海外采购需求的回暖，让一度沉寂的港区重现满负荷汽笛声。",
   "cooldown": 5,
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 1.5, "percent": true } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -0.5 } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 1.5,
+        "percent": true
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 3
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -0.5
+      }
+    }
   ]
 }

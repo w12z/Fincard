@@ -1,40 +1,89 @@
 {
   "id": "after_employment_boom_4",
-  "title": "白鸥号借调单",
+  "title": "海峡对岸的技术外派契约之争",
   "act": "第七幕 · 省下的两小时",
   "requires_route": "employment",
-  "requires_flags": ["arc_boom"],
-  "description": "新港要借一批懂机器的人，随船去教对岸的工人。陶铃站在跳板旁，等一份写清了返程日期的合同。她问余岚，船上能不能再捎一箱课本。",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "新港制造园区高薪请求借调阿卡迪亚资深机修技工渡海执教，劳工主席萨拉代表技术骨干向内阁提出先决条件：必须有写明返程保障、带薪待遇及随行教材配额的跨国劳务协定。",
   "choices": [
     {
-      "label": "留师傅带本地新班，推迟交货",
+      "label": "留住本地资深技师专心带徒扩能，宁可推迟对岸交货期限",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}},
-        {"kind": "gain_card", "params": {"card": "after_employment_boom_short_shift"}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_boom_short_shift"
+          }
+        }
       ],
-      "story_log": "留在本地的师傅轮休带徒。工会把空出的班次贴上了招工墙。"
+      "story_log": "大批骨干技工留守本土招徒传艺，本地制造业人才厚度很快补足了新空缺。"
     },
     {
-      "label": "凭技校结业证，派带薪教员过海",
+      "label": "凭全国技校结业资格证统一选派带薪教员团渡海执教",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -2}},
-        {"kind": "gain_card", "params": {"card": "after_employment_boom_workshop"}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_boom_workshop"
+          }
+        }
       ],
-      "story_log": "陶铃在借调单上签了字。第一批教员各带一名学徒上船。",
-      "requires_flags": ["job_school"],
-      "set_flags": ["job_exchange"],
+      "story_log": "经过考核认证的带薪教员团携标准工艺手册渡海，新港首届规范技工班开课。",
+      "requires_flags": [
+        "job_school"
+      ],
+      "set_flags": [
+        "job_exchange"
+      ],
       "lock_reason": "需在第 44 回合开办技校"
     },
     {
-      "label": "凭复航公约，派两岸工人换岗带徒",
+      "label": "依据复航公约设立两岸产业工人定期换岗互培协定",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -2}},
-        {"kind": "gain_card", "params": {"card": "after_employment_boom_dividend"}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_boom_dividend"
+          }
+        }
       ],
-      "story_log": "余岚把往返票订在合同上，船头船尾各挂了一排工装。",
-      "requires_flags": ["story_bay_charter"],
-      "set_flags": ["job_exchange"],
+      "story_log": "海事航运开通了定期换岗实训专班，两岸工人开始在同一套工艺标准下跨海协同。",
+      "requires_flags": [
+        "story_bay_charter"
+      ],
+      "set_flags": [
+        "job_exchange"
+      ],
       "lock_reason": "需在第 35 回合签署复航公约"
     }
   ]

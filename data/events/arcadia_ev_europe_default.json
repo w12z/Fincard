@@ -1,9 +1,31 @@
 {
-  "id": "arcadia_ev_europe_default", "title": "战债逾期", "min_turn": 17, "cooldown": 10,
-  "description": "海外寄来的汇票原封不动地退了回来。财政部书记员一连拆开五封信，每一封都在请求宽限。",
+  "id": "arcadia_ev_europe_default",
+  "title": "海外债务国集体照会违约",
+  "min_turn": 17,
+  "cooldown": 10,
+  "description": "外交部与财政部同日收到五封海外前盟国正式外交照会：大西洋彼岸到期的战时政府汇票悉数退票，请求联邦政府允许无限期推迟清偿。",
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1.2, "percent": true } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } },
-    { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -0.5 } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": -1.2,
+        "percent": true
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": -3
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "inflation",
+        "amount": -0.5
+      }
+    }
   ]
 }

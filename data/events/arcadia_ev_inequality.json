@@ -1,44 +1,46 @@
 {
-    "id":  "arcadia_ev_inequality",
-    "title":  "分配失衡",
-    "cooldown":  10,
-    "description":  "商会的庆功宴还没散，窗外已经有人举起了标语。工会把各厂的分红单和工资条贴在一起，请议员们下楼看看。",
-    "choices":  [
-                    {
-                        "label":  "征收临时累进税",
-                        "effects":  [
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  4
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  3
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "维持现状",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_political_capital",
-                                            "params":  {
-                                                           "amount":  1
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_inequality",
+  "title": "贫富分化引发国会外大规模抗议",
+  "cooldown": 10,
+  "description": "资本巨头与商会的庆功酒会尚未散席，全国总工会已联合各大产线代表将企业巨额分红单与工人低薪单并排张贴至国会墙外，要求执政内阁回应公平税负诉求。",
+  "choices": [
+    {
+      "label": "提交临时高收入累进税法案，向高额红利与资本加税",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        }
+      ],
+      "story_log": "议会通过临时累进附加税，充实了国库并迅速缓和了日趋对立的社会情绪。"
+    },
+    {
+      "label": "拒绝改动税制，维系现有资本激励与免税格局",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "story_log": "资本界拍手称庆维持了高投资意愿，街头的劳工标语和罢工暗流却愈演愈烈。"
+    }
+  ]
 }

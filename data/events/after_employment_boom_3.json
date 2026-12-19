@@ -1,37 +1,80 @@
 {
   "id": "after_employment_boom_3",
-  "title": "第七箱桃子",
+  "title": "质量事故引爆的停线权较量",
   "act": "第六幕 · 省下的两小时",
   "requires_route": "employment",
-  "requires_flags": ["arc_boom"],
-  "description": "余岚把第七箱桃子退了回来。罐底渗出一圈糖水。陶铃在废料桶里找到了一枚磨平的压轮，工头说，新机器的合格证上没有一栏留给工人签字。",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "新产线发往新港的第七批食品罐头遭海关整批退运，查明系高速产线压轮长期磨损却未在合格证设置工人复核栏所致。航运代表克莱尔携退货清单与劳工主席萨拉联手质询内阁：谁该拥有紧急停线权？",
   "choices": [
     {
-      "label": "召回同批货，工会取得停线权",
+      "label": "下令全国召回同批问题货，并正式授予工会安全停线权",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -3, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 6}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
       ],
-      "story_log": "港口退回了整批桃子。复工那天，工会拿到了第二把停机钥匙。",
-      "set_flags": ["job_safety"]
+      "story_log": "港务扣回全部问题货批，工厂工会自此取得与厂长对等的产线停机核验钥匙。",
+      "set_flags": [
+        "job_safety"
+      ]
     },
     {
-      "label": "保险行赔付，厂方保留验货权",
+      "label": "交由商业保险行照章理赔，维护资方排他的验货控制权",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": 2}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -5}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -5
+          }
+        }
       ],
-      "story_log": "保险行按箱赔了款。工人们给第七箱留了块空地，谁也不往那里堆货。"
+      "story_log": "商业保险全额赔付了退货损失，但产线内部的质量隐患监控仍完全操于资方之手。"
     },
     {
-      "label": "按劳资协议，让工人驻厂验货停线",
+      "label": "援引既定劳资三方协议，派驻工人代表驻厂行使协同停线",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -2}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "story_log": "当年工会争下的代表席位派上了用场。两班人轮流看守压轮。",
-      "requires_flags": ["story_labor_pact"],
-      "set_flags": ["job_safety"],
+      "story_log": "当年谈判确立的工会席位正式升级为驻厂质检权，彻底堵住了赶工出次品的漏洞。",
+      "requires_flags": [
+        "story_labor_pact"
+      ],
+      "set_flags": [
+        "job_safety"
+      ],
       "lock_reason": "需在第 27 回合最低工资争议时签下劳资协议"
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "id": "route_construction_equipment_coordination", "display_name": "设备统筹", "description": "库房里挂着一排吊机钥匙。苏禾把借用人的名字写在一截截废电线上。",
+  "id": "route_construction_equipment_coordination", "display_name": "设备统筹", "description": "库房里挂着一排吊机钥匙。汉娜把借用人的名字写在一截截废电线上。",
   "card_type": "investment",
   "is_project": true, "rarity": "special", "cost": 2, "political_cost": 1,
   "recovery_route": "construction", "reward_min_turn": 33,

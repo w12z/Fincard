@@ -1,42 +1,101 @@
 {
   "id": "after_employment_reform_4",
-  "title": "谁有权签第一份长约",
+  "title": "常年维修大单的承包主体抉择",
   "act": "第七幕 · 工号以外的人",
   "requires_route": "employment",
-  "requires_flags": ["arc_reform"],
-  "description": "海关送来一份常年维修合同。盖章的一方往后就能决定谁领工钱。桌上有三样东西，互助社的印泥，轮雇簿的钥匙，还有厂主带来的现钱。",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "联邦海关送来一份足以惠及数千家庭的常年船坞维修长约。桌上同时摆着代表工人互助社、市政府轮雇簿以及私人制造资方财团的三枚印章，谁签下这份长约便等于掌管未来全行业的工钱发放权。",
   "choices": [
     {
-      "label": "互助社按人投票，接下维修合同",
+      "label": "支持互助社推行一人一票民主选举，由工人自治团体承包大单",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.5}},
-        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 1.2, "duration": 4, "source": "合作维修站"}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.5
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 1.2,
+            "duration": 4,
+            "source": "合作维修站"
+          }
+        }
       ],
-      "story_log": "互助社一人一票。陶铃以一票之差当选领班，先给临工排了班。",
-      "requires_flags": ["job_coop"],
-      "set_flags": ["job_shop"],
+      "story_log": "互助社选举萨拉出任领班接下长约，优先将空岗工单分派给了昔日外包临工。",
+      "requires_flags": [
+        "job_coop"
+      ],
+      "set_flags": [
+        "job_shop"
+      ],
       "lock_reason": "需在第 41 回合由互助社接管停工车间"
     },
     {
-      "label": "按轮雇簿顺序录取，公布全部工价",
+      "label": "严格依照市政府公开轮雇名册顺序抽调录用，全面公示工价",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -2}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "story_log": "轮雇簿从第一页开始叫名。有人听见自己的名字，跑了两趟才敢进门。",
-      "requires_flags": ["job_register"],
-      "set_flags": ["job_roster"],
+      "story_log": "公开透明的轮雇叫号制度赢得全港信任，曾长期遭排斥的失业者稳稳走进厂门。",
+      "requires_flags": [
+        "job_register"
+      ],
+      "set_flags": [
+        "job_roster"
+      ],
       "lock_reason": "需在第 41 回合由市府统一轮雇"
     },
     {
-      "label": "厂主垫资，工会保留一份公开名册",
+      "label": "由资方垫资承揽订单，但强制工会永久掌管公开劳工花名册",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 3, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -3}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
       ],
-      "story_log": "厂主付清了工具款，工会争得一份公开名册。外包工也能拿着它报考技工。",
-      "set_flags": ["job_roster"]
+      "story_log": "资方虽保住了工程总包席位，却必须出钱配备工具并让所有外包工享有考工资格。",
+      "set_flags": [
+        "job_roster"
+      ]
     }
   ]
 }

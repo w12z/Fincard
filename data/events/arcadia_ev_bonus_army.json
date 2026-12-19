@@ -1,52 +1,54 @@
 {
-    "id":  "arcadia_ev_bonus_army",
-    "title":  "退伍军人请愿",
-    "min_turn":  17,
-    "cooldown":  10,
-    "description":  "数十顶帆布帐篷搭在议会石阶外，退伍老兵把发黄的补偿凭证整齐码在长凳上，请议员们提前兑现当年的承诺。",
-    "choices":  [
-                    {
-                        "label":  "提前发放补偿金",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  4
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  -3
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "inflation",
-                                                           "amount":  0.5
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "维持原有发放日期",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -4
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_political_capital",
-                                            "params":  {
-                                                           "amount":  1
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_bonus_army",
+  "title": "退伍老兵首都请愿危机",
+  "min_turn": 17,
+  "cooldown": 10,
+  "description": "数千名昔日战时动员的退伍军人沿议会石阶搭起帐篷营地，要求联邦政府无视财政困窘、提前全额兑现远期战功补偿证书。首都治安与舆论骤然绷紧。",
+  "choices": [
+    {
+      "label": "紧急动用国库资金提前兑付退伍军人补偿金",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.5
+          }
+        }
+      ],
+      "story_log": "财政部连夜开出兑付清单，帐篷营地在领到支票后逐步平和撤离。"
+    },
+    {
+      "label": "严守预算纪律，维持原定法定兑付年份不变",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
+      ],
+      "story_log": "内阁顶住重压守住了国库预算红线，但首都街头的对峙与恶评持续数周。"
+    }
+  ]
 }

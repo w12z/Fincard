@@ -1,5 +1,5 @@
 {
-  "id": "route_construction_key_projects", "display_name": "重点工程复工", "description": "一只燕子在吊钩上筑了巢。开工前，苏禾带人把整只巢托到了仓库檐下。",
+  "id": "route_construction_key_projects", "display_name": "重点工程复工", "description": "一只燕子在吊钩上筑了巢。开工前，汉娜带人把整只巢托到了仓库檐下。",
   "card_type": "investment",
   "is_project": true, "rarity": "special", "cost": 4, "political_cost": 1,
   "recovery_route": "construction", "reward_min_turn": 29,

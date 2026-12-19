@@ -1,8 +1,22 @@
 {
-  "id": "starter_export", "title": "新兴出口市场",
-  "description": "一只印着陌生港名的木箱送到了新港。箱里只有一件样品，订货单却足足写了四页。",
+  "id": "starter_export",
+  "title": "远洋新兴贸易端口来单",
+  "description": "海关呈上一纸来自此前从未建交过的远洋新兴港口商团密函：对方寄来高精样品并开出足足四页的长期工业品采购意向清单，海峡之外的新贸易版图正悄然打开。",
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 1, "percent": true } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 1,
+        "percent": true
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 2
+      }
+    }
   ]
 }

@@ -1,17 +1,22 @@
 {
   "id": "arcadia_ev_market_stabilization",
-  "title": "稳定市场",
+  "title": "联邦银行紧急联席会",
   "act": "第二幕 · 百日抢险",
-  "description": "昨夜，白鹭湾的领航灯照常亮着，海面却没有一艘船。天一亮，交易所的黑板就被抬到门口，写上了今天还肯兑付的银行。",
+  "description": "昨夜白鹭湾领航灯虽仍通明，外海却无一艘货轮敢进港结汇。清晨开市前，财政部大厅黑板上仅剩寥寥数家尚能维持兑付的商业银行名单，联邦信用正悬于一线。",
   "choices": [
     {
-      "label": "召集还在兑付的银行经理",
+      "label": "紧急召见尚在兑付的各家银行行长",
       "card_reward": {
-        "cards": ["arcadia_recover_bank_holiday", "arcadia_relief_dole", "arcadia_reform_social_security"],
+        "cards": [
+          "arcadia_recover_bank_holiday",
+          "arcadia_relief_dole",
+          "arcadia_reform_social_security"
+        ],
         "fallback_group": "arcadia_post_crisis",
         "option_count": 3,
         "destination": "hand"
-      }
+      },
+      "story_log": "财政部连夜划定同业流动性底线，维系住首都与港区的最后兑付窗口。"
     }
   ]
 }

@@ -1,14 +1,51 @@
 {
-  "id": "arcadia_ev_gold_outflow", "title": "黄金外流", "cooldown": 8,
-  "description": "本周第三艘运金船驶出了海湾。守库人把空木箱沿墙码好，发现墙脚有一行上次搬家时留下的粉笔字。",
+  "id": "arcadia_ev_gold_outflow",
+  "title": "联邦黄金储备外流警报",
+  "cooldown": 8,
+  "description": "本星期已有第三艘满载金砖的远洋轮船驶离外港，国际资本正疯狂抛售本币换取硬通货外逃。联储应急会警告：金库法定准备金率已跌至警戒边缘。",
   "choices": [
-    { "label": "请联储提高贴现利率", "effects": [
-      { "kind": "apply_modifier", "params": { "target": "interest_rate", "op": "add", "value": 1.5, "duration": 3, "source": "黄金外流" } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
-    ] },
-    { "label": "暂停大额兑金", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1 } }
-    ] }
+    {
+      "label": "协同联储大幅上调贴现利率以强行留住国际热钱",
+      "effects": [
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "target": "interest_rate",
+            "op": "add",
+            "value": 1.5,
+            "duration": 3,
+            "source": "黄金外流"
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        }
+      ],
+      "story_log": "利率暴涨刹住了外汇失血趋势，但国内工商业的借贷成本随之骤然承压。"
+    },
+    {
+      "label": "果断颁布黄金管制令，暂停一切大额跨海兑金业务",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1
+          }
+        }
+      ],
+      "story_log": "政府以行政硬手段锁死了金库流出通道，引发外资财团一片抗议之声。"
+    }
   ]
 }

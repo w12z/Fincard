@@ -1,15 +1,15 @@
 {
   "id": "after_construction_boom_5",
-  "title": "电表的钥匙",
+  "title": "国家电网盈余分权体制之争",
   "act": "第七幕 · 跨海电网",
   "requires_route": "construction",
   "requires_flags": [
     "arc_boom"
   ],
-  "description": "新电网第一次有了盈余。铝厂拿来续约书，沿岸各镇也送来一只挂满铜钥匙的铁环。退休前的最后一班，苏禾得把总闸室的钥匙交出去。",
+  "description": "跨海电网迎来首次财政纯盈余。铝业财团递交十年远售特许续约书，沿岸各镇议会亦联合呈递自治分红草案。卸任交班之际，总工程师汉娜将国家电网总调度权移交案摆上主政者办公桌。",
   "choices": [
     {
-      "label": "交给联邦电业局，拍卖远售时段",
+      "label": "收归联邦电业局集中统治，公开拍卖远洋高峰时段",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -30,10 +30,10 @@
       "set_flags": [
         "works_auction"
       ],
-      "story_log": "拍卖槌落下，外港报出了创纪录的电价。苏禾将总闸室交给了电业局。"
+      "story_log": "电业总局鸣槌创下跨海售电天价纪录，汉娜依令将总调度印鉴上交联邦政府。"
     },
     {
-      "label": "交给沿岸各镇，按户分配盈余",
+      "label": "下放地方自治共管，电网盈利按户直补沿岸市镇",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -54,10 +54,10 @@
       "set_flags": [
         "works_towns"
       ],
-      "story_log": "镇长们把钥匙一把把挂回铁环。晚潮过后，家家窗下都有抄表员。"
+      "story_log": "各镇市长共同接过发电盈余配额簿，沿岸千家万户自此享受电费分红减免。"
     },
     {
-      "label": "两岸各持一把钥匙，轮流调度",
+      "label": "与新港签署双边对等调度公约，两岸各持一把主闸密钥",
       "effects": [
         {
           "kind": "gain_budget",
@@ -76,14 +76,14 @@
       "set_flags": [
         "works_joint"
       ],
-      "story_log": "余岚和苏禾在同一张海图上签字。从此每次拉闸，两岸都得有人应答。",
+      "story_log": "汉娜与克莱尔在海峡联控图联合签章，往后每次跨海调峰均须两岸联席合议。",
       "requires_flags": [
         "works_reverse"
       ],
       "lock_reason": "需在第 51 回合向新港借机抢修"
     },
     {
-      "label": "把接线图交给各镇的值班电工",
+      "label": "开放技术图档给各地电业工会，构建基层分布式维保网",
       "requires_flags": [
         "story_demonstrated",
         "archive_ferry"
@@ -109,7 +109,7 @@
       "set_flags": [
         "story_public_record"
       ],
-      "story_log": "苏禾把接线图钉在阅览室的玻璃下，背面留给下一班电工改。"
+      "story_log": "全部主网电气蓝图装裱公开陈列，全国基层技术员皆可按图联合巡检电网。"
     }
   ]
 }

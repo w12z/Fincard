@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_support",
-  "title": "复苏配套",
-  "act": "第四幕 · 点名",
-  "description": "港务局的黑板上写满了等着复工的班次。林澄举着半截粉笔，等你念出第一个地名。",
+  "title": "各州配套复工调度会",
+  "act": "第四幕 · 协同调度",
+  "description": "国务院调度室的全国产线看板已列满待批复省份，各部委执行专员正等待主政者签发首批优先配额与地方责任令。",
   "choices": [
     {
-      "label": "把各地领班请到黑板前",
+      "label": "召见各州与行业执行代表现场核签配额",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_support",
@@ -14,7 +14,8 @@
         },
         "option_count": 3,
         "destination": "hand"
-      }
+      },
+      "story_log": "各州产业督导官领走首批专项批文，全国配套工程正式进入实质落地期。"
     }
   ]
 }

@@ -1,44 +1,96 @@
 {
   "id": "after_employment_boom_5",
-  "title": "谁来拨钟",
+  "title": "全行业排班主权与劳动宪章",
   "act": "第七幕 · 省下的两小时",
   "requires_route": "employment",
-  "requires_flags": ["arc_boom"],
-  "description": "工厂要换一座大钟。拆下来的旧钟比港务局的慢了整整两小时。工人们把几份章程摊在钟面上，等议会决定下一季由谁排班。",
+  "requires_flags": [
+    "arc_boom"
+  ],
+  "description": "重工业区更换新式中央调度大钟，劳工代表与商会代表将数份针锋相对的排班章程同时摊上议会桌面：究竟由工会按安全工时排班，还是由资方凭订单自由调度？",
   "choices": [
     {
-      "label": "工会凭停线权排班，推行全薪短班",
+      "label": "立法确立工会依托停线权参与排班，全面推行全薪短班制",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -2, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "story_log": "陶铃把停机钥匙交给下一班代表。全薪短班写进了厂规。",
-      "requires_flags": ["job_safety"],
-      "set_flags": ["job_union_clock"],
+      "story_log": "全薪短班写入全行业劳动章程，高效率下的体面闲暇成为阿卡迪亚劳工标杆。",
+      "requires_flags": [
+        "job_safety"
+      ],
+      "set_flags": [
+        "job_union_clock"
+      ],
       "lock_reason": "需在第 48 回合授予工会停线权"
     },
     {
-      "label": "让借调教员合办两岸工学院",
+      "label": "合并两国外派师资与设备资源，联合创办海峡工学院",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -3}},
-        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 1.5, "duration": 2, "source": "两岸工学院"}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 1.5,
+            "duration": 2,
+            "source": "两岸工学院"
+          }
+        }
       ],
-      "story_log": "两岸教员共同签下校历，余岚为第一批学生留了铺位。",
-      "requires_flags": ["job_exchange"],
-      "set_flags": ["job_college"],
+      "story_log": "阿卡迪亚与新港正式签署跨海工学院建校校历，海峡航线从此定期运送实训机械。",
+      "requires_flags": [
+        "job_exchange"
+      ],
+      "set_flags": [
+        "job_college"
+      ],
       "lock_reason": "需在第 51 回合派教员过海或按公约换岗带徒"
     },
     {
-      "label": "厂方照常排班，按产量分红",
+      "label": "保留资方自主灵活排班权限，以年度强制利润分红回馈工人",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 4, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 1}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 4,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1
+          }
+        }
       ],
-      "story_log": "厂主买下新钟。下班时刻照旧，工资袋里多了一张分红券。",
-      "set_flags": ["job_bonus"]
+      "story_log": "企业保持着高速满班弹性运转，而工人薪酬袋里多出了实打实的利润分红券。",
+      "set_flags": [
+        "job_bonus"
+      ]
     },
     {
-      "label": "让工人带着工艺簿轮流去各厂讲课",
+      "label": "制定全国巡回技术讲师制度，组织一线工人携工艺簿跨厂交流",
       "requires_flags": [
         "story_demonstrated",
         "archive_ferry"
@@ -64,7 +116,7 @@
       "set_flags": [
         "story_public_record"
       ],
-      "story_log": "陶铃把拆下的封罐机机头装进木箱，明早去对岸上第一堂课。"
+      "story_log": "工业能手轮流奔赴沿岸各厂示范传艺，基层经验飞快转化为全国通用工艺标准。"
     }
   ]
 }

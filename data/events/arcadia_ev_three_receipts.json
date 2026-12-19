@@ -1,35 +1,75 @@
 {
   "id": "arcadia_ev_three_receipts",
-  "title": "三份收据",
+  "title": "一船三押的听证急报",
   "act": "第一幕 · 虚报的吨位",
-  "description": "三家银行同日请款，抵押物都是「白鸥号」昨晚卸下的那船麦子。林澄提着一袋湿麦走进听证厅。再过一刻钟，交易所就要开门。",
+  "description": "距全国交易所鸣钟开市仅余一刻钟，三家主要商业银行同时向财政部申请贴现兑付，抵押物竟同指向昨晚靠岸的「白鸥号」一批小麦。海事审计专员里昂携封存仓单直入听证厅：账面上的三船粮食早已在仓内虚耗。",
   "choices": [
     {
-      "label": "回购争议货单，让交易所照常开门",
+      "label": "动用国库回购争议仓单，保住早盘开市",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "story_log": "国库接下三张收据，交易所如期开门。"
+      "story_log": "国库先行垫款吸纳了三份重复仓单，交易所得以照常敲响开盘钟。"
     },
     {
-      "label": "暂停交易，当众复秤",
+      "label": "下令暂停全市场交易，当众清点现货",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -5 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
       ],
-      "story_log": "议员们在雨里看完复秤，收据上多出了两船麦子。"
+      "story_log": "交易大厅被迫拉闸停盘，议会委员会冒雨核清实重后，市场恐慌骤然升温。"
     },
     {
-      "label": "凭保证金底账与紧缩后的验货记录追索",
-      "requires_flags": ["story_bubble_curbed", "story_tight_credit"],
+      "label": "调取保证金底账与联储验货记录跨行追索",
+      "requires_flags": [
+        "story_bubble_curbed",
+        "story_tight_credit"
+      ],
       "lock_reason": "需在第 5 回合抑制赊购，且在第 11 回合要求附验货记录",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": 4 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
       ],
-      "set_flags": ["story_ledger_seized"],
-      "story_log": "保证金底账与验货记录相互印证。联储追回两笔假货款。"
+      "set_flags": [
+        "story_ledger_seized"
+      ],
+      "story_log": "马洛依据早期穿透审计记录与验货签章锁定造假商行，追回两笔虚增货款。"
     }
-  ]
+  ],
+  "story_log": "交易所紧急停摆复核，审计署封存涉案抵押仓单，列入联邦信用追索清册。"
 }

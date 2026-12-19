@@ -1,37 +1,80 @@
 {
   "id": "after_employment_reform_2",
-  "title": "一碗汤的凭据",
+  "title": "外包工历史欠薪的核证困局",
   "act": "第六幕 · 工号以外的人",
   "requires_route": "employment",
-  "requires_flags": ["arc_reform"],
-  "description": "厂主说外包工没有考勤。厨娘倒出一只饼干盒。每回夜班煮汤，她都留下了盖过日期的饭票。林澄数完最后一叠，隔着柜台问，谁肯认这笔旧账？",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "制造厂资方矢口否认曾雇佣夜班外包工、拒绝补发欠薪。幸得工会食堂代表在铁盒里保存了历次加盖日期戳记的夜班饭票，审计专员里昂核对无误后向内阁请示由谁为这笔陈账买单。",
   "choices": [
     {
-      "label": "财政先垫，接受饭票作为工时凭据",
+      "label": "由财政先行垫付欠薪，正式采纳食堂原始票据作工时旁证",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -4}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 9}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 9
+          }
+        }
       ],
-      "story_log": "出纳第一次凭饭票发了工资。最后一个领钱的人把饼干盒还给了厨娘。",
-      "set_flags": ["job_paid"]
+      "story_log": "出纳局首度承认民间原始餐饮票据的法理效力，最后一批临工领到了滞留薪资。",
+      "set_flags": [
+        "job_paid"
+      ]
     },
     {
-      "label": "封存票据，等厂主清算后再付",
+      "label": "封存既有票据证据，严格等待企业司法破产清算后再议",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": 3}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -4}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
       ],
-      "story_log": "饼干盒进了档案室。几户等不起的工人带着行李去找余岚。"
+      "story_log": "票据悉数封入法院档案室，部分等不起漫长程序的失业家庭被迫含泪出海谋生。"
     },
     {
-      "label": "按半薪工资条核对差额，向厂主追缴",
+      "label": "调出半薪争议时期的核查工资条拼合对账，强令资方足额追缴",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 6}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
       ],
-      "story_log": "贴过半条街的工资条拼回了原样。厂主照着两道骑缝章补了差额。",
-      "requires_flags": ["story_half_wages"],
-      "set_flags": ["job_paid"],
+      "story_log": "两道骑缝票据原样核对如铁证，拒付欠薪的厂主最终被依法强制补齐差额工资。",
+      "requires_flags": [
+        "story_half_wages"
+      ],
+      "set_flags": [
+        "job_paid"
+      ],
       "lock_reason": "需在第 27 回合最低工资争议时暂缓强制标准"
     }
   ]

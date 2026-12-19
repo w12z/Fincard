@@ -1,53 +1,55 @@
 {
-    "id":  "arcadia_ev_farm_depression",
-    "title":  "农业持续萧条",
-    "cooldown":  8,
-    "description":  "粮商的收购价还不够付马车钱。几个州的农户把麦袋卸在议会门口，坐在袋子上等回信。",
-    "choices":  [
-                    {
-                        "label":  "由联邦挂牌收粮",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "inflation",
-                                                           "amount":  0.8
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  -2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  2
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "让农户与粮商自行议价",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "gdp",
-                                                           "amount":  -0.6,
-                                                           "percent":  true
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_farm_depression",
+  "title": "全国农业价格体系崩塌",
+  "cooldown": 8,
+  "description": "大宗粮食收购价甚至跌破铁路与马车运费成本。数个中西部农业州州长与农场主联合会代表把装满麦谷的麻袋直接码在议会大厅外，要求联邦必须出手托市。",
+  "choices": [
+    {
+      "label": "设立联邦粮食平准署，由国家挂牌保底收购余粮",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.8
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        }
+      ],
+      "story_log": "国家收储令下达后谷价快速企稳，农业州得以免于彻底沦为荒漠与弃耕区。"
+    },
+    {
+      "label": "拒绝国家干预定价，听任农户与私人粮商自由议价",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -0.6,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "绝望的农场主宁愿倾倒牛奶、焚烧过剩麦垛也不肯低价贱卖，农业区彻底萧条。"
+    }
+  ]
 }

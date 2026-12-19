@@ -1,13 +1,49 @@
 {
-  "id": "arcadia_ev_credit_freeze", "title": "信贷冻结",
+  "id": "arcadia_ev_credit_freeze",
+  "title": "全行业信贷冻结",
   "act": "第二幕 · 百日抢险",
-  "story_log": "白鸥号停在内港。钥匙交给了港务局，余岚把轮机舱最后一盏灯也熄了。",
-  "description": "银行把蓝单的抵押价划成了零。船厂接到了新港的订单，却买不起第一块钢板。余岚把白鸥号的钥匙交给了港务局，轮机舱的炉火熄了。",
+  "story_log": "全国工业信贷链几近停摆，海峡骨干商船队封存动力、暂停商业航运。",
+  "description": "各商业银行已将航运与工业抵押品估值悉数归零，船厂与制造企业虽手握订单却融不到一分周转金。海峡航运同业会主席克莱尔向内阁递交停航报告：半数商船已被迫封炉入泊。",
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -7, "percent": true } },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 5 } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -12 } },
-    { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -2 } },
-    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": -0.5, "duration": 6, "source": "信贷冻结" } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": -7,
+        "percent": true
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": 5
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": -12
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "inflation",
+        "amount": -2
+      }
+    },
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": -0.5,
+        "duration": 6,
+        "source": "信贷冻结"
+      }
+    }
   ]
 }

@@ -79,6 +79,11 @@ func _test_font_and_license() -> void:
 		texts.append(aid.description)
 	for status: StatusDef in controller.statuses.values():
 		texts.append(status.flavor_text)
+	_expect(controller.interludes.size() >= 8, "Expected interlude cutscenes loaded")
+	for interlude: InterludeDef in controller.interludes.values():
+		texts.append(interlude.chapter_tag + interlude.title + interlude.subtitle)
+		for line: Dictionary in interlude.lines:
+			texts.append(str(line.get("speaker", "")) + str(line.get("role", "")) + str(line.get("text", "")))
 	# These strings are authored prose. Generated mechanics, lock reasons, goals
 	# and hand-written face rules are intentionally outside this corpus.
 	var jargon := RegEx.create_from_string(r"手牌|牌库|抽牌|弃牌|打出卡牌|本回合|下回合|第\s*\d+\s*回合|限时增长|增长加成|政治行动点|政治点|腾飞牌|危机线|目标达成|目标未达|[+-]\s*\d|GDP")
@@ -103,6 +108,8 @@ func _test_font_and_license() -> void:
 		title_texts.append(card.display_name)
 	for cabinet: CabinetDef in controller.cabinets.values():
 		title_texts.append(cabinet.display_name)
+	for interlude: InterludeDef in controller.interludes.values():
+		title_texts.append(interlude.title)
 	for text in title_texts:
 		for index in text.length():
 			var code := text.unicode_at(index)
@@ -224,6 +231,18 @@ func _test_screens() -> void:
 	root.size = Vector2i(1280, 800)
 	await _settle(ui)
 	_expect(root.get_visible_rect().encloses(ui._overlay_root.get_child(0).get_global_rect()), "Story overlay remains inside a smaller viewport")
+	var opening_interlude: InterludeDef = controller.interludes.get(&"arcadia_interlude_01_inauguration")
+	_expect(opening_interlude != null and opening_interlude.lines.size() >= 5, "Opening interlude script exists")
+	if opening_interlude != null:
+		ui.open_interlude(opening_interlude, true, true)
+		await process_frame
+		_expect(ui._interlude_overlay.visible and ui._interlude_active, "Interlude overlay opens full screen")
+		ui._interlude_overlay.jump_to_line(opening_interlude.lines.size() - 2, true)
+		await process_frame
+		_expect(ui._interlude_overlay._tone_badge.visible, "Micro cutaway line shows micro badge")
+		ui._interlude_overlay.skip()
+		await process_frame
+		_expect(not ui._interlude_overlay.visible and not ui._interlude_active, "Skipping interlude closes overlay cleanly")
 	root.size = original_size
 	ui.free()
 	await process_frame

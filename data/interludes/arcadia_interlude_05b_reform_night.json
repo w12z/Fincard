@@ -1,0 +1,47 @@
+{
+  "id": "arcadia_interlude_05b_reform_night",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_review_reform",
+  "chapter_tag": "第五幕终 · 危机留任",
+  "title": "一票之差的内阁长夜",
+  "subtitle": "中期评审未能达标，内阁背负改革军令状再战两年",
+  "lines": [
+    {
+      "bg": "arcadia_ev_review_reform",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "午夜的议会圆顶下气氛冰冷。反对派领袖刚刚念完内阁赤字与未达指标，不信任案的表决只剩下最后一票。"
+    },
+    {
+      "bg": "arcadia_ev_review_reform",
+      "speaker": "薇拉",
+      "role": "劳工与社会保障部长",
+      "portrait": "arcadia_cab_labor",
+      "side": "left",
+      "tone": "macro",
+      "text": "沿岸劳工代表团在最后关头将百万市民联署递上了主席台。反对派妥协了——他们留下这届内阁，但只给两年戴罪改革的限期。"
+    },
+    {
+      "bg": "arcadia_ev_review_reform",
+      "speaker": "诺兰",
+      "role": "内政与公共工程部长",
+      "portrait": "arcadia_cab_interior",
+      "side": "right",
+      "tone": "macro",
+      "text": "没有退路了，执政官。接下来两年我们必须刀刃向内：清理悬账、重组停工船坞、把每一笔滞留拨款重新还给生产与工人。"
+    },
+    {
+      "bg": "arcadia_ev_depositor_anger",
+      "speaker": "",
+      "role": "议会广场外的灯火",
+      "portrait": "",
+      "side": "center",
+      "tone": "micro",
+      "text": "散会时已是凌晨两点。广场栏杆外仍站着十几个裹紧旧工装的港口工人，看见行政厅灯火未灭，默契地把一壶热茶留在门岗桌上才转身消失在雾里。"
+    }
+  ]
+}

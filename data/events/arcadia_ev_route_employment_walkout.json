@@ -1,28 +1,62 @@
 {
   "id": "arcadia_ev_route_employment_walkout",
-  "title": "半张工资条",
+  "title": "半薪危机引爆制造业总罢工",
   "act": "第四幕 · 就业与消费",
   "requires_route": "employment",
-  "requires_flags": ["story_half_wages"],
-  "description": "罐头厂一直没在公约上签字。今天一早，工人把工资条沿中线撕开，在码头铺了半条街。最后半条街留给厂主来走。",
+  "requires_flags": [
+    "story_half_wages"
+  ],
+  "description": "拒签劳资公约的罐头厂克扣薪资彻底激怒产业工人，今晨工人集体停机并将撕裂的半薪工资条铺满港口主干道。工业重镇生产停摆，内阁必须就劳资秩序作出果断裁决。",
   "choices": [
     {
-      "label": "先付欠薪，再签集体合同",
+      "label": "勒令资方清偿全部欠薪并签署强制集体合同",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -5 } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
       ],
-      "set_flags": ["story_consumer_revived"],
-      "story_log": "厂主走完了后半条街，工人拿到了补发的薪水。"
+      "set_flags": [
+        "story_consumer_revived"
+      ],
+      "story_log": "资方被迫全额退赔欠薪，产业工人有序复工，行业劳动法规得以全面落地。"
     },
     {
-      "label": "允许工人接管闲置车间",
+      "label": "允许罢工工会依法接管并重启闲置停工车间",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 2, "percent": true } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 2,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        }
       ],
-      "story_log": "罐头厂仍有欠薪，工人合办的小车间倒先开了张。"
+      "story_log": "工人在闲置厂房挂牌成立劳工合作车间，开创了由职工自主经营的先例。"
     }
   ]
 }

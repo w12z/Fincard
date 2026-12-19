@@ -1,0 +1,38 @@
+{
+  "id": "arcadia_interlude_05a_boom_mandate",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_review_boom",
+  "chapter_tag": "第五幕终 · 腾飞授权",
+  "title": "议会大厅的起立掌声",
+  "subtitle": "中期审计全部达标，联邦迎来自主腾飞两年新任期",
+  "lines": [
+    {
+      "bg": "arcadia_ev_review_boom",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "参众两院联席会议宣读完毕审计委员会报告，议事大厅罕见地没有传来反对派的敲桌声。执政五年，联邦终于跨出大萧条的阴影。"
+    },
+    {
+      "bg": "arcadia_ev_review_boom",
+      "speaker": "凯恩",
+      "role": "财政部长",
+      "portrait": "arcadia_cab_treasury",
+      "side": "left",
+      "tone": "macro",
+      "text": "议长刚刚在两年续任授权书上落下国印，执政官。接下来这两年，我们不再只是求生，而要决定腾飞的红利归属何方。"
+    },
+    {
+      "bg": "arcadia_ev_route_construction_grid",
+      "speaker": "塞琳",
+      "role": "首席经济顾问 · 智囊团",
+      "portrait": "arcadia_cab_braintrust",
+      "side": "right",
+      "tone": "macro",
+      "text": "越是顺风期，越要提防新的垄断寡头与跨海套利。新港资本正涌入白鹭湾——在盛赞与订单背后，利益分配的暗战才刚拉开序幕。"
+    }
+  ]
+}

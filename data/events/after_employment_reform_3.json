@@ -1,40 +1,98 @@
 {
   "id": "after_employment_reform_3",
-  "title": "工作服里缝着船票",
+  "title": "跨海劳务转移的工龄门槛之壁",
   "act": "第六幕 · 工号以外的人",
   "requires_route": "employment",
-  "requires_flags": ["arc_reform"],
-  "description": "新港修船厂缺人，却只认本地工龄。陶铃拆开工作服内衬，里面缝了五年的旧船票。余岚翻开航海日志，指给议员们看她每天上船的时间。",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "新港修船工业正高薪急缺熟练钳工，却筑起壁垒仅认可本地户籍工龄。劳工主席萨拉携外包老工人贴身保留五年的跨海通勤船票、联手克莱尔航海日志在议会大厅作证，请命打通双港劳动资历互认。",
   "choices": [
     {
-      "label": "办转岗夜校，毕业后保留原工龄",
+      "label": "拨款兴办转岗夜校，凡考取结业证书者全额保留五年原工龄",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": -2}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1.5}},
-        {"kind": "gain_card", "params": {"card": "after_employment_reform_portable"}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1.5
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_reform_portable"
+          }
+        }
       ],
-      "story_log": "船舱里摆出一排钳台。陶铃把旧船票夹进第一本教材。",
-      "set_flags": ["job_apprentice"]
+      "story_log": "技校实训台摆进公海船舱，工人们的五年旧日资历重新折算写入国家技工手册。",
+      "set_flags": [
+        "job_apprentice"
+      ]
     },
     {
-      "label": "先派熟手去新港，汇款接济留守家庭",
+      "label": "批准先派成熟技师先行赴新港创汇，建立侨汇专线接济留守家庭",
       "effects": [
-        {"kind": "gain_budget", "params": {"amount": 4}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": 0.8}},
-        {"kind": "gain_card", "params": {"card": "after_employment_reform_portable"}}
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 0.8
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_reform_portable"
+          }
+        }
       ],
-      "story_log": "熟手先上了船，留下的人轮流读寄回来的修船笔记。"
+      "story_log": "高薪技工率先赴对岸修船赚取硬通货寄回母港，靠稳了数百个工业家庭生计。"
     },
     {
-      "label": "凭已兑饭票，向工会申请学徒津贴",
-      "requires_flags": ["job_paid"],
-      "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 5}},
-        {"kind": "gain_card", "params": {"card": "after_employment_reform_portable"}}
+      "label": "凭已核销的夜班凭据，直接向工会专项申请国家学徒津贴",
+      "requires_flags": [
+        "job_paid"
       ],
-      "story_log": "有剪口的饭票换到了学徒津贴。厨娘给新学徒留了头排座位。",
-      "set_flags": ["job_apprentice"],
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "after_employment_reform_portable"
+          }
+        }
+      ],
+      "story_log": "经过核验的饭票凭据顺利换取官方学徒补贴，帮衬青年劳工顺利入行转岗。",
+      "set_flags": [
+        "job_apprentice"
+      ],
       "lock_reason": "需在第 44 回合垫付欠薪或向厂主追缴差额"
     }
   ]

@@ -1,14 +1,47 @@
 {
-  "id": "starter_supply", "title": "供应链中断",
-  "description": "船在外港排成了长队，仓栈里连落脚的地方都没有。修船厂的学徒已经第三次来打听那箱铆钉了。",
+  "id": "starter_supply",
+  "title": "海上通道拥堵与产业链断供",
+  "description": "外港航道连续滞留了大批待卸商船，仓库爆满周转停摆。造船与制造公会已三次向政务院发来紧急备件断供求援函，全港修船工期正逼近停摆红线。",
   "choices": [
-    { "label": "雇马车从旧驿道绕行", "description": "派人去城西找车行。", "effects": [
-      { "kind": "gain_budget", "params": { "amount": -2 } },
-      { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.4 } }
-    ] },
-    { "label": "等港口疏通", "description": "请学徒在门房歇一会儿。", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1, "percent": true } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -2 } }
-    ] }
+    {
+      "label": "立即征调内陆马车与陆路驿道实施高成本绕行转运",
+      "description": "令交通署征调陆运车队转运急需工业备件。",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "label": "保留物流财政开销，稳住节奏等待外港疏通再提货",
+      "description": "通知制造业公会暂歇等待海港疏浚恢复。",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        }
+      ]
+    }
   ]
 }

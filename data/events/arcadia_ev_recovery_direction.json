@@ -1,32 +1,74 @@
 {
   "id": "arcadia_ev_recovery_direction",
-  "title": "复苏路线",
-  "act": "第三幕 · 下一船货",
-  "description": "「白鸥号」停航后，余岚第一次带着空白蓝单走进议会。她问，下一趟船该装钢轨、口粮，还是一箱等着兑现的汇票？",
+  "title": "五年国策路线抉择",
+  "act": "第三幕 · 国家航向",
+  "description": "大危机刚刚止血，国库仅余集中攻坚一条主线的战略空间。内政部长诺兰主张重金筑坝建网、劳工部长薇拉呼吁工薪消费托底、财政部长凯恩力推公债与信用动员。全联邦等待执政官定夺下一阶段主引擎。",
   "choices": [
     {
-      "label": "给工地运钢轨",
-      "description": "苏禾已经量好了从码头到工地的路。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_construction_launch" } },
-        { "kind": "apply_modifier", "params": { "scope": "special", "target": "completion_supply", "duration": -1 } }],
+      "label": "确立「公共建设」国策主线",
+      "description": "国家电网总工汉娜已报送首批大坝与港口基建预算案。",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_construction_launch"
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "special",
+            "target": "completion_supply",
+            "duration": -1
+          }
+        }
+      ],
       "recovery_route": "construction",
-      "story_log": "余岚在复航舱单上先记下第一批钢轨的尺寸。苏禾赶在落潮前来量好了码头吊臂的跨度。"
+      "story_log": "内阁敲定公共建设优先战略，第一批国家重工钢轨与变电设备正式批复调运。"
     },
     {
-      "label": "给码头食堂运口粮",
-      "description": "陶铃说，夜班工人已经两天没吃上热饭。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_employment_payday" } },
-        { "kind": "apply_modifier", "params": { "scope": "special", "target": "employment_training", "duration": -1 } }],
+      "label": "确立「就业与消费」国策主线",
+      "description": "劳工联合会主席萨拉携百万停薪家庭调查报告请求优先保就业。",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_employment_payday"
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "special",
+            "target": "employment_training",
+            "duration": -1
+          }
+        }
+      ],
       "recovery_route": "employment",
-      "story_log": "码头食堂亮起了灯。陶铃把第一张饭票留给了还在船上值夜的水手。"
+      "story_log": "内阁敲定民生就业优先战略，工资保障金与夜班补贴法案当夜生效。"
     },
     {
-      "label": "替两岸票号捎去汇票",
-      "description": "邮局的夜班员想先清点待发运的汇票。",
-      "effects": [{ "kind": "gain_card", "params": { "card": "combo_fiscal_clearing" } },
-        { "kind": "apply_modifier", "params": { "scope": "special", "target": "fiscal_reserve", "duration": -1 } }],
+      "label": "确立「财政动员」国策主线",
+      "description": "邮政清算署主任格蕾丝请求优先重构跨海公债与全国清算网。",
+      "effects": [
+        {
+          "kind": "gain_card",
+          "params": {
+            "card": "combo_fiscal_clearing"
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "special",
+            "target": "fiscal_reserve",
+            "duration": -1
+          }
+        }
+      ],
       "recovery_route": "fiscal",
-      "story_log": "邮局的夜班员郁青领走了装汇票的铁箱。第二天清早，窗前多了一块手写的兑付告示。"
+      "story_log": "内阁敲定财政信用优先战略，复兴公债发行与跨港结算中心正式挂牌启动。"
     }
   ]
 }

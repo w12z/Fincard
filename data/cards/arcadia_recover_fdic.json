@@ -2,7 +2,7 @@
   "rarity": "rare",
   "reward_min_turn": 17,
   "id": "arcadia_recover_fdic", "display_name": "联邦存款保险",
-  "description": "余岚陪老水手去换存折。他把封底那枚联邦印章摸了又摸，才肯收进口袋。",
+  "description": "克莱尔陪老水手去换存折。他把封底那枚联邦印章摸了又摸，才肯收进口袋。",
   "card_type": "reform", "once_per_run": true, "cost": 2, "political_cost": 2,
   "effects": [
     { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } },

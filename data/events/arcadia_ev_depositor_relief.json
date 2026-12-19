@@ -1,12 +1,22 @@
 {
   "id": "arcadia_ev_depositor_relief",
-  "title": "储户排起有序长队",
+  "title": "金融窗口秩序恢复",
   "act": "第二幕 · 百日抢险",
-  "requires_flags": ["story_saved_banks"],
-  "description": "紧急注资后的第四张兑付告示终于贴出。排在头一个的余岚取了船员们的积蓄，又把钱推回柜台。这回存折上写的是「复航保证金」。",
-  "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+  "requires_flags": [
+    "story_saved_banks"
   ],
-  "set_flags": ["story_credit_stabilized"],
-  "story_log": "余岚把写着「复航保证金」的存折交给大副保管。"
+  "description": "联邦注资后的第四批兑付公文刚贴出，重整营业的储蓄行长阶前终于从喧哗挤兑变为安静的长队。克莱尔作为首批受偿航运代表取出现钞后，当众将全额重新存回专户，存折抬头印着「复航保证金」。",
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 5
+      }
+    }
+  ],
+  "set_flags": [
+    "story_credit_stabilized"
+  ],
+  "story_log": "全国银行业恐慌显著退潮，航运界带头将兑出资金回存复工担保专户。"
 }

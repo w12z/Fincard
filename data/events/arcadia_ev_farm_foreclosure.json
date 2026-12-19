@@ -1,46 +1,48 @@
 {
-    "id":  "arcadia_ev_farm_foreclosure",
-    "title":  "农场止赎潮",
-    "min_turn":  17,
-    "cooldown":  8,
-    "description":  "银行的人带着封条挨家敲门。有位农妇在地契背面写下了播种日期，问他们能不能等到收割以后再来。",
-    "choices":  [
-                    {
-                        "label":  "将查封令暂缓到秋收后",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  -2
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "准许银行依约收回农场",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -3
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "unemployment",
-                                                           "amount":  0.5
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_farm_foreclosure",
+  "title": "全国农村土地止赎拍卖潮",
+  "min_turn": 17,
+  "cooldown": 8,
+  "description": "各大商业银行的法警带着查封令成批进驻欠贷农场，中西部半数耕地面临被银行强行拍卖易主，乡村联合会已出现集体持械阻挠拍卖的苗头。",
+  "choices": [
+    {
+      "label": "颁布联邦紧急止赎暂缓令，延期至秋收结算后再议",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        }
+      ],
+      "story_log": "查封令被强行冻结至秋收季，濒临破产的家庭农场总算赢来了一季喘息。"
+    },
+    {
+      "label": "维护契约神圣性，准许银行依法收回违约抵押土地",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 0.5
+          }
+        }
+      ],
+      "story_log": "大批失地农民瞬间变成城市流民，虽然银行坏账账面收回了部分土地资产。"
+    }
+  ]
 }

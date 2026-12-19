@@ -1,15 +1,56 @@
 {
-  "id": "arcadia_ev_dust_bowl", "title": "尘暴", "min_turn": 21, "cooldown": 10,
-  "description": "连续两季无雨，黄尘翻过内陆麦田，沿河公路上排起拉着农具与家当的篷车。",
+  "id": "arcadia_ev_dust_bowl",
+  "title": "内陆粮产区特大尘暴灾害",
+  "min_turn": 21,
+  "cooldown": 10,
+  "description": "连续两季颗粒无收加上狂风黑尘吞没内陆核心麦区，数以万计破产农户结成流民车队沿跨州公路向沿海城市涌来，急待联邦统筹赈济。",
   "choices": [
-    { "label": "联邦赈灾与安置", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-      { "kind": "gain_budget", "params": { "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -0.5 } }
-    ] },
-    { "label": "交由州政府自救", "effects": [
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -1.2, "percent": true } }
-    ] }
+    {
+      "label": "启动联邦跨州救灾安置预算并调度紧急口粮",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -0.5
+          }
+        }
+      ],
+      "story_log": "国家赈灾专列开赴重灾各州，临时安居工区稳住了崩溃边缘的流民潮。"
+    },
+    {
+      "label": "严控中央开支，责成受灾各州政府自行筹款救灾",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1.2,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "财政紧张的农业州无力兜底，大量逃荒劳动力涌入港口加剧了工业区失业竞争。"
+    }
   ]
 }

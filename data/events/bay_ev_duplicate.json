@@ -1,26 +1,53 @@
 {
   "id": "bay_ev_duplicate",
-  "title": "铁盒里的蓝单",
-  "act": "白鹭湾 · 票号回信",
-  "requires_flags": ["story_partner_fiscal"],
-  "description": "两位经理带来同一笔货款的收据。林澄打开铁盒，透着灯光一比，连墨渍都严丝合缝。两人都伸手去拿上面那一张。",
+  "title": "跨海结算中的同号重复凭单",
+  "act": "白鹭湾 · 金融协约",
+  "requires_flags": [
+    "story_partner_fiscal"
+  ],
+  "description": "两位跨海商业行高管同时持完全吻合、连批注墨渍都一模一样的蓝单复联前来贴现。审计专员里昂调出封存铁盒比对原件确认必有一假，双边金融互信面临考验。",
   "choices": [
     {
-      "label": "请两岸票号公开账簿，逐笔核对",
+      "label": "勒令两岸商业行全部公开底层台账，联合逐笔核验销账",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": 4 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
       ],
-      "set_flags": ["story_bay_shared"],
-      "story_log": "重号清单贴出后，一位掌柜赶在关门前送回了多领的那笔钱。"
+      "set_flags": [
+        "story_bay_shared"
+      ],
+      "story_log": "重号核查公告刚刚张贴，涉事商业行高管便在关闸前默默退回了重复冒领的巨款。"
     },
     {
-      "label": "由本港票号担保，维持兑付",
+      "label": "为防止金融恐慌外溢，由本港主力清算行出面担保持续兑付",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 0.6 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.6
+          }
+        }
       ],
-      "story_log": "本港照单兑付。铁盒上多了一把锁。"
+      "story_log": "本港按单兜底保住了商业通道平稳运行，审计处则对铁盒重单加设了双锁监管。"
     }
   ]
 }

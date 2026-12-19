@@ -1,28 +1,68 @@
 {
   "id": "arcadia_ev_central_bank_debate",
-  "title": "银根松紧之争",
+  "title": "联邦银根松紧之争",
   "act": "第一幕 · 浮华盛世",
-  "description": "麦仓里堆满了去年的粮食，仓单在交易所却又涨了一倍。联储理事带来两份抵押契约，只有一份留出了验货员签字的地方。",
+  "description": "粮食库存持续积压，大宗仓单在二级市场价格却翻倍暴涨。联储理事会紧急呈上两份再贴现放款草案：一份沿用自由仓单贴现，另一份强制附带海事审计验货签章。",
   "choices": [
     {
-      "label": "准许银行凭仓单放款",
+      "label": "维持宽松贴现，准许凭仓单直接放款",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "interest_rate", "amount": -1 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "interest_rate",
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1
+          }
+        }
       ],
-      "set_flags": ["story_loose_credit"],
-      "story_log": "柜员收下仓单，连粮仓的地址也没问。赶在午钟前，柜台上的空白契约就用完了。"
+      "set_flags": [
+        "story_loose_credit"
+      ],
+      "story_log": "商业银行照单全收大宗仓单，信用扩张的速度彻底脱离现货周转。"
     },
     {
-      "label": "放款前须附验货记录",
+      "label": "严格监管，放款前须附联邦验货记录",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "interest_rate", "amount": 1 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "interest_rate",
+            "amount": 1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
       ],
-      "set_flags": ["story_tight_credit"],
-      "story_log": "联储派来的验货员天没亮就到了。守仓人翻了半天，才找到后仓的钥匙。"
+      "set_flags": [
+        "story_tight_credit"
+      ],
+      "story_log": "联储稽核员凌晨封存港区抽检账册，数笔空头抵押贷款被当场退回。"
     }
   ]
 }

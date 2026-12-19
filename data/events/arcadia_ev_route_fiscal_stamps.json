@@ -1,27 +1,54 @@
 {
   "id": "arcadia_ev_route_fiscal_stamps",
-  "title": "零钱凑成的公债",
+  "title": "复兴公债募资缺口与零钱动员",
   "act": "第四幕 · 财政动员",
   "requires_route": "fiscal",
-  "requires_flags": ["story_local_bonds"],
-  "description": "港内认购只凑齐半数款项。杂货铺老板捎来一本贴满邮票的簿子，问能不能每攒够一页，就换一张小额公债。",
+  "requires_flags": [
+    "story_local_bonds"
+  ],
+  "description": "港内封闭认购仅凑足目标资金的一半，国家信用动员面临流产风险。全港小商户与邮政局联名提出「零钱集券」方案，提议通过邮政系统向百万市民发行可分期积攒的小额储蓄公债。",
   "choices": [
     {
-      "label": "委托邮局代售小额债券",
+      "label": "授权联邦邮政局全国代售可分期积攒的小额债券",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": 4 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
       ],
-      "set_flags": ["story_postal_bonds"],
-      "story_log": "白鹭湾买下第一张小额债券的人，是那位杂货铺老板。"
+      "set_flags": [
+        "story_postal_bonds"
+      ],
+      "story_log": "全国邮局网点全面开售微额印花公债，民间零散储蓄成功汇聚进国家复兴国库。"
     },
     {
-      "label": "改收预付运费，优先修船",
+      "label": "否决小额代售，改向航运商提前预收下季运费",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 3, "percent": true } },
-        { "kind": "gain_political_capital", "params": { "amount": 1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        }
       ],
-      "story_log": "船东预付了春天的运费，旧船坞又接到了活。"
+      "story_log": "船东预付运费解了燃眉之急，但部分船坞和商行被迫承受了沉重的提前抽血。"
     }
   ]
 }

@@ -1,53 +1,55 @@
 {
-    "id":  "arcadia_ev_war_debt",
-    "title":  "战债之争",
-    "cooldown":  10,
-    "description":  "昔日盟国的使节带来一封减债请求和一张订货单。说完来意，他把两张纸叠在一起，推到桌子中央。",
-    "choices":  [
-                    {
-                        "label":  "减免盟国战债",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "gdp",
-                                                           "amount":  1,
-                                                           "percent":  true
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  -2
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  1
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "坚持收回战债",
-                        "effects":  [
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  1
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "gdp",
-                                                           "amount":  -0.5,
-                                                           "percent":  true
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_war_debt",
+  "title": "昔日盟国的战债减免外交较量",
+  "cooldown": 10,
+  "description": "外交国务卿引见昔日战争盟国全权特使。特使将一纸庞大工业品采购意向书与一封请求免除旧战债的外交备忘录并排推至长桌中央，静候联邦作出战略交换。",
+  "choices": [
+    {
+      "label": "着眼长远外贸市场，部分减免或展期昔日盟国战债",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 1
+          }
+        }
+      ],
+      "story_log": "财政部核销部分账面远期债权，换来了对方立刻签单采购本国过剩工业品。"
+    },
+    {
+      "label": "严守契约原则，拒绝任何战债减免、坚持全额追偿",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -0.5,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "盟国被迫凑款偿付到期本息充实国库，但原本准备签署的采购订单也随之缩水。"
+    }
+  ]
 }

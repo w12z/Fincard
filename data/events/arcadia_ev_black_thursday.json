@@ -2,17 +2,84 @@
   "id": "arcadia_ev_black_thursday",
   "title": "黑色星期四",
   "act": "第二幕 · 危机骤临",
-  "story_log": "交易所停市。林澄把作废的蓝单按船名装箱，留作清算凭据。",
-  "description": "今早九点，交易所第一次拒收蓝单。九点一刻，码头仓库的锁被砸开。林澄从人堆里挤出来，手里攥着三张抵押凭证。纸上那船麦子，昨晚就已经磨成了面粉。",
+  "story_log": "全联邦交易所宣布停市，审计署将作废蓝单分类装箱封存，作为国家接管与清偿总凭据。",
+  "description": "早盘九点整，全国交易所宣布拒收一切白鹭湾跨海结算票据；十五分钟后，连锁清偿违约击穿同业拆借市场。工业指数断崖下挫，各州商行纷纷向联邦急电求援，海事审计专员里昂奉命封存全国待清偿货单总账。",
   "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -8, "percent": true, "scale_modifier": "market_worry", "amount_per_stack": -3 } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -16, "scale_modifier": "market_worry", "amount_per_stack": -3 } },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 16 } },
-    { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 8 } },
-    { "kind": "remove_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "temporary_only": true, "positive_only": true } },
-    { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "op": "add", "value": -0.6, "duration": 6, "source": "股灾余波" } },
-    { "kind": "remove_modifier", "params": { "scope": "special", "target": "stock_market_frenzy" } },
-    { "kind": "remove_modifier", "params": { "scope": "special", "target": "market_worry" } },
-    { "kind": "apply_modifier", "params": { "scope": "special", "target": "confidence_crash", "duration": -1, "stacks": 1 } }
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": -8,
+        "percent": true,
+        "scale_modifier": "market_worry",
+        "amount_per_stack": -3
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": -16,
+        "scale_modifier": "market_worry",
+        "amount_per_stack": -3
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": 16
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "inflation",
+        "amount": 8
+      }
+    },
+    {
+      "kind": "remove_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "temporary_only": true,
+        "positive_only": true
+      }
+    },
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "coefficient",
+        "target": "gdp_auto",
+        "op": "add",
+        "value": -0.6,
+        "duration": 6,
+        "source": "股灾余波"
+      }
+    },
+    {
+      "kind": "remove_modifier",
+      "params": {
+        "scope": "special",
+        "target": "stock_market_frenzy"
+      }
+    },
+    {
+      "kind": "remove_modifier",
+      "params": {
+        "scope": "special",
+        "target": "market_worry"
+      }
+    },
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "special",
+        "target": "confidence_crash",
+        "duration": -1,
+        "stacks": 1
+      }
+    }
   ]
 }

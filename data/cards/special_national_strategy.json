@@ -1,6 +1,6 @@
 {
   "id": "special_national_strategy", "display_name": "国家发展蓝图", "rarity": "special",
-  "description": "制图员拼起全国的海岸线，发现纸不够大。余岚把航海图往桌边推了推。",
+  "description": "制图员拼起全国的海岸线，发现纸不够大。克莱尔把航海图往桌边推了推。",
   "card_type": "reform", "cost": 3, "political_cost": 2, "once_per_run": true,
   "effects": [
     { "kind": "apply_modifier", "params": { "scope": "coefficient", "target": "gdp_auto", "value": 0.4, "duration": -1, "source": "国家发展蓝图" } },

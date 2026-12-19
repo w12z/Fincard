@@ -102,6 +102,7 @@ func _show_save_error(message: String) -> void:
 func _enter_game(scenario_id: StringName, resuming: bool = false) -> void:
 	var ui := GameUI.new()
 	ui.remember_pace = get_tree().current_scene == self
+	ui.enable_interludes = true
 	_swap(ui)
 	ui.exit_requested.connect(_show_menu)
 	ui.setup(controller, scenario_id, resuming)

@@ -1,32 +1,82 @@
 {
   "id": "arcadia_ev_bank_panic",
-  "title": "恐慌蔓延·银行倒闭潮",
+  "title": "全国挤兑潮与银行停业危机",
   "act": "第二幕 · 百日抢险",
-  "description": "白鹭湾储蓄行门外，队伍从码头排到了食堂。经理摊开账簿，库里的现银只够付到今天中午。余岚排在最后，她替全船人来取这个月的工钱。",
+  "description": "从首都到白鹭湾，各地储蓄行门前挤满兑现人潮。多家骨干银行总经理紧急致电财政部：金库现钞仅够撑到正午。航运同业会主席克莱尔携全行业发薪担保函赶赴内阁请求兜底。",
   "choices": [
     {
-      "label": "紧急注资救助银行",
-      "description": "请经理留在柜台前。",
+      "label": "批准联邦紧急注资，兜底维持营业",
+      "description": "责成各行长守住兑付窗口。",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -8 } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 3 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -8
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
       ],
-      "set_flags": ["story_saved_banks"],
-      "followup_events": [{ "event": "arcadia_ev_depositor_relief", "delay": 4 }],
-      "story_log": "运钞车从后巷进了银行。天黑前，经理把「暂停兑付」的木牌收回柜台下。"
+      "set_flags": [
+        "story_saved_banks"
+      ],
+      "followup_events": [
+        {
+          "event": "arcadia_ev_depositor_relief",
+          "delay": 4
+        }
+      ],
+      "story_log": "联邦押运车队赶在正午前抵达各大金库，多州储蓄行陆续撤下停兑告示。"
     },
     {
-      "label": "让银行停业清算",
-      "description": "请清算员接管金库。",
+      "label": "拒绝无底洞救助，依法接管清算",
+      "description": "派遣联邦清算官封存金库。",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -14 } },
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -6, "percent": true } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 5 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -14
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -6,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 5
+          }
+        }
       ],
-      "set_flags": ["story_banks_failed"],
-      "followup_events": [{ "event": "arcadia_ev_depositor_anger", "delay": 4 }],
-      "story_log": "经理交出了钥匙。余岚让水手们在存折上写好住址，等清算员来信。"
+      "set_flags": [
+        "story_banks_failed"
+      ],
+      "followup_events": [
+        {
+          "event": "arcadia_ev_depositor_anger",
+          "delay": 4
+        }
+      ],
+      "story_log": "联邦接管组查封停业银行金库，大批储户与航运发薪账户被迫转入漫长清偿程序。"
     }
   ]
 }

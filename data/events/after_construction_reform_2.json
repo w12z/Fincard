@@ -1,15 +1,15 @@
 {
   "id": "after_construction_reform_2",
-  "title": "第八台，第二份账",
+  "title": "历史假账引发的重复债权诉讼",
   "act": "第六幕 · 旧港重组",
   "requires_route": "construction",
   "requires_flags": [
     "arc_reform"
   ],
-  "description": "林澄翻出当年失踪的第八台变压器的账页。设备款和保险款都算进了欠债，两个债主竟拿着相同编号的收据。法院给了三天，逾期就得按账面清偿。",
+  "description": "重组清算中，审计专员里昂再次比对出当年失踪「第八号变压器」的离奇账页：两家外部债权机构竟然持着同号设备与保险收据重复索款。法院限定三日内结案，否则港区资产将按假账强行清偿。",
   "choices": [
     {
-      "label": "停工复核，冻结两笔可疑债权",
+      "label": "冻结涉案两笔可疑债权，暂停施工展开全面司法复核",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -30,10 +30,10 @@
       "set_flags": [
         "works_audit"
       ],
-      "story_log": "仓库重新封存。林澄逐笔比对旧单，给法庭送去了一份重号清单。"
+      "story_log": "港区再次封闭复勘，里昂向法院呈交完整重号对账铁证，强行拦住国库失血。"
     },
     {
-      "label": "折价和解，先让吊机复工",
+      "label": "放弃漫长取证，由财政出面折价和解换取吊机即刻复工",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -56,10 +56,10 @@
       "set_flags": [
         "works_settle"
       ],
-      "story_log": "债主收下折价债券。法院收起了那两份还没核清的收据。"
+      "story_log": "债权机构收下折价重组债息退场，吊机重转却让一笔含糊旧账草草入账。"
     },
     {
-      "label": "调取旧案的清查底册，当庭销去重债",
+      "label": "直接调取当年审计风波清查底册，当庭核销重复债权",
       "effects": [
         {
           "kind": "gain_budget",
@@ -78,7 +78,7 @@
       "set_flags": [
         "works_audit"
       ],
-      "story_log": "当年追查变压器留下的底册救了码头。法庭驳回了重复索款。",
+      "story_log": "当年专项督察底册成为铁证，最高法庭当庭驳回重复索款、为港区卸下巨债。",
       "requires_flags": [
         "story_clean_construction"
       ],

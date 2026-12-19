@@ -1,7 +1,7 @@
 {
   "id": "arcadia",
   "display_name": "阿卡迪亚联邦",
-  "description": "白鹭湾的泊位已经订到下个月，连理发店都挂起了股票行情板。你宣誓就职的早晨，港务局送来一份扩建码头的请愿书。信封里还夹着一张蓝色货单，背面有一行铅笔字。「烦请核对原件。理货员林澄。」",
+  "description": "白鹭湾的远洋泊位预订已经排到下月，街头理发店都挂起了证券行情黑板。你宣誓就任联邦执政官的清晨，行政长桌上铺满了港口扩建案、外贸盈余表与银行拆借报告——信封夹层里压着海事审计专员里昂的一行铅笔密注：「多份货单似有重押之嫌，请予复核原件。」",
   "starting_deck": [
     "policy_asset_disposal",
     "investment_inventory_restock",
@@ -37,69 +37,301 @@
     "arcadia_ev_market_flourish"
   ],
   "scheduled_events": [
-    { "turn": 3, "event": "bay_ev_partners" },
-    { "turn": 5, "event": "arcadia_ev_margin_boom" },
-    { "turn": 11, "event": "arcadia_ev_central_bank_debate" },
-    { "turn": 14, "event": "arcadia_ev_three_receipts" },
-    { "turn": 16, "phase": "turn_end", "event": "arcadia_ev_black_thursday" },
-    { "turn": 17, "event": "arcadia_ev_market_stabilization" },
-    { "turn": 18, "event": "arcadia_ev_bank_panic" },
-    { "turn": 19, "event": "arcadia_ev_financial_reorganization" },
-    { "turn": 20, "event": "arcadia_ev_credit_freeze" },
-    { "turn": 21, "event": "arcadia_ev_recovery_plan" },
-    { "turn": 24, "phase": "turn_end", "event": "arcadia_ev_recovery_direction" },
-    { "turn": 25, "event": "arcadia_ev_recovery_institutions" },
-    { "turn": 27, "route": "construction", "event": "arcadia_ev_route_construction_audit" },
-    { "turn": 27, "route": "employment", "event": "arcadia_ev_route_employment_wages" },
-    { "turn": 27, "route": "fiscal", "event": "arcadia_ev_route_fiscal_deadlock" },
-    { "turn": 29, "event": "arcadia_ev_recovery_support" },
-    { "turn": 31, "route": "construction", "event": "arcadia_ev_route_construction_grid" },
-    { "turn": 31, "route": "employment", "event": "arcadia_ev_route_employment_revival" },
-    { "turn": 31, "route": "fiscal", "event": "arcadia_ev_route_fiscal_bonds" },
-    { "turn": 31, "route": "construction", "event": "arcadia_ev_route_construction_blackout" },
-    { "turn": 31, "route": "employment", "event": "arcadia_ev_route_employment_walkout" },
-    { "turn": 31, "route": "fiscal", "event": "arcadia_ev_route_fiscal_stamps" },
-    { "turn": 33, "event": "arcadia_ev_recovery_mobilization" },
-    { "turn": 35, "event": "arcadia_ev_charter" },
-    {"turn": 37, "event": "arcadia_ev_last_edition"},
-    {"turn": 40, "phase": "turn_end", "event": "arcadia_ev_review_boom"},
-    {"turn": 40, "phase": "turn_end", "event": "arcadia_ev_review_reform"},
-    {"turn": 41, "route": "construction", "event": "after_construction_boom_1"},
-    {"turn": 41, "route": "construction", "event": "after_construction_reform_1"},
-    {"turn": 41, "route": "employment", "event": "after_employment_boom_1"},
-    {"turn": 41, "route": "employment", "event": "after_employment_reform_1"},
-    {"turn": 41, "route": "fiscal", "event": "after_fiscal_boom_1"},
-    {"turn": 41, "route": "fiscal", "event": "after_fiscal_reform_1"},
-    {"turn": 44, "route": "construction", "event": "after_construction_boom_2"},
-    {"turn": 44, "route": "construction", "event": "after_construction_reform_2"},
-    {"turn": 44, "route": "employment", "event": "after_employment_boom_2"},
-    {"turn": 44, "route": "employment", "event": "after_employment_reform_2"},
-    {"turn": 44, "route": "fiscal", "event": "after_fiscal_boom_2"},
-    {"turn": 44, "route": "fiscal", "event": "after_fiscal_reform_2"},
-    {"turn": 46, "event": "arcadia_ev_press_readers"},
-    {"turn": 46, "event": "arcadia_ev_press_shipping"},
-    {"turn": 46, "event": "arcadia_ev_press_streets"},
-    {"turn": 48, "route": "construction", "event": "after_construction_boom_3"},
-    {"turn": 48, "route": "construction", "event": "after_construction_reform_3"},
-    {"turn": 48, "route": "employment", "event": "after_employment_boom_3"},
-    {"turn": 48, "route": "employment", "event": "after_employment_reform_3"},
-    {"turn": 48, "route": "fiscal", "event": "after_fiscal_boom_3"},
-    {"turn": 48, "route": "fiscal", "event": "after_fiscal_reform_3"},
-    {"turn": 49, "event": "arcadia_ev_fair"},
-    {"turn": 49, "event": "arcadia_ev_reform_vote"},
-    {"turn": 51, "route": "construction", "event": "after_construction_boom_4"},
-    {"turn": 51, "route": "construction", "event": "after_construction_reform_4"},
-    {"turn": 51, "route": "employment", "event": "after_employment_boom_4"},
-    {"turn": 51, "route": "employment", "event": "after_employment_reform_4"},
-    {"turn": 51, "route": "fiscal", "event": "after_fiscal_boom_4"},
-    {"turn": 51, "route": "fiscal", "event": "after_fiscal_reform_4"},
-    {"turn": 53, "event": "arcadia_ev_archive"},
-    {"turn": 55, "route": "construction", "event": "after_construction_boom_5"},
-    {"turn": 55, "route": "construction", "event": "after_construction_reform_5"},
-    {"turn": 55, "route": "employment", "event": "after_employment_boom_5"},
-    {"turn": 55, "route": "employment", "event": "after_employment_reform_5"},
-    {"turn": 55, "route": "fiscal", "event": "after_fiscal_boom_5"},
-    {"turn": 55, "route": "fiscal", "event": "after_fiscal_reform_5"}
+    {
+      "turn": 3,
+      "event": "bay_ev_partners"
+    },
+    {
+      "turn": 5,
+      "event": "arcadia_ev_margin_boom"
+    },
+    {
+      "turn": 11,
+      "event": "arcadia_ev_central_bank_debate"
+    },
+    {
+      "turn": 14,
+      "event": "arcadia_ev_three_receipts"
+    },
+    {
+      "turn": 16,
+      "phase": "turn_end",
+      "event": "arcadia_ev_black_thursday"
+    },
+    {
+      "turn": 17,
+      "event": "arcadia_ev_market_stabilization"
+    },
+    {
+      "turn": 18,
+      "event": "arcadia_ev_bank_panic"
+    },
+    {
+      "turn": 19,
+      "event": "arcadia_ev_financial_reorganization"
+    },
+    {
+      "turn": 20,
+      "event": "arcadia_ev_credit_freeze"
+    },
+    {
+      "turn": 21,
+      "event": "arcadia_ev_recovery_plan"
+    },
+    {
+      "turn": 24,
+      "phase": "turn_end",
+      "event": "arcadia_ev_recovery_direction"
+    },
+    {
+      "turn": 25,
+      "event": "arcadia_ev_recovery_institutions"
+    },
+    {
+      "turn": 27,
+      "route": "construction",
+      "event": "arcadia_ev_route_construction_audit"
+    },
+    {
+      "turn": 27,
+      "route": "employment",
+      "event": "arcadia_ev_route_employment_wages"
+    },
+    {
+      "turn": 27,
+      "route": "fiscal",
+      "event": "arcadia_ev_route_fiscal_deadlock"
+    },
+    {
+      "turn": 29,
+      "event": "arcadia_ev_recovery_support"
+    },
+    {
+      "turn": 31,
+      "route": "construction",
+      "event": "arcadia_ev_route_construction_grid"
+    },
+    {
+      "turn": 31,
+      "route": "employment",
+      "event": "arcadia_ev_route_employment_revival"
+    },
+    {
+      "turn": 31,
+      "route": "fiscal",
+      "event": "arcadia_ev_route_fiscal_bonds"
+    },
+    {
+      "turn": 31,
+      "route": "construction",
+      "event": "arcadia_ev_route_construction_blackout"
+    },
+    {
+      "turn": 31,
+      "route": "employment",
+      "event": "arcadia_ev_route_employment_walkout"
+    },
+    {
+      "turn": 31,
+      "route": "fiscal",
+      "event": "arcadia_ev_route_fiscal_stamps"
+    },
+    {
+      "turn": 33,
+      "event": "arcadia_ev_recovery_mobilization"
+    },
+    {
+      "turn": 35,
+      "event": "arcadia_ev_charter"
+    },
+    {
+      "turn": 37,
+      "event": "arcadia_ev_last_edition"
+    },
+    {
+      "turn": 40,
+      "phase": "turn_end",
+      "event": "arcadia_ev_review_boom"
+    },
+    {
+      "turn": 40,
+      "phase": "turn_end",
+      "event": "arcadia_ev_review_reform"
+    },
+    {
+      "turn": 41,
+      "route": "construction",
+      "event": "after_construction_boom_1"
+    },
+    {
+      "turn": 41,
+      "route": "construction",
+      "event": "after_construction_reform_1"
+    },
+    {
+      "turn": 41,
+      "route": "employment",
+      "event": "after_employment_boom_1"
+    },
+    {
+      "turn": 41,
+      "route": "employment",
+      "event": "after_employment_reform_1"
+    },
+    {
+      "turn": 41,
+      "route": "fiscal",
+      "event": "after_fiscal_boom_1"
+    },
+    {
+      "turn": 41,
+      "route": "fiscal",
+      "event": "after_fiscal_reform_1"
+    },
+    {
+      "turn": 44,
+      "route": "construction",
+      "event": "after_construction_boom_2"
+    },
+    {
+      "turn": 44,
+      "route": "construction",
+      "event": "after_construction_reform_2"
+    },
+    {
+      "turn": 44,
+      "route": "employment",
+      "event": "after_employment_boom_2"
+    },
+    {
+      "turn": 44,
+      "route": "employment",
+      "event": "after_employment_reform_2"
+    },
+    {
+      "turn": 44,
+      "route": "fiscal",
+      "event": "after_fiscal_boom_2"
+    },
+    {
+      "turn": 44,
+      "route": "fiscal",
+      "event": "after_fiscal_reform_2"
+    },
+    {
+      "turn": 46,
+      "event": "arcadia_ev_press_readers"
+    },
+    {
+      "turn": 46,
+      "event": "arcadia_ev_press_shipping"
+    },
+    {
+      "turn": 46,
+      "event": "arcadia_ev_press_streets"
+    },
+    {
+      "turn": 48,
+      "route": "construction",
+      "event": "after_construction_boom_3"
+    },
+    {
+      "turn": 48,
+      "route": "construction",
+      "event": "after_construction_reform_3"
+    },
+    {
+      "turn": 48,
+      "route": "employment",
+      "event": "after_employment_boom_3"
+    },
+    {
+      "turn": 48,
+      "route": "employment",
+      "event": "after_employment_reform_3"
+    },
+    {
+      "turn": 48,
+      "route": "fiscal",
+      "event": "after_fiscal_boom_3"
+    },
+    {
+      "turn": 48,
+      "route": "fiscal",
+      "event": "after_fiscal_reform_3"
+    },
+    {
+      "turn": 49,
+      "event": "arcadia_ev_fair"
+    },
+    {
+      "turn": 49,
+      "event": "arcadia_ev_reform_vote"
+    },
+    {
+      "turn": 51,
+      "route": "construction",
+      "event": "after_construction_boom_4"
+    },
+    {
+      "turn": 51,
+      "route": "construction",
+      "event": "after_construction_reform_4"
+    },
+    {
+      "turn": 51,
+      "route": "employment",
+      "event": "after_employment_boom_4"
+    },
+    {
+      "turn": 51,
+      "route": "employment",
+      "event": "after_employment_reform_4"
+    },
+    {
+      "turn": 51,
+      "route": "fiscal",
+      "event": "after_fiscal_boom_4"
+    },
+    {
+      "turn": 51,
+      "route": "fiscal",
+      "event": "after_fiscal_reform_4"
+    },
+    {
+      "turn": 53,
+      "event": "arcadia_ev_archive"
+    },
+    {
+      "turn": 55,
+      "route": "construction",
+      "event": "after_construction_boom_5"
+    },
+    {
+      "turn": 55,
+      "route": "construction",
+      "event": "after_construction_reform_5"
+    },
+    {
+      "turn": 55,
+      "route": "employment",
+      "event": "after_employment_boom_5"
+    },
+    {
+      "turn": 55,
+      "route": "employment",
+      "event": "after_employment_reform_5"
+    },
+    {
+      "turn": 55,
+      "route": "fiscal",
+      "event": "after_fiscal_boom_5"
+    },
+    {
+      "turn": 55,
+      "route": "fiscal",
+      "event": "after_fiscal_reform_5"
+    }
   ],
   "recovery_routes": {
     "construction": "公共建设",
@@ -107,14 +339,38 @@
     "fiscal": "财政动员"
   },
   "innate_modifiers": [
-    { "kind": "apply_modifier", "params": { "scope": "special", "target": "stock_market_frenzy", "duration": -1, "stacks": 1 } }
+    {
+      "kind": "apply_modifier",
+      "params": {
+        "scope": "special",
+        "target": "stock_market_frenzy",
+        "duration": -1,
+        "stacks": 1
+      }
+    }
   ],
   "annual_income": 30,
   "groups": {
-    "cards": ["arcadia_relief", "arcadia_recovery", "arcadia_reform", "fiscal_reforms", "research_cards", "political_cards", "ability_reforms", "common_operations"],
-    "cabinets": ["arcadia_cabinets"],
-    "aids": ["arcadia_aids", "fiscal_aids"],
-    "events": ["arcadia_events"]
+    "cards": [
+      "arcadia_relief",
+      "arcadia_recovery",
+      "arcadia_reform",
+      "fiscal_reforms",
+      "research_cards",
+      "political_cards",
+      "ability_reforms",
+      "common_operations"
+    ],
+    "cabinets": [
+      "arcadia_cabinets"
+    ],
+    "aids": [
+      "arcadia_aids",
+      "fiscal_aids"
+    ],
+    "events": [
+      "arcadia_events"
+    ]
   },
   "goal": {
     "description": "第 40 回合评审复苏。达标进入腾飞篇，未达标转入改革篇。第 56 回合终审。",
@@ -122,36 +378,109 @@
     "after_turn": 55,
     "review": {
       "turn": 40,
-      "intervention": { "gdp": [145, 1000000], "confidence": [46, 100], "unemployment": [0.5, 13], "inflation": [-2, 7] },
+      "intervention": {
+        "gdp": [
+          145,
+          1000000
+        ],
+        "confidence": [
+          46,
+          100
+        ],
+        "unemployment": [
+          0.5,
+          13
+        ],
+        "inflation": [
+          -2,
+          7
+        ]
+      },
       "arc_boom": {
         "description": "腾飞篇",
         "gdp_multiplier": 1.65,
         "conditions": [
-          { "indicator": "unemployment", "comparator": "le", "value": 6 },
-          { "indicator": "confidence", "comparator": "ge", "value": 55 },
-          { "indicator": "inflation", "comparator": "le", "value": 11 }
+          {
+            "indicator": "unemployment",
+            "comparator": "le",
+            "value": 6
+          },
+          {
+            "indicator": "confidence",
+            "comparator": "ge",
+            "value": 55
+          },
+          {
+            "indicator": "inflation",
+            "comparator": "le",
+            "value": 11
+          }
         ]
       },
       "arc_reform": {
         "description": "改革篇",
         "conditions": [
-          { "indicator": "gdp", "comparator": "ge", "value": 265 },
-          { "indicator": "unemployment", "comparator": "le", "value": 7 },
-          { "indicator": "confidence", "comparator": "ge", "value": 45 }
+          {
+            "indicator": "gdp",
+            "comparator": "ge",
+            "value": 265
+          },
+          {
+            "indicator": "unemployment",
+            "comparator": "le",
+            "value": 7
+          },
+          {
+            "indicator": "confidence",
+            "comparator": "ge",
+            "value": 45
+          }
         ]
       }
     },
     "conditions": [
-      { "indicator": "unemployment", "comparator": "le", "value": 6 },
-      { "indicator": "gdp", "comparator": "ge", "value": 285 },
-      { "indicator": "confidence", "comparator": "ge", "value": 55 }
+      {
+        "indicator": "unemployment",
+        "comparator": "le",
+        "value": 6
+      },
+      {
+        "indicator": "gdp",
+        "comparator": "ge",
+        "value": 285
+      },
+      {
+        "indicator": "confidence",
+        "comparator": "ge",
+        "value": 55
+      }
     ],
     "loss_conditions": [
-      { "indicator": "inflation", "comparator": "le", "value": -12 },
-      { "indicator": "inflation", "comparator": "ge", "value": 18 },
-      { "indicator": "confidence", "comparator": "le", "value": 10 },
-      { "indicator": "unemployment", "comparator": "ge", "value": 30 },
-      { "indicator": "gdp", "comparator": "le", "value": 70 }
+      {
+        "indicator": "inflation",
+        "comparator": "le",
+        "value": -12
+      },
+      {
+        "indicator": "inflation",
+        "comparator": "ge",
+        "value": 18
+      },
+      {
+        "indicator": "confidence",
+        "comparator": "le",
+        "value": 10
+      },
+      {
+        "indicator": "unemployment",
+        "comparator": "ge",
+        "value": 30
+      },
+      {
+        "indicator": "gdp",
+        "comparator": "le",
+        "value": 70
+      }
     ]
   },
   "endings": [
@@ -166,7 +495,7 @@
       ],
       "title": "一张会长大的图纸",
       "subtitle": "公共建设 · 乡镇联电",
-      "epilogue": "十年后，余岚在渡船上找到了苏禾的原图。最初只有一座坝、两条线。后来人沿着纸边补了三十七张图，最后一张只画了一间孤零零的屋子。那是守灯人的家。"
+      "epilogue": "十年后，航运同业会主席克莱尔在渡船资料室找出了汉娜的原版蓝图。最初只有一座大坝与两条干线。后来人沿着纸边补绘了三十七张分区电网图，最后一张只画了一间守在浅滩上的孤零零值班室——那是跨海灯塔守夜人的家。"
     },
     {
       "id": "arcadia_public_employment",
@@ -179,7 +508,7 @@
       ],
       "title": "随船走的学堂",
       "subtitle": "就业与消费 · 巡回工校",
-      "epilogue": "每逢周三，货舱的帆布一掀，里面就是学校。学员们带来各厂的坏零件，谁修得好谁来教。陶铃第一次坐回学生席时，讲台上站着当年给她送饭的孩子。"
+      "epilogue": "每逢周三，跨海客轮的货舱帆布一掀，便是一间流动的工学院。各地技工带来本厂故障零件，谁修得好谁上台主讲。萨拉第一次作为普通听众坐回学生席时，讲台上正站着当年在港口食堂长桌旁领过热饭的学徒。"
     },
     {
       "id": "arcadia_public_fiscal",
@@ -192,329 +521,436 @@
       ],
       "title": "读得懂的账本",
       "subtitle": "财政动员 · 公开清算",
-      "epilogue": "新账本的第一页只有三行，写明一袋麦子从谁手里来、到谁手里去、谁收了钱。林澄在阅览室里听见一个孩子念错字。杂货铺老板耐心纠正他，手边再也用不着那把剪刀。"
+      "epilogue": "新编《联邦透明总账》首页只有三行，清晰列明一袋小麦自产区至海峡港口、经由哪家清算行结汇的每一分去向。里昂在阅览室里听见孩子朗读账目时，杂货铺老板正耐心纠正发音——柜台边再也用不着那把反复剪裁旧债的剪刀。"
     },
     {
       "id": "after_construction_boom_joint",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_boom", "works_joint"],
+      "requires_flags": [
+        "arc_boom",
+        "works_joint"
+      ],
       "priority": 39,
       "title": "海峡两端的同一盏灯",
       "subtitle": "公共建设 · 双向电网",
-      "epilogue": "新港那头闹旱灾时，阿卡迪亚替他们带了半个月的夜班。来年大坝检修，电流又沿原路送了回来。苏禾退休那夜，余岚在甲板上看到两岸的灯依次亮起，像有人把一条项链轻轻扣上。"
+      "epilogue": "新港那头遇上百年旱灾减产时，阿卡迪亚跨海电网替他们稳稳顶住了半个月夜班负荷。来年联邦大坝大修，对岸电流又沿原路稳稳送回。总工汉娜退休那夜，克莱尔站在主船甲板望见两岸照明次第点亮，仿佛有人将一条明亮项链轻轻扣合在海湾中央。"
     },
     {
       "id": "after_construction_boom_towns",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_boom", "works_towns"],
+      "requires_flags": [
+        "arc_boom",
+        "works_towns"
+      ],
       "priority": 38,
       "title": "灯下有书声",
       "subtitle": "公共建设 · 沿岸自治",
-      "epilogue": "各镇第一次把电费盈余分到了每一户。苏禾拿自己的那份买了一套铜线圈，轮流带到沿岸各校。她教孩子们绕线的时候，总有人问起当年那台失踪的变压器。",
-      "conditions": [{"indicator": "confidence", "comparator": "ge", "value": 70}]
+      "epilogue": "沿岸各市镇第一次把国家电网盈利按户分红拨给基层议会。汉娜拿属于自己的顾问津贴买了一整套教学铜线圈，轮流送往沿岸学校。她教导下一代学徒绕线时，总有人兴致勃勃地追问当年那台轰动全联邦的第八号失踪变压器。",
+      "conditions": [
+        {
+          "indicator": "confidence",
+          "comparator": "ge",
+          "value": 70
+        }
+      ]
     },
     {
       "id": "after_construction_boom_smelter",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_boom", "works_auction", "works_furnace"],
+      "requires_flags": [
+        "arc_boom",
+        "works_auction",
+        "works_furnace"
+      ],
       "priority": 37,
       "title": "不落幕的铝城",
       "subtitle": "公共建设 · 远洋电业",
-      "epilogue": "铝厂包下远售时段，又在港外建起两排新炉。第一批用白鹭湾铝材造的船，比白鸥号轻了整整一层甲板。船工们还在议论，怎么才能让家里的电价也跟着轻一点。"
+      "epilogue": "铝业财团承包了远洋电力时段，在港外增设两排新型电炉。第一批用白鹭湾本土铝材锻造的新式商船，比老「白鸥号」轻了整整一层甲板。工业繁华已成定局，唯独议会里仍在争论何时能让民用电价也跟着降下来。"
     },
     {
       "id": "after_construction_boom_grid",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "priority": 36,
       "title": "总闸室的交班簿",
       "subtitle": "公共建设 · 电网交班",
-      "epilogue": "第一次大修选在退潮时。苏禾把工装叠好交给徒弟，在交班簿上写下最后一行字。「值班时别只盯着大坝。看看码头上，哪扇窗还亮着。」"
+      "epilogue": "第一次大修选在退潮时。汉娜把工装叠好交给徒弟，在交班簿上写下最后一行字。「值班时别只盯着大坝。看看码头上，哪扇窗还亮着。」"
     },
     {
       "id": "after_construction_reform_cooperative",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_reform", "works_coop", "works_vote"],
+      "requires_flags": [
+        "arc_reform",
+        "works_coop",
+        "works_vote"
+      ],
       "priority": 35,
       "title": "一间铺子一张票",
       "subtitle": "工程改组 · 工段自治",
-      "epilogue": "工人把修理铺的门板卸下来，搭成了第一次验收员选举的票箱。苏禾没当选。她捧着热茶坐回人群里，看新上任的小学徒把一张填错编号的提货单退给了局长。"
+      "epilogue": "工人把修理铺的门板卸下来，搭成了第一次验收员选举的票箱。汉娜没当选。她捧着热茶坐回人群里，看新上任的小学徒把一张填错编号的提货单退给了局长。"
     },
     {
       "id": "after_construction_reform_concession",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_reform", "works_lease", "works_bond"],
+      "requires_flags": [
+        "arc_reform",
+        "works_lease",
+        "works_bond"
+      ],
       "priority": 34,
       "title": "保修金的第一笔支出",
       "subtitle": "工程改组 · 有担保的租约",
-      "epilogue": "第一条返修的船进港时，承租人已经换了两任。林澄带着保修金收据走进票号，下午就领出了修船款。余岚把那张收据的副本裱了起来，挂在船员领薪的窗口。"
+      "epilogue": "第一条依新规返修的远洋船进港时，港口民营承租人已经更替两任。但审计专员里昂携带法定保修金专户存根走进清算行，当天下午便顺利调出全额修船拨款。克莱尔把那张收据副本裱框，高挂在海员联合发薪厅最显眼的正墙上。"
     },
     {
       "id": "after_construction_reform_dock",
       "outcome": "won",
       "requires_route": "construction",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "priority": 33,
       "title": "重新开张的老船坞",
       "subtitle": "工程改组 · 复工",
-      "epilogue": "船坞大门上的封条撕下来时，底下露出一道道用铅笔划的水位。苏禾认出最下面那一道。那年她天天摇泵，水总是漫过鞋面。如今门槛干透了，还晒着一排新刷的船牌。"
+      "epilogue": "船坞大门上的封条撕下来时，底下露出一道道用铅笔划的水位。汉娜认出最下面那一道。那年她天天摇泵，水总是漫过鞋面。如今门槛干透了，还晒着一排新刷的船牌。"
     },
     {
       "id": "after_construction_boom_lost",
       "outcome": "lost",
       "requires_route": "construction",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "priority": 32,
       "title": "海面上最后一盏航标",
       "subtitle": "跨海电网 · 扩建受挫",
-      "epilogue": "电业局暂停了扩建。远处传来铝厂的下工铃，港务员划掉了次日的货单。余岚给航标换上一盏煤油灯。凌晨还有一艘载着学徒的渡船要靠岸。"
+      "epilogue": "电业局暂停了扩建。远处传来铝厂的下工铃，港务员划掉了次日的货单。克莱尔给航标换上一盏煤油灯。凌晨还有一艘载着学徒的渡船要靠岸。"
     },
     {
       "id": "after_construction_reform_lost",
       "outcome": "lost",
       "requires_route": "construction",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "priority": 31,
       "title": "把钥匙留在泵房",
       "subtitle": "工程改组 · 清算终止",
-      "epilogue": "清算员来收船坞的时候，苏禾领他走了一圈，把每道闸的毛病都讲了一遍。最后她把钥匙留在泵房窗台上。钥匙下压着一张纸，写的是明早的涨潮时刻。"
+      "epilogue": "清算员来收船坞的时候，汉娜领他走了一圈，把每道闸的毛病都讲了一遍。最后她把钥匙留在泵房窗台上。钥匙下压着一张纸，写的是明早的涨潮时刻。"
     },
     {
       "id": "arcadia_employment_boom_clock",
       "outcome": "won",
       "priority": 49,
       "requires_route": "employment",
-      "requires_flags": ["arc_boom", "job_union_clock"],
+      "requires_flags": [
+        "arc_boom",
+        "job_union_clock"
+      ],
       "title": "下午三点，准时下班",
       "subtitle": "就业腾飞 · 工会定工时",
-      "epilogue": "新钟第一次敲过三下，陶铃就拎着饭盒出了厂门。她在码头接到女儿。孩子问厂里是不是又停了工。陶铃摇头，把一整周的全薪摊在她手心里。"
+      "epilogue": "新钟第一次敲过三下，萨拉就拎着饭盒出了厂门。她在码头接到女儿。孩子问厂里是不是又停了工。萨拉摇头，把一整周的全薪摊在她手心里。"
     },
     {
       "id": "arcadia_employment_boom_college",
       "outcome": "won",
       "priority": 48,
       "requires_route": "employment",
-      "requires_flags": ["arc_boom", "job_college"],
+      "requires_flags": [
+        "arc_boom",
+        "job_college"
+      ],
       "title": "海峡两边的同一堂课",
       "subtitle": "就业腾飞 · 两岸工学院",
-      "epilogue": "白鸥号每周三运送一台拆开的机器。阿卡迪亚的学生拆，新港的学生装，下一周再换过来。毕业那天，余岚照例问要等谁下工。船上齐声答她，等陶老师下课。"
+      "epilogue": "白鸥号每周三运送一台拆开的机器。阿卡迪亚的学生拆，新港的学生装，下一周再换过来。毕业那天，克莱尔照例问要等谁下工。船上齐声答她，等萨拉老师下课。"
     },
     {
       "id": "arcadia_employment_boom_dividend",
       "outcome": "won",
       "priority": 47,
       "requires_route": "employment",
-      "requires_flags": ["arc_boom", "job_bonus"],
+      "requires_flags": [
+        "arc_boom",
+        "job_bonus"
+      ],
       "title": "小提琴橱窗",
       "subtitle": "就业腾飞 · 分红季",
-      "epilogue": "工资袋里多出的分红券把长街的铺面都租满了。小提琴店开到夜里，等末班船送来顾客。陶铃买了把琴，却只来得及在船上学完第一首曲子。",
-      "conditions": [{"indicator": "inflation", "comparator": "lt", "value": 8}]
+      "epilogue": "工资袋里多出的分红券把长街的铺面都租满了。小提琴店开到夜里，等末班船送来顾客。萨拉买了把琴，却只来得及在船上学完第一首曲子。",
+      "conditions": [
+        {
+          "indicator": "inflation",
+          "comparator": "lt",
+          "value": 8
+        }
+      ]
     },
     {
       "id": "arcadia_employment_boom_overtime",
       "outcome": "won",
       "priority": 46,
       "requires_route": "employment",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "title": "通宵的罐头厂",
       "subtitle": "就业腾飞 · 繁忙港湾",
-      "epilogue": "白鹭湾的工厂接到了明年的订单。饭票的面额也跟着换了几轮。旧钟被食堂收了去，厨娘故意没拨准，给赶夜班的人留着一锅热汤。"
+      "epilogue": "白鹭湾的工厂订单一路排到明年开春，工会发放的津贴券也随物价几经换版。旧调度大钟退回食堂后，工会食堂代表故意不去校快它的指针，只为给赶着夜班下船的工人们留着一锅滚烫的热汤。"
     },
     {
       "id": "arcadia_employment_reform_shares",
       "outcome": "won",
       "priority": 45,
       "requires_route": "employment",
-      "requires_flags": ["arc_reform", "job_worker_owners"],
+      "requires_flags": [
+        "arc_reform",
+        "job_worker_owners"
+      ],
       "title": "一人一枚铜印",
       "subtitle": "就业再改革 · 工人持股",
-      "epilogue": "互助社分了头一笔盈余。社员们决定先买一套铜印，每个人一枚。陶铃那枚刻歪了，却舍不得换。那是她头一次在发薪人的位置上留下自己的名字。"
+      "epilogue": "互助社分了头一笔盈余。社员们决定先买一套铜印，每个人一枚。萨拉那枚刻歪了，却舍不得换。那是她头一次在发薪人的位置上留下自己的名字。"
     },
     {
       "id": "arcadia_employment_reform_passport",
       "outcome": "won",
       "priority": 44,
       "requires_route": "employment",
-      "requires_flags": ["arc_reform", "job_passport"],
+      "requires_flags": [
+        "arc_reform",
+        "job_passport"
+      ],
       "title": "渡船上的发证礼",
       "subtitle": "就业再改革 · 跨港工龄",
-      "epilogue": "余岚把船停在两岸正中，给第一批转岗技工发工牌。每张工牌上都有两座港口的印章。陶铃把旧船票从衣襟里取出来，缝进去一本薄薄的工龄册。"
+      "epilogue": "克莱尔把船停在两岸正中，给第一批转岗技工发工牌。每张工牌上都有两座港口的印章。萨拉把旧船票从衣襟里取出来，缝进去一本薄薄的工龄册。"
     },
     {
       "id": "arcadia_employment_reform_season",
       "outcome": "won",
       "priority": 43,
       "requires_route": "employment",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "title": "下一季见",
       "subtitle": "就业再改革 · 季节合约",
-      "epilogue": "短约托住了这个冬天。港口的告示从欠薪清单换成了下一季的招工日期。陶铃每天收工都会去看一眼，确认那张纸还钉在原处。"
+      "epilogue": "短约托住了这个冬天。港口的告示从欠薪清单换成了下一季的招工日期。萨拉每天收工都会去看一眼，确认那张纸还钉在原处。"
     },
     {
       "id": "arcadia_employment_reform_closed",
       "outcome": "lost",
       "priority": 42,
       "requires_route": "employment",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "title": "末页没有装订",
       "subtitle": "就业再改革 · 岗位流失",
-      "epilogue": "食堂撤掉了夜班那排桌子。厨娘把没用完的饭票留给最后一班船上的孩子折着玩。陶铃把名册末页揣进衣袋，去下一个港口找人。"
+      "epilogue": "食堂撤掉了夜班那排桌子。工会代表把没用完的饭票留给最后一班船上的孩子折着玩。萨拉把名册末页揣进衣袋，去下一个港口找人。"
     },
     {
       "id": "arcadia_employment_boom_silent",
       "outcome": "lost",
       "priority": 41,
       "requires_route": "employment",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "title": "无人来接的班",
       "subtitle": "就业腾飞 · 订单断裂",
-      "epilogue": "厂里最后一批罐头封好了口，货栈却腾不出地方。陶铃关掉电机，等交班的人来。直到余岚拉响末班汽笛，厂门外的长凳还是空的。"
+      "epilogue": "厂里最后一批罐头封好了口，货栈却腾不出地方。萨拉关掉电机，等交班的人来。直到克莱尔拉响末班汽笛，厂门外的长凳还是空的。"
     },
     {
       "id": "arcadia_employment_reform_graduation",
       "outcome": "won",
       "priority": 50,
       "requires_route": "employment",
-      "requires_flags": ["arc_reform", "job_apprentice", "job_passport"],
+      "requires_flags": [
+        "arc_reform",
+        "job_apprentice",
+        "job_passport"
+      ],
       "title": "把课表缝进衣襟",
       "subtitle": "就业再改革 · 夜校毕业礼",
-      "epilogue": "领到双港工牌那晚，陶铃问厨娘能不能把食堂晚上的长桌再借给她一季。厨娘递来针线。下周的课表缝进了工作服，第一行写着「封罐机检修，陶铃教」。"
+      "epilogue": "领到双港工牌那晚，萨拉问工会代表能不能把食堂晚上的长桌再借给她一季。工会代表递来针线。下周的课表缝进了工作服，第一行写着「封罐机检修，萨拉教」。"
     },
     {
       "id": "arcadia_fiscal_joint",
       "outcome": "won",
       "priority": 67,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_boom", "fiscal_joint_board"],
+      "requires_flags": [
+        "arc_boom",
+        "fiscal_joint_board"
+      ],
       "title": "隔海两把钥匙",
       "subtitle": "财政腾飞 · 两岸共管",
-      "epilogue": "从那以后，清晨的第一封电报永远只有一个数，昨夜两岸相欠的差额。郁青调到新港时，林澄把其中一把钥匙递给她。开柜那天，他们隔着海，各自在同一秒转了半圈。"
+      "epilogue": "从那以后，清晨的第一封电报永远只有一个数，昨夜两岸相欠的差额。格蕾丝调到新港时，里昂把其中一把钥匙递给她。开柜那天，他们隔着海，各自在同一秒转了半圈。"
     },
     {
       "id": "arcadia_fiscal_postal",
       "outcome": "won",
       "priority": 66,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_boom", "fiscal_postal_union"],
+      "requires_flags": [
+        "arc_boom",
+        "fiscal_postal_union"
+      ],
       "title": "邮差带来的银行",
       "subtitle": "财政腾飞 · 沿岸联社",
-      "epilogue": "最远的岛上没有银行。每逢周三，邮差从白鸥号搬下一张折叠桌，渔工就在桌边兑付工钱。杂货铺老板给桌腿垫平的那本旧簿子，封面还能看见蓝鹭。"
+      "epilogue": "最偏远的离岛至今没有商业银行网点。每逢周三，「白鸥号」驶近栈桥，邮政署外派员便支起那张轻便折叠桌，让渔工们在桌边按指印实时兑付汇票。杂货铺老板当年用来垫平桌腿的旧账本封面，至今隐约可见那枚蓝色飞鹭徽记。"
     },
     {
       "id": "arcadia_fiscal_fast",
       "outcome": "won",
       "priority": 65,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_boom", "fiscal_merchant_line", "fiscal_private_board"],
+      "requires_flags": [
+        "arc_boom",
+        "fiscal_merchant_line",
+        "fiscal_private_board"
+      ],
       "title": "永不落幕的夜市",
       "subtitle": "财政腾飞 · 远洋信贷",
-      "epilogue": "白鹭湾的行情表挂到了大洋彼岸。票号为抢到下一趟电报，肯出一整船鱼的价钱。余岚买下了第二艘冷藏船，船头写着「七分钟」。郁青仍把每一份夜单抄两遍。",
-      "conditions": [{"indicator": "confidence", "comparator": "ge", "value": 70}]
+      "epilogue": "白鹭湾的实时大宗报价表已挂上大洋彼岸的交易所。跨洋票据商团为抢占清晨头一班海底电报席位，肯豪掷一整船渔获的溢价。航运主席克莱尔置办了第二艘远洋冷藏巨轮，船头漆着「七分钟」；而格蕾丝在清算署依然习惯把每份夜单亲手复核两遍。",
+      "conditions": [
+        {
+          "indicator": "confidence",
+          "comparator": "ge",
+          "value": 70
+        }
+      ]
     },
     {
       "id": "arcadia_fiscal_local",
       "outcome": "won",
       "priority": 64,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "title": "铜牌上的姓名",
       "subtitle": "财政腾飞 · 本港清算",
-      "epilogue": "铜牌挂上去的头一年，郁青的名字磨得最快。每到大雾天，总有人伸手摸一摸，确认还有人担保。林澄如今教新来的理货员认字，第一课就是读出每张蓝单最后那个签名。"
+      "epilogue": "联合清算总署门前的铜质担保名录牌上，格蕾丝的签名磨得最快、最亮。每当跨海大雾封港，仍有无数商人与船主伸手触摸那行名字，确认还有联邦信用的终极背书。审计专员里昂如今带教新入职审计官时，第一课便是逐字辨认当年蓝单末尾那个郑重的签章。"
     },
     {
       "id": "arcadia_fiscal_coupon",
       "outcome": "won",
       "priority": 63,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_reform", "fiscal_repaid"],
+      "requires_flags": [
+        "arc_reform",
+        "fiscal_repaid"
+      ],
       "title": "补上的一页",
       "subtitle": "财税重整 · 储户共治",
-      "epilogue": "杂货铺老板等了两个冬天，终于领齐欠息。他没有再买新债，把钱借给了轮机学徒。邮局的柜台上多了一只木箱，写着「一户一票」。郁青把旧剪刀挂在箱子旁边。"
+      "epilogue": "杂货铺老板等了两个冬天，终于领齐欠息。他没有再买新债，把钱借给了轮机学徒。邮局的柜台上多了一只木箱，写着「一户一票」。格蕾丝把旧剪刀挂在箱子旁边。"
     },
     {
       "id": "arcadia_fiscal_kiln",
       "outcome": "won",
       "priority": 62,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_reform", "fiscal_reinvest"],
+      "requires_flags": [
+        "arc_reform",
+        "fiscal_reinvest"
+      ],
       "title": "拿着股本去上工",
       "subtitle": "财税重整 · 联营新生",
-      "epilogue": "新生产线投产那天，老船工拿着一张分红单走进股东会。他还没学会算复利，却能把每一只杯子的煤耗说到小数点后。林澄把这笔账抄进了年报的第一页。"
+      "epilogue": "新生产线投产那天，老船工拿着一张分红单走进股东会。他还没学会算复利，却能把每一只杯子的煤耗说到小数点后。里昂把这笔账抄进了年报的第一页。"
     },
     {
       "id": "arcadia_fiscal_wage",
       "outcome": "won",
       "priority": 61,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "title": "留给下一个寒冬",
       "subtitle": "财税重整 · 工资准备金",
-      "epilogue": "后来搪瓷厂又停过一次炉。这回船员带着工资条到邮局，第二天便拿到了钱。柜台里还留着几页没剪完的旧息票，郁青在旁边写下了下一次兑付的日期。"
+      "epilogue": "后来搪瓷厂又停过一次炉。这回船员带着工资条到邮局，第二天便拿到了钱。柜台里还留着几页没剪完的旧息票，格蕾丝在旁边写下了下一次兑付的日期。"
     },
     {
       "id": "arcadia_fiscal_failed_boom",
       "outcome": "lost",
       "priority": 60,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_boom"],
+      "requires_flags": [
+        "arc_boom"
+      ],
       "title": "潮水退过钟楼",
       "subtitle": "财政腾飞受挫 · 停止汇兑",
-      "epilogue": "汇兑所最后一班电报没有报出价格，只请各船原地等候。码头上的大钟照旧走着。每过七分钟，郁青就在门前的黑板上添一笔仍未结清的账。"
+      "epilogue": "汇兑所最后一班电报没有报出价格，只请各船原地等候。码头上的大钟照旧走着。每过七分钟，格蕾丝就在门前的黑板上添一笔仍未结清的账。"
     },
     {
       "id": "arcadia_fiscal_failed_reform",
       "outcome": "lost",
       "priority": 59,
       "requires_route": "fiscal",
-      "requires_flags": ["arc_reform"],
+      "requires_flags": [
+        "arc_reform"
+      ],
       "title": "没剪下来的息票",
       "subtitle": "财税重整受挫 · 再度延期",
-      "epilogue": "邮局的卷帘门落下时，杂货铺老板还站在台阶上。他把整本债簿塞回外套，问下周三邮船还来不来。郁青翻遍了新印的时刻表，没有找到白鸥号。"
+      "epilogue": "邮局的卷帘门落下时，杂货铺老板还站在台阶上。他把整本债簿塞回外套，问下周三邮船还来不来。格蕾丝翻遍了新印的时刻表，没有找到白鸥号。"
     },
     {
       "id": "arcadia_win_overheated",
       "outcome": "won",
       "priority": 20,
-      "conditions": [{ "indicator": "inflation", "comparator": "ge", "value": 8 }],
+      "conditions": [
+        {
+          "indicator": "inflation",
+          "comparator": "ge",
+          "value": 8
+        }
+      ],
       "title": "一日三改的船票",
       "subtitle": "白鹭湾的夜班",
-      "epilogue": "售票员一天改了三次黑板上的船价。连夜开工的厂房照亮了整座海湾，食堂的汤却越来越稀。余岚把两张相隔一周的饭票夹在了议会的来信里。"
+      "epilogue": "售票员一天改了三次黑板上的船价。连夜开工的厂房照亮了整座海湾，食堂的汤却越来越稀。克莱尔把两张相隔一周的饭票夹在了议会的来信里。"
     },
     {
       "id": "arcadia_win_bay_construction",
       "outcome": "won",
       "priority": 15,
       "requires_route": "construction",
-      "requires_flags": ["story_bay_charter"],
+      "requires_flags": [
+        "story_bay_charter"
+      ],
       "title": "两岸共用的灯塔",
       "subtitle": "复航公约 · 公共建设",
-      "epilogue": "新灯塔挑在两国分界的浅滩上，基座由阿卡迪亚浇筑，透镜由新港磨制。头一次试灯，余岚在海上数了三闪，岸上的林澄也数了三闪。"
+      "epilogue": "新灯塔挑在两国分界的浅滩上，基座由阿卡迪亚浇筑，透镜由新港磨制。头一次试灯，克莱尔在海上数了三闪，岸上的里昂也数了三闪。"
     },
     {
       "id": "arcadia_win_bay_employment",
       "outcome": "won",
       "priority": 15,
       "requires_route": "employment",
-      "requires_flags": ["story_bay_charter"],
+      "requires_flags": [
+        "story_bay_charter"
+      ],
       "title": "末班船等你下工",
       "subtitle": "复航公约 · 就业与消费",
-      "epilogue": "新港和阿卡迪亚终于把夜班交接写进同一张时刻表。周六，余岚把船多停了五分钟。最后跑上甲板的女工带了一包热桃酥，分给整船的人。"
+      "epilogue": "新港和阿卡迪亚终于把夜班交接写进同一张时刻表。周六，克莱尔把船多停了五分钟。最后跑上甲板的女工带了一包热甜饼，分给整船的人。"
     },
     {
       "id": "arcadia_win_bay_fiscal",
       "outcome": "won",
       "priority": 15,
       "requires_route": "fiscal",
-      "requires_flags": ["story_bay_charter"],
+      "requires_flags": [
+        "story_bay_charter"
+      ],
       "title": "一船一单",
       "subtitle": "复航公约 · 财政动员",
-      "epilogue": "新清算所只雇了两名理货员，每天傍晚隔着海湾发一次电报。林澄把旧铁盒交给了博物馆。玻璃柜里并排躺着三张收据，标签上写着「一船麦子」。"
+      "epilogue": "新清算所只雇了两名理货员，每天傍晚隔着海湾发一次电报。里昂把旧铁盒交给了博物馆。玻璃柜里并排躺着三张收据，标签上写着「一船麦子」。"
     },
     {
       "id": "arcadia_win_construction",
@@ -523,7 +959,7 @@
       "requires_route": "construction",
       "title": "钢筋与大坝的新纪元",
       "subtitle": "白鹭湾通了电",
-      "epilogue": "第一次合闸那晚，苏禾沿着河堤骑车回家。每过一座桥，身后的灯光就把她的影子送到下一座桥头。"
+      "epilogue": "第一次合闸那晚，汉娜沿着河堤骑车回家。每过一座桥，身后的灯光就把她的影子送到下一座桥头。"
     },
     {
       "id": "arcadia_win_employment",
@@ -532,7 +968,7 @@
       "requires_route": "employment",
       "title": "灶火与尊严的归来",
       "subtitle": "夜班开饭了",
-      "epilogue": "陶铃赶到食堂时，往日空着的长桌已经坐满了人。厨娘隔着蒸汽朝她招手，灶边还留着个小板凳。"
+      "epilogue": "劳工联合会主席萨拉赶赴港口综合大厅时，往日萧条空荡的长桌早已被领完薪水的产业工人坐满。工会食堂代表隔着滚滚蒸汽朝她挥手，灶台旁依然为这位老主席留着那张熟悉的木凳。"
     },
     {
       "id": "arcadia_win_fiscal",
@@ -541,7 +977,7 @@
       "requires_route": "fiscal",
       "title": "邮船上的付息日",
       "subtitle": "一枚蓝鹭邮戳",
-      "epilogue": "郁青把兑过的息票穿在麻线上。最后一位客人走远了，她才解下围裙，跑到栈桥上去赶船。"
+      "epilogue": "格蕾丝把兑过的息票穿在麻线上。最后一位客人走远了，她才解下围裙，跑到栈桥上去赶船。"
     },
     {
       "id": "arcadia_win_default",
@@ -549,14 +985,20 @@
       "priority": 0,
       "title": "渡过长夜的联邦",
       "subtitle": "清晨的第一声汽笛",
-      "epilogue": "清晨，林澄推开窗，听见两声短笛。接着是第三声。余岚说过，满载的船进港才这么吹。"
+      "epilogue": "清晨，里昂推开窗，听见两声短笛。接着是第三声。克莱尔说过，满载的船进港才这么吹。"
     },
     {
       "id": "arcadia_loss_deflation",
       "outcome": "lost",
       "priority": 10,
       "requires_loss_reason": "loss_condition",
-      "conditions": [{ "indicator": "inflation", "comparator": "le", "value": -12 }],
+      "conditions": [
+        {
+          "indicator": "inflation",
+          "comparator": "le",
+          "value": -12
+        }
+      ],
       "title": "一降再降的价签",
       "subtitle": "打烊前的长街",
       "epilogue": "店主把橱窗里的价签翻了个面，背面也写满了。他取下那双没人来试的皮鞋，把鞋带重新系好。"
@@ -566,7 +1008,13 @@
       "outcome": "lost",
       "priority": 10,
       "requires_loss_reason": "loss_condition",
-      "conditions": [{ "indicator": "inflation", "comparator": "ge", "value": 18 }],
+      "conditions": [
+        {
+          "indicator": "inflation",
+          "comparator": "ge",
+          "value": 18
+        }
+      ],
       "title": "一袋面粉的价钱",
       "subtitle": "面包房门前",
       "epilogue": "排到柜台时，手里的钱已经买不起一袋面粉了。面包师把最后一只面包切成薄片，递给队伍里的孩子。"
@@ -578,7 +1026,7 @@
       "requires_loss_reason": "deadline",
       "title": "留在抽屉里的钥匙",
       "subtitle": "交接日",
-      "epilogue": "交接那天，林澄把尚未回信的信封放在新任部长的桌上。最上面那封来自白鹭湾，信封里有一把仓库钥匙。"
+      "epilogue": "交接那天，里昂把尚未回信的信封放在新任部长的桌上。最上面那封来自白鹭湾，信封里有一把仓库钥匙。"
     },
     {
       "id": "arcadia_loss_depression",

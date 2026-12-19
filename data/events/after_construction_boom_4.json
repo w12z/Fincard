@@ -1,15 +1,15 @@
 {
   "id": "after_construction_boom_4",
-  "title": "第八号的备件",
+  "title": "风暴损毁与核心备件调配",
   "act": "第七幕 · 跨海电网",
   "requires_route": "construction",
   "requires_flags": [
     "arc_boom"
   ],
-  "description": "风暴掀翻了港区变电房的屋顶。苏禾在水里捞起一只木箱，上面写着「第八号变压器备件」。当年那桩旧案又上了报。箱里唯一完好的线圈，该装在哪一端？",
+  "description": "强台风掀翻港区主力变电所，全网危在旦夕。抢险队在仓库水中起获当年审计旧案封存的「第八号变压器备件」，内里唯一完好的高压线圈只够抢通海峡一端，内阁必须权衡抢修次序。",
   "choices": [
     {
-      "label": "抢修海缆，接受铝厂垫款",
+      "label": "优先抢修跨海商业主缆，接受铝业财团垫资协议",
       "effects": [
         {
           "kind": "gain_card",
@@ -34,10 +34,10 @@
       "set_flags": [
         "works_repair_export"
       ],
-      "story_log": "海缆先通了电。铝厂垫付抢修费，换走下一季的优先权。"
+      "story_log": "跨海电缆率先复电，铝厂借垫付抢修费用换走了下季出口电力优先配额。"
     },
     {
-      "label": "留给老码头，拆下厂区备用机",
+      "label": "拆调厂区备用机组保住老港民生，优先救活港区冷库",
       "effects": [
         {
           "kind": "gain_card",
@@ -64,10 +64,10 @@
       "set_flags": [
         "works_repair_shore"
       ],
-      "story_log": "冷库保住了渔获。厂区停了一个轮班，派人到港口催还设备。"
+      "story_log": "老港区冷链与灯塔第一时间亮起，下游工业厂区被迫轮停一班配合抢修。"
     },
     {
-      "label": "按双向协议向新港借机，两头同时修",
+      "label": "启用跨海双向互助协议向新港借调机组，实现两岸同修",
       "effects": [
         {
           "kind": "gain_card",
@@ -85,7 +85,7 @@
       "set_flags": [
         "works_reverse"
       ],
-      "story_log": "白鸥号逆风载来一台旧机。午夜，电表的指针第一次朝内海转。",
+      "story_log": "「白鸥号」破浪载回对岸借调设备，午夜时分跨海电网首度实现逆向并网输电。",
       "requires_flags": [
         "works_link"
       ],

@@ -1,15 +1,38 @@
 {
   "id": "arcadia_ev_route_construction_grid",
-  "title": "大坝合龙与电网并网",
+  "title": "国家大坝合龙与全网并网",
   "act": "第四幕 · 公共建设",
   "requires_route": "construction",
-  "forbids_flags": ["story_grid_shortage"],
-  "description": "第八台变压器接上电网时，港口塔吊和上游钢厂同时亮灯。林澄把验收簿翻到最后一页，余岚在港区那一栏画了一只蓝鹭。",
-  "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 5, "percent": true } },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+  "forbids_flags": [
+    "story_grid_shortage"
   ],
-  "set_flags": ["story_grid_completed"],
-  "story_log": "两岸的工头在同一刻合上电闸。林澄把画着蓝鹭的验收簿收进铁盒。"
+  "description": "失而复得的第八套主机正式吊装并网，大坝水轮机组轰鸣启动，白鹭湾港口与上游重工业区同时实现全负荷通电。审计专员里昂与航运主席克莱尔共同在国家级验收总册上落印确认。",
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 5,
+        "percent": true
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -2
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 6
+      }
+    }
+  ],
+  "set_flags": [
+    "story_grid_completed"
+  ],
+  "story_log": "联邦骨干电网正式并网合闸，国家基建战略顺利通过关键节点验收。"
 }

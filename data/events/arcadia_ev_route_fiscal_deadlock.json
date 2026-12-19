@@ -1,39 +1,91 @@
 {
   "id": "arcadia_ev_route_fiscal_deadlock",
-  "title": "特别预算案议会交锋",
+  "title": "特别公债案的议会激辩",
   "act": "第四幕 · 财政动员",
   "requires_route": "fiscal",
-  "description": "议会把复兴公债的样票退了回来。票面上的蓝鹭太像旧货单，议员坚持要看到偿债清单。若拿不出来，第一批债券只能在港内认购。",
+  "description": "参众预算委员会退回了「复兴公债」票样，反对派质疑债券没有写明硬性偿债时间表，等同空白支票。若无法给出过硬信用担保，这批国债将被迫缩小规模、仅限本港内部艰难消化。",
   "choices": [
     {
-      "label": "削减行政开支，列出逐年偿付表",
+      "label": "大幅削减政府行政开支，法定列明逐年还本付息表",
       "effects": [
-        { "kind": "gain_political_capital", "params": { "amount": -1 } },
-        { "kind": "gain_budget", "params": { "amount": 4 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 3 } }
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": -1
+          }
+        },
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        }
       ],
-      "set_flags": ["story_fiscal_consensus"],
-      "story_log": "议会通过了逐年偿付表，复兴公债获准向两岸发售。"
+      "set_flags": [
+        "story_fiscal_consensus"
+      ],
+      "story_log": "议会全票放行逐年偿付法案，阿卡迪亚复兴公债获准向海峡两岸公开发行。"
     },
     {
-      "label": "请凯恩当庭逐年说明还款安排",
-      "requires_cabinets": ["arcadia_cab_treasury"],
-      "effects": [
-        { "kind": "gain_budget", "params": { "amount": 6 } },
-        { "kind": "gain_political_capital", "params": { "amount": 2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+      "label": "派财政部长凯恩出席议会全会逐年立据作保",
+      "requires_cabinets": [
+        "arcadia_cab_treasury"
       ],
-      "set_flags": ["story_fiscal_consensus"],
-      "story_log": "凯恩念到最后一年，反对席上那位老议员把手里的蓝鹭样票翻了过来，签下了名字。"
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 6
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "story_fiscal_consensus"
+      ],
+      "story_log": "凯恩当庭逐页宣读财政平衡方案，顽固反对派领袖最终沉默翻转投票。"
     },
     {
-      "label": "缩小发行规模，先在港内认购",
+      "label": "妥协缩小发行规模，退回港内封闭认购",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 1
+          }
+        }
       ],
-      "set_flags": ["story_local_bonds"],
-      "story_log": "复兴公债只在港内发行。各家小铺凑钱认购了第一批。"
+      "set_flags": [
+        "story_local_bonds"
+      ],
+      "story_log": "国家公债降格为港区局部融资，财政动员的跨海杠杆潜力大打折扣。"
     }
   ]
 }

@@ -19,6 +19,7 @@ const ChainFeedbackScript := preload("res://presentation/chain_feedback.gd")
 const ComboBar := preload("res://presentation/combo_bar.gd")
 const OfficeSurface := preload("res://presentation/office_surface.gd")
 const GoalBar := preload("res://presentation/goal_bar.gd")
+const InterludeOverlayScript := preload("res://presentation/interlude_overlay.gd")
 
 
 ## Each driver has its own row. The common zero and scale compare opposing effects.
@@ -212,6 +213,10 @@ var _overlay_root: CenterContainer
 var _overlay_scrim: ColorRect
 var _overlay_was_visible := false
 var _overlay_tween: Tween
+var enable_interludes: bool = false
+var _interlude_overlay: InterludeOverlay
+var _interlude_active: bool = false
+var _shown_interludes: Dictionary = {}
 var _overlay_scroll: ScrollContainer
 var _overlay_box: VBoxContainer
 var _overlay_panel: PanelContainer
@@ -321,12 +326,18 @@ func setup(p_controller: GameController, scenario_id: StringName, resuming: bool
 	_hover_cache_sig = ""
 	_hover_next = null
 	_hover_immediate = null
+	_interlude_active = false
+	_shown_interludes.clear()
+	if is_instance_valid(_interlude_overlay):
+		_interlude_overlay.stop()
 	_build()
 	_reset_section_signatures()
 	if resuming:
 		_restore_presentation()
 	else:
 		_play_events(controller.start_run(scenario_id))
+		if enable_interludes:
+			_try_start_interlude(&"run_start")
 	_render()
 
 
@@ -621,6 +632,9 @@ func _build() -> void:
 	_meeting_page.exit_requested.connect(func() -> void: exit_requested.emit())
 	add_child(_meeting_page)
 	_build_overlay()
+	_interlude_overlay = InterludeOverlayScript.new()
+	_interlude_overlay.finished.connect(_on_interlude_finished)
+	add_child(_interlude_overlay)
 	_cabinet_report = CabinetLedger.new()
 	add_child(_cabinet_report)
 	_turn_settlement = TurnSettlement.new()
@@ -1899,7 +1913,7 @@ func _refit_overlay() -> void:
 
 
 func _render_overlay() -> void:
-	if _settlement_active or _pile_motion_active:
+	if _settlement_active or _pile_motion_active or _interlude_active:
 		_overlay_root.hide()
 		return
 	# Visibility is not content: animations temporarily hide an existing panel.
@@ -1934,6 +1948,9 @@ func _render_overlay() -> void:
 		_show_hand_choice(false)
 		return
 	if _state.pending_event != &"":
+		if enable_interludes and _try_start_interlude(&"before_event", _state.pending_event):
+			_overlay_root.hide()
+			return
 		_show_event()
 		return
 	if not _state.pending_rewards.is_empty():
@@ -2072,6 +2089,37 @@ func _choice_rules(choice: EventChoice) -> String:
 		var destination := "手牌" if choice.card_reward.get("destination", "hand") == "hand" else "牌库"
 		parts.append("自选 1 张 → " + destination)
 	return TextFormatter.compact_units(TextFormatter.compact_indicators("  ·  ".join(parts), _labels()))
+
+
+func open_interlude(interlude: InterludeDef, skip_title_card: bool = false, instant_text: bool = false) -> void:
+	if interlude == null or interlude.lines.is_empty() or _interlude_overlay == null:
+		return
+	_interlude_active = true
+	_shown_interludes[interlude.id] = true
+	if is_instance_valid(_overlay_root):
+		_overlay_root.hide()
+	_interlude_overlay.play(interlude, skip_title_card, instant_text)
+
+
+func _try_start_interlude(trigger: StringName, event_id: StringName = &"") -> bool:
+	if controller == null or _state == null or _interlude_overlay == null:
+		return false
+	var keys := controller.interludes.keys()
+	keys.sort()
+	for id in keys:
+		if _shown_interludes.has(id):
+			continue
+		var interlude: InterludeDef = controller.interludes[id]
+		if interlude != null and interlude.matches(_state, trigger, event_id):
+			open_interlude(interlude)
+			return true
+	return false
+
+
+func _on_interlude_finished(_id: StringName) -> void:
+	_interlude_active = false
+	_overlay_signature = UNSET_SIGNATURE
+	_render_overlay()
 
 
 func _show_event() -> void:
@@ -3210,7 +3258,7 @@ func _modifier_event_name(params: Dictionary) -> String:
 
 
 func _busy() -> bool:
-	return _settlement_active or _pile_motion_active or _state.pending_event != &"" or not _state.pending_rewards.is_empty() \
+	return _settlement_active or _pile_motion_active or _interlude_active or _state.pending_event != &"" or not _state.pending_rewards.is_empty() \
 		or _state.flags.get("pending_retain", false) or _state.flags.get("pending_review", false) \
 		or not _state.flags.get("pending_discard_draw", []).is_empty()
 

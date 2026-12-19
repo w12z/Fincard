@@ -1,39 +1,89 @@
 {
   "id": "arcadia_ev_charter",
-  "title": "白鹭湾复航公约",
-  "act": "第五幕 · 第一班船",
-  "description": "「白鸥号」的缆绳已经解开。新港方面托余岚捎来了签字授权。她带了两样东西，一张空白蓝单，一枚刻着两岸港名的新印章。",
+  "title": "白鹭湾跨海复航公约",
+  "act": "第五幕 · 外交峰会",
+  "description": "海峡外交谈判进入最后签字环节。新港代表团托航运同业会主席克莱尔呈交全权文本与跨海双边印章，要求阿卡迪亚明确历史债务担保与航线共管权限。",
   "choices": [
     {
-      "label": "凭两岸协议和复航保证金，共管航线",
-      "requires_flags": ["story_bay_shared", "story_credit_stabilized"],
+      "label": "依前期互信与保证金条约签署两岸共管公约",
+      "requires_flags": [
+        "story_bay_shared",
+        "story_credit_stabilized"
+      ],
       "lock_reason": "需在第 7 回合签署两岸共管或互认协议，且危机后稳定储户存款",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 4,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "set_flags": ["story_bay_charter"],
-      "story_log": "早年的两岸协议和船员存款作保。余岚盖下了第一枚双港印。"
+      "set_flags": [
+        "story_bay_charter"
+      ],
+      "story_log": "双边复航公约正式换文生效，海峡主航道在两国海关联合护航下全面重开。"
     },
     {
-      "label": "以追回的假货款作保，补签两岸公约",
-      "requires_flags": ["story_ledger_seized"],
+      "label": "以追缴的违规假货款作担保补签跨海条约",
+      "requires_flags": [
+        "story_ledger_seized"
+      ],
       "lock_reason": "需在第 14 回合听证会上凭底账追回假货款",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -4 } },
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 4,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        }
       ],
-      "set_flags": ["story_bay_charter"],
-      "story_log": "听证会上追回的货款换来两岸共管。第一艘船满载麦子出港。"
+      "set_flags": [
+        "story_bay_charter"
+      ],
+      "story_log": "审计追偿款化作海峡履约基金，两国商船恢复常规互访与粮械对流。"
     },
     {
-      "label": "各自签单，先租出一季泊位",
+      "label": "维持单边签单模式，先行试租一季外海泊位",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": 5 } },
-        { "kind": "gain_political_capital", "params": { "amount": 2 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 5
+          }
+        },
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 2
+          }
+        }
       ],
-      "story_log": "两岸各留了一本账。余岚买下头一季的泊位，大雾里传来一声长笛。"
+      "story_log": "双边仅达成有限度季租备忘，航运商在浓雾里谨慎重启部分商业班轮。"
     }
   ]
 }

@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_mobilization",
-  "title": "复苏动员",
-  "act": "第五幕 · 解缆前夜",
-  "description": "港务局把「白鸥号」的钥匙还给余岚。她转了两次才拧开生锈的锁。轮机舱里，三封等待批复的动员令平铺在海图上。",
+  "title": "五年阶段评估前的总动员",
+  "act": "第五幕 · 决胜前夜",
+  "description": "距离五年经济大考仅一步之遥，前期封存的主干航运权限全面解禁。行政办公桌上并排摊开三封标有绝密印鉴的终局动员令，等待执政官亲自拆封部署。",
   "choices": [
     {
-      "label": "请余岚拆开海图上的信封",
+      "label": "拆封联邦终局阶段动员指令",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_mobilization",
@@ -14,7 +14,8 @@
         },
         "option_count": 3,
         "destination": "hand"
-      }
+      },
+      "story_log": "三路国策全面加速推进，内阁各部进入五年评估前的最后冲刺部署。"
     }
   ]
 }

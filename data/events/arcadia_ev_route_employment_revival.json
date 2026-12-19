@@ -1,15 +1,38 @@
 {
   "id": "arcadia_ev_route_employment_revival",
-  "title": "市井灯火重新亮起",
-  "act": "第四幕 · 就业与消费",
+  "title": "发薪夜的渡船与市井灯火",
+  "act": "第四幕 · 民生切面",
   "requires_route": "employment",
-  "forbids_flags": ["story_half_wages"],
-  "description": "发薪那晚，末班渡船满载而归。工人们给孩子带了搪瓷杯、新鞋和整罐的桃子。食堂掌勺人说，以前大家都只肯买开过封的半罐。",
-  "effects": [
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 7 } },
-    { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } }
+  "forbids_flags": [
+    "story_half_wages"
   ],
-  "set_flags": ["story_consumer_revived"],
-  "story_log": "末班渡船靠岸时，食堂又开了一桌。厨娘数过空罐子，把明天的桃子多订了一筐。"
+  "description": "「微观切面」全面就业与涨薪生效的第一个发薪周末，末班渡船几乎压水线靠岸。领到全薪的工人们手里拎着新搪瓷杯、童鞋和整罐封口桃子——以往连食堂都不敢整罐拆卖的商品，如今在港口夜市重新摆满柜台。",
+  "effects": [
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 7
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "unemployment",
+        "amount": -2
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 4,
+        "percent": true
+      }
+    }
+  ],
+  "set_flags": [
+    "story_consumer_revived"
+  ],
+  "story_log": "全薪工资转化为实实在在的民间购买力，沿岸夜市与百货消费全面回暖。"
 }

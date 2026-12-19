@@ -1,15 +1,37 @@
 {
   "id": "arcadia_ev_route_fiscal_bonds",
-  "title": "复兴公债超额认购",
+  "title": "复兴公债跨海超额认购",
   "act": "第四幕 · 财政动员",
   "requires_route": "fiscal",
-  "forbids_flags": ["story_local_bonds"],
-  "description": "第一批公债售罄。新港来的买家把票翻到背面，挨年核对还款日期。林澄发现，柜台前那条长队里有不少人还穿着船厂的工作服。",
-  "effects": [
-    { "kind": "gain_budget", "params": { "amount": 6 } },
-    { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } },
-    { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 4, "percent": true } }
+  "forbids_flags": [
+    "story_local_bonds"
   ],
-  "set_flags": ["story_bonds_oversubscribed"],
-  "story_log": "银行关门后，几个穿工装的买主还站在路灯下，挨个核对公债背面的日期。"
+  "description": "首批联邦复兴公债挂牌即告售罄。海峡对岸的新港资本逐年核验还款担保条款后大举买入，首都与港区银行门前排满踊跃认购的产业工人与中小业主。",
+  "effects": [
+    {
+      "kind": "gain_budget",
+      "params": {
+        "amount": 6
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "confidence",
+        "amount": 6
+      }
+    },
+    {
+      "kind": "adjust_indicator",
+      "params": {
+        "target": "gdp",
+        "amount": 4,
+        "percent": true
+      }
+    }
+  ],
+  "set_flags": [
+    "story_bonds_oversubscribed"
+  ],
+  "story_log": "阿卡迪亚国家信用重新站稳海峡金融中心，复兴公债赢得跨阶层普遍认购。"
 }

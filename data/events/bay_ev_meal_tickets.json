@@ -1,27 +1,59 @@
 {
   "id": "bay_ev_meal_tickets",
-  "title": "饭票上的另一枚章",
-  "act": "白鹭湾 · 食堂回信",
-  "requires_flags": ["story_partner_employment"],
-  "description": "一班从对岸来的水手拿着蓝单副联，在食堂门口排到打烊。船东说工资已经随货结清。厨娘翻开账本，问林澄能不能替他们签个字。",
+  "title": "跨海船员的饭票互认风波",
+  "act": "白鹭湾 · 劳工协约",
+  "requires_flags": [
+    "story_partner_employment"
+  ],
+  "description": "一批来自新港对岸的商船海员手持蓝单副联抵港后遭遇结算拒认，航运船东辩称工钱早已随货大宗结清。港口工会代表携整本未平账簿通过里昂紧急上书，请政府裁决这批跨海劳动凭据的效力。",
   "choices": [
     {
-      "label": "签两岸饭票互认协议，先付欠薪",
+      "label": "签署两岸劳务餐券互认协定，先行全额兑付保障复航",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -1 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        }
       ],
-      "set_flags": ["story_bay_shared"],
-      "story_log": "食堂把两岸水手写进同一本账。夜班有了热饭，渡船也加开一趟。"
+      "set_flags": [
+        "story_bay_shared"
+      ],
+      "story_log": "港口工会把两岸航海员工全部纳入同一套清账底册，跨海夜班航线随之加开保障。"
     },
     {
-      "label": "由船东补发，工会出面交涉",
+      "label": "责令涉事船东直接补齐欠薪，交由产业工会依法交涉",
       "effects": [
-        { "kind": "gain_political_capital", "params": { "amount": 2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -1 } }
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -1
+          }
+        }
       ],
-      "story_log": "工会取得了谈判席位。饭票兑付前，水手们又等了两个夜班。"
+      "story_log": "工会藉此夺得了码头劳资谈判常设席位，海员在几轮交涉后领到了船东补款。"
     }
   ]
 }

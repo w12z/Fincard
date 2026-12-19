@@ -1,26 +1,53 @@
 {
   "id": "arcadia_ev_depositor_anger",
-  "title": "停业银行门前的怒火",
+  "title": "停业银行门前的群体风潮",
   "act": "第二幕 · 百日抢险",
-  "requires_flags": ["story_banks_failed"],
-  "description": "倒闭银行的清算告示贴了四期，码头工人的存折还没排到。余岚把清册摊在台阶上，请内阁先替小额储户兑付，保住复航的保证金。",
+  "requires_flags": [
+    "story_banks_failed"
+  ],
+  "description": "倒闭银行清算公告连贴四期，百万产业工人与海员的积蓄仍被冻结在漫长的资产处置序列末尾。海峡航运同业会主席克莱尔代表劳资联席会向内阁陈情：若不先行垫付小额储户，复工保函将彻底流产。",
   "choices": [
     {
-      "label": "先垫付小额存款",
+      "label": "由联邦先行垫付小额储蓄存款",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -4 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        }
       ],
-      "set_flags": ["story_credit_stabilized"],
-      "story_log": "财政补兑了小额存款。船员们把复航保证金凑了回来。"
+      "set_flags": [
+        "story_credit_stabilized"
+      ],
+      "story_log": "小额储蓄先行兑付令下达，航运工人的复工保证金与基础社会信任得以保住。"
     },
     {
-      "label": "依清算名册的次序兑付",
+      "label": "严格依照法定清算顺位按比例兑付",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -6 } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": 2 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -6
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": 2
+          }
+        }
       ],
-      "story_log": "等清算员念到码头那一页，街角的两家铺子已经换了门牌。"
+      "story_log": "漫长的资产变现拖垮了沿岸商户现金流，街区商铺与作坊接连宣告易主。"
     }
   ]
 }

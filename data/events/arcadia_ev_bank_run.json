@@ -1,47 +1,49 @@
 {
-    "id":  "arcadia_ev_bank_run",
-    "title":  "银行挤兑",
-    "min_turn":  17,
-    "cooldown":  8,
-    "description":  "银行刚开门，队尾已经排到了码头。一个老人托人捎话给柜员，他昨天来过，今天还算不算排在前头？",
-    "choices":  [
-                    {
-                        "label":  "由联邦为存款作保",
-                        "effects":  [
-                                        {
-                                            "kind":  "gain_budget",
-                                            "params":  {
-                                                           "amount":  -3
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  3
-                                                       }
-                                        }
-                                    ]
-                    },
-                    {
-                        "label":  "交由各行自行兑付",
-                        "effects":  [
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "confidence",
-                                                           "amount":  -6
-                                                       }
-                                        },
-                                        {
-                                            "kind":  "adjust_indicator",
-                                            "params":  {
-                                                           "target":  "gdp",
-                                                           "amount":  -1.5,
-                                                           "percent":  true
-                                                       }
-                                        }
-                                    ]
-                    }
-                ]
+  "id": "arcadia_ev_bank_run",
+  "title": "地方银行业连环挤兑",
+  "min_turn": 17,
+  "cooldown": 8,
+  "description": "多州地方银行刚拉起铁门便被焦灼储户堵死长阶，商业同业清算濒临失灵。各行紧急向联邦请求立刻表态是否由国库背书。",
+  "choices": [
+    {
+      "label": "宣布由联邦政府为全国合法存款提供信用担保",
+      "effects": [
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 3
+          }
+        }
+      ],
+      "story_log": "国库担保公告贴满全城银行门前，暴走中的取款长队在午后渐渐平静。"
+    },
+    {
+      "label": "坚持自由市场原则，交由各商业银行自行硬抗兑付",
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -6
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1.5,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "数家抗压薄弱的区域性银行在日落前陆续宣布停业，市场恐慌继续外溢。"
+    }
+  ]
 }

@@ -1,41 +1,98 @@
 {
   "id": "after_employment_reform_5",
-  "title": "末班渡船的花名册",
+  "title": "新港跨海就业花名册最终定版",
   "act": "第七幕 · 工号以外的人",
   "requires_route": "employment",
-  "requires_flags": ["arc_reform"],
-  "description": "码头又响起了点名声。余岚要一份往后都能用的花名册。陶铃说，先别装订，最末一页还有地方。内阁得决定把这页留给谁。",
+  "requires_flags": [
+    "arc_reform"
+  ],
+  "description": "码头又响起了久违的公开招工点名声。航运主席克莱尔请求内阁定夺一份永久通用的劳工登记宪章，劳工主席萨拉亦坚持在最后一页保留外包工与季节工的名额保障条文。",
   "choices": [
     {
-      "label": "让合作维修站的临工也有一股",
+      "label": "修宪确认合作社维修站临工同享永久性职工股权与分红",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": -1, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": 6}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -1,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
       ],
-      "story_log": "临工把名字写在股东栏里。领班在旁边签字作保。",
-      "requires_flags": ["job_shop"],
-      "set_flags": ["job_worker_owners"],
+      "story_log": "昔日毫无保障的临时工首度落笔股东名册，由联合领班亲自联署担保其权益。",
+      "requires_flags": [
+        "job_shop"
+      ],
+      "set_flags": [
+        "job_worker_owners"
+      ],
       "lock_reason": "需在第 51 回合由互助社接下维修合同"
     },
     {
-      "label": "按公开名册考试，合格者领双港工牌",
+      "label": "全面废除考工户籍门槛限制，合格者直接颁发两岸通行双港工牌",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "inflation", "amount": 0.5}},
-        {"kind": "adjust_indicator", "params": {"target": "unemployment", "amount": -1}},
-        {"kind": "apply_modifier", "params": {"scope": "coefficient", "target": "gdp_auto", "value": 1.8, "duration": 2, "source": "双港工牌"}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 0.5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -1
+          }
+        },
+        {
+          "kind": "apply_modifier",
+          "params": {
+            "scope": "coefficient",
+            "target": "gdp_auto",
+            "value": 1.8,
+            "duration": 2,
+            "source": "双港工牌"
+          }
+        }
       ],
-      "story_log": "转岗考试取消了户籍一栏。第一张双港工牌交到了钳工手上。",
-      "requires_flags": ["job_roster"],
-      "set_flags": ["job_passport"],
+      "story_log": "跨海技能认证考试首度不限出身籍贯，大批熟练技工自豪地领到了双港通行工牌。",
+      "requires_flags": [
+        "job_roster"
+      ],
+      "set_flags": [
+        "job_passport"
+      ],
       "lock_reason": "需在第 51 回合按轮雇簿录取或由厂主垫资公开名册"
     },
     {
-      "label": "保留季节工名额，赶在开航前签约",
+      "label": "设立法定季节合约配额，强制明晰下一航季的招工保障期限",
       "effects": [
-        {"kind": "adjust_indicator", "params": {"target": "gdp", "amount": 3, "percent": true}},
-        {"kind": "adjust_indicator", "params": {"target": "confidence", "amount": -2}}
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -2
+          }
+        }
       ],
-      "story_log": "末页留给了临时工。陶铃要求在每份短约上写明下一次招工的日期。"
+      "story_log": "萨拉争得在每份短期合同末页强制标明下一季返聘日期，稳住了冬季劳工预期。"
     }
   ]
 }

@@ -1,15 +1,54 @@
 {
-  "id": "arcadia_ev_congress_block", "title": "国会阻挠", "cooldown": 8,
-  "description": "议长已经第三次敲槌。反对派把修正案摊在过道上，领头的议员说，今天总得有人把它从头念一遍。",
+  "id": "arcadia_ev_congress_block",
+  "title": "反对派参议员阻挠议事",
+  "cooldown": 8,
+  "description": "预算审查席上，议长已第三次敲响木槌。反对派党团领袖将厚厚一摞程序性修正案摊上过道，扬言不作出重大妥协便启动无限期冗长辩论瘫痪行政拨款。",
   "choices": [
-    { "label": "休会协商修正案", "effects": [
-      { "kind": "gain_political_capital", "params": { "amount": 2 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -1 } }
-    ] },
-    { "label": "请议长立即表决", "effects": [
-      { "kind": "gain_political_capital", "params": { "amount": -3 } },
-      { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-      { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": 1, "percent": true } }
-    ] }
+    {
+      "label": "同意暂休会期，与反对派进行闭门修正案妥协磋商",
+      "effects": [
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -1
+          }
+        }
+      ],
+      "story_log": "多党连夜折冲达成妥协清单，议事厅在让步部分条款后重启行政议程。"
+    },
+    {
+      "label": "敦促执政党议长强行终止辩论、即刻交付全院表决",
+      "effects": [
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": -3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": 1,
+            "percent": true
+          }
+        }
+      ],
+      "story_log": "执政党强行碾压通过法案，虽然保住了执行速度却激化了朝野全面对立。"
+    }
   ]
 }

@@ -1,0 +1,47 @@
+{
+  "id": "arcadia_interlude_06_seven_years",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_archive",
+  "chapter_tag": "第七幕 · 编年档案",
+  "title": "七年卷宗落案之前",
+  "subtitle": "卸任与终审前夕，历年国策与舆论的最后定格",
+  "lines": [
+    {
+      "bg": "arcadia_ev_archive",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "七年执政近尾声，档案室把历届财政决算、海峡密电与《潮汐报》合订本整齐码上长桌。一切宏观较量，即将迎来历史书上的终审评注。"
+    },
+    {
+      "bg": "arcadia_ev_archive",
+      "speaker": "莫娜",
+      "role": "《潮汐报》总编辑",
+      "portrait": "cabinet_press",
+      "side": "right",
+      "tone": "macro",
+      "text": "执政官阁下，这是七年来所有被批复、被撤稿、又重新公开的政策档案。无论明天终审钟声怎么响，后人都需要一份说真话的记录。"
+    },
+    {
+      "bg": "arcadia_ev_archive",
+      "speaker": "塞琳",
+      "role": "首席经济顾问 · 智囊团",
+      "portrait": "arcadia_cab_braintrust",
+      "side": "left",
+      "tone": "macro",
+      "text": "曲线与索引固然写满年鉴，但真正衡量一届政府成败的，从来不是纸面数字本身，而是它离开后留给普通人的生活秩序。"
+    },
+    {
+      "bg": "arcadia_ev_route_employment_revival",
+      "speaker": "",
+      "role": "万家灯火的海湾",
+      "portrait": "",
+      "side": "center",
+      "tone": "micro",
+      "text": "暮色降临，海岸线的照明电灯顺着防波堤依次亮起。下班渡轮靠岸的喧闹声与面包房的新鲜麦香顺着海风飘来——七年的风浪，最终落成了这一刻的人间烟火。"
+    }
+  ]
+}

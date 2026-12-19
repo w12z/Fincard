@@ -1,38 +1,86 @@
 {
   "id": "arcadia_ev_route_employment_wages",
-  "title": "最低工资法案僵局",
+  "title": "最低工资法案的劳资僵局",
   "act": "第四幕 · 就业与消费",
   "requires_route": "employment",
-  "description": "罐头厂把装卸工列作临时帮手，工资只发半份。工会送来一册沾着鱼油的考勤簿。厂主说，照册补薪就得砍掉整个夜班。",
+  "description": "大型罐头制造财团利用法令漏洞将全职装卸工拆算为临时短工，仅发半薪。劳工联合会呈上血汗工时核查册，资方联合会却威胁称若强制全薪则将立刻裁撤全部夜班生产线。",
   "choices": [
     {
-      "label": "替小厂垫付过渡期的工钱",
+      "label": "动用财政替中小制造业垫付过渡期工资差额",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -4 } },
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
       ],
-      "set_flags": ["story_labor_pact"],
-      "story_log": "过渡补贴换来了厂主签字，夜班工人也领到了全薪。"
+      "set_flags": [
+        "story_labor_pact"
+      ],
+      "story_log": "过渡期薪酬补贴打消资方裁员借口，全国罐头厂夜班工人全额领到法定薪水。"
     },
     {
-      "label": "请薇拉把劳资双方请回谈判桌",
-      "requires_cabinets": ["arcadia_cab_labor"],
-      "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "unemployment", "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 6 } }
+      "label": "委托劳工部长薇拉出面主持劳资政三方强力调停",
+      "requires_cabinets": [
+        "arcadia_cab_labor"
       ],
-      "set_flags": ["story_labor_pact"],
-      "story_log": "在薇拉主持下，工人代表和厂主在同一张工资表上签了名。夜班的工时单独列在背面。"
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "unemployment",
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 6
+          }
+        }
+      ],
+      "set_flags": [
+        "story_labor_pact"
+      ],
+      "story_log": "薇拉主持达成具有约束力的集体薪酬协议，夜间加班费率首度写入明文附件。"
     },
     {
-      "label": "暂缓强制工薪标准，改为行业自愿公约",
+      "label": "暂缓全国强制工资底线，改推行业自愿自律公约",
       "effects": [
-        { "kind": "gain_political_capital", "params": { "amount": 2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -3 } }
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -3
+          }
+        }
       ],
-      "set_flags": ["story_half_wages"],
-      "story_log": "行业公约没有约束力。第一张半薪工资条被贴在了食堂门口。"
+      "set_flags": [
+        "story_half_wages"
+      ],
+      "story_log": "缺少罚则的自愿公约形同虚设，多个工业区随即爆发公开克扣半薪风潮。"
     }
   ]
 }

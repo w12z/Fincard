@@ -1,11 +1,11 @@
 {
   "id": "arcadia_ev_recovery_institutions",
-  "title": "复苏制度",
+  "title": "复苏制度框架表决",
   "act": "第三幕 · 议事厅",
-  "description": "议长给三份法案各系了一根红绳。书记员替他找来剪刀时，旁听席上忽然静了下来。",
+  "description": "国策草案已汇至议会主桌，议长亲自将红绳系于三部核心振兴法案之上。执政内阁与两院党团屏息落座，准备决定未来数年国家的资金与制度流向。",
   "choices": [
     {
-      "label": "把法案交付表决",
+      "label": "向议会正式提请全体表决通过框架法案",
       "card_reward": {
         "route_groups": {
           "construction": "recovery_construction_core",
@@ -14,7 +14,8 @@
         },
         "option_count": 3,
         "destination": "hand"
-      }
+      },
+      "story_log": "参众两院鸣槌通过复苏制度总纲，联邦获得跨部门调配财政与产业资源的合法授权。"
     }
   ]
 }

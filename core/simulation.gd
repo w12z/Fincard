@@ -902,7 +902,7 @@ func _resolve_played_card(card_id: StringName, automatic: bool = false, trigger:
 		projects[card.id] = true
 		state.flags["demonstrated_projects"] = projects
 		if projects.size() >= 2 and not state.flags.has("story_demonstrated"):
-			_record_story([&"story_demonstrated"], [], "钟砚托人捎来采访簿。她想请亲手把新项目跑起来的人，在特刊上留个名字。")
+			_record_story([&"story_demonstrated"], [], "《潮汐报》总编莫娜致函行政厅，申请把首轮示范项目的承建名录收入联邦改革特刊。")
 	if card.card_type == &"policy":
 		# Count the actual grant, including free and automatic plays, before status rewards.
 		for event in card_events:
@@ -1380,7 +1380,7 @@ func _review_recovery(goal: GoalDef) -> Event:
 	state.flags["review_gdp"] = gdp
 	_chapter_goal = goal.continuation(branch, gdp)
 	var line := "复苏评审通过，取得腾飞授权。" if passed else ("临时托管期满，议会按约授予两年改革任期。" if state.flags.has("arc_intervention") else "复苏评审未通过，议会授予两年改革任期。")
-	_record_story([], [], "议长在复苏报告末页盖了章，余岚领走了一份副本。" if passed else "旁听席递来的请愿书摆上了议长的桌子。内阁以一票之差留任。")
+	_record_story([], [], "议长在复苏评估报告末页加盖国印，正式颁发两年腾飞授权。" if passed else "劳工与各州联合请愿书送抵议席，内阁最终以一票之差惊险留任。")
 	return Event.new(Event.Kind.CUSTOM, {"chapter": line})
 
 

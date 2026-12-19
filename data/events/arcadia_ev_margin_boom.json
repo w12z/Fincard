@@ -1,37 +1,87 @@
 {
   "id": "arcadia_ev_margin_boom",
-  "title": "融资买股热潮",
+  "title": "杠杆与融资买入潮",
   "act": "第一幕 · 浮华盛世",
-  "description": "船票代售处也开始卖股票了。排在余岚前面的年轻人只付了一成订金，就拿到整船的股契。林澄想看一眼底账，柜员却把本子合上了。",
+  "description": "金融督察局密报：证券行与港口代售网点正以一成首付大规模赊销航运股契。航运同业会主席克莱尔示警实业利润已跟不上股价涨幅，审计专员里昂则发现多家商行拒绝提交拆借底账。",
   "choices": [
     {
-      "label": "照旧准许赊购船股",
+      "label": "维持现行融资成数，放任交易扩张",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": 1 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": 1
+          }
+        }
       ],
-      "set_flags": ["story_bubble_fueled"],
-      "story_log": "年轻人把股契折好，又排到队尾。这一回，他想给弟弟也买一份。"
+      "set_flags": [
+        "story_bubble_fueled"
+      ],
+      "story_log": "内阁未加干预，证券柜台的赊购交易规模当周再度翻倍。"
     },
     {
-      "label": "要求券商提高买家的首付款",
+      "label": "责成交易所提高保证金首付比例",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": -2 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": -2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
       ],
-      "set_flags": ["story_bubble_curbed"],
-      "story_log": "售票员换上了新的首付告示。几个合伙买船股的伙计蹲在台阶上，重新凑了一遍钱。"
+      "set_flags": [
+        "story_bubble_curbed"
+      ],
+      "story_log": "证监会连夜发布保证金新规，高杠杆散户开始被迫补充现金或平仓。"
     },
     {
-      "label": "请马洛会同联储与各行查验底账",
-      "requires_cabinets": ["arcadia_cab_fed"],
-      "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 2 } },
-        { "kind": "adjust_indicator", "params": { "target": "inflation", "amount": -1 } }
+      "label": "授权马洛联合联储逐行穿透审计底账",
+      "requires_cabinets": [
+        "arcadia_cab_fed"
       ],
-      "set_flags": ["story_bubble_curbed", "story_fed_guided"],
-      "story_log": "马洛主持联储逐家核对保证金，交易所第一次交出了底账。"
+      "effects": [
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 2
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "inflation",
+            "amount": -1
+          }
+        }
+      ],
+      "set_flags": [
+        "story_bubble_curbed",
+        "story_fed_guided"
+      ],
+      "story_log": "马洛率联储审查组进驻各大清算行，证券商首次被迫交出全口径融资台账。"
     }
   ]
 }

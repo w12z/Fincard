@@ -1,17 +1,22 @@
 {
   "id": "arcadia_ev_financial_reorganization",
-  "title": "金融重整",
+  "title": "联邦金融重整署成立",
   "act": "第二幕 · 百日抢险",
-  "description": "封存的金库里找到了成箱的蓝单。熟悉货单账目的林澄被借调到清算处，她把同一条船的单据用棉线串在一起，最长的一串从金库门口拖到了楼梯上。",
+  "description": "被查封的银行金库内清出成箱逾期跨海票据与抵押契约。熟悉海运结算体系的审计专员里昂奉召调任金融重整清算处负责人，正组织团队按航运单号梳理全国坏账底数。",
   "choices": [
     {
-      "label": "请林澄逐笔核对金库里的货单",
+      "label": "授权里昂统筹逐笔清查金库坏账台账",
       "card_reward": {
-        "cards": ["arcadia_recover_fdic", "arcadia_recover_gold", "arcadia_reform_social_security"],
+        "cards": [
+          "arcadia_recover_fdic",
+          "arcadia_recover_gold",
+          "arcadia_reform_social_security"
+        ],
         "fallback_group": "arcadia_post_crisis",
         "option_count": 3,
         "destination": "hand"
-      }
+      },
+      "story_log": "联邦金融重整署立项建档，全国积压的跨海坏账开始按优先顺位有序拆解。"
     }
   ]
 }

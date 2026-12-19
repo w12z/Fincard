@@ -1,0 +1,56 @@
+{
+  "id": "arcadia_interlude_03_three_roads",
+  "scenario": "arcadia",
+  "trigger": "before_event",
+  "event_id": "arcadia_ev_recovery_direction",
+  "chapter_tag": "第三幕 · 国策枢机",
+  "title": "内阁长桌上的三条路",
+  "subtitle": "止血之后，阿卡迪亚必须决定把国家引擎推向何方",
+  "lines": [
+    {
+      "bg": "arcadia_ev_recovery_institutions",
+      "speaker": "",
+      "role": "",
+      "portrait": "",
+      "side": "center",
+      "tone": "macro",
+      "text": "百日抢险勉强压住了银行挤兑，但工厂熄火、航运瘫痪、税收枯竭仍摆在眼前。财政余地只够集中撬动一个方向，三大部委的方案同时递上了主桌。"
+    },
+    {
+      "bg": "arcadia_ev_route_construction_grid",
+      "speaker": "诺兰",
+      "role": "内政与公共工程部长",
+      "portrait": "arcadia_cab_interior",
+      "side": "left",
+      "tone": "macro",
+      "text": "请把资金压向国家大坝与跨海干线！重工订单一经签署，钢厂、矿山与港口吊机便能同时复转，为未来十年奠定能源与基建骨架。"
+    },
+    {
+      "bg": "arcadia_ev_route_employment_revival",
+      "speaker": "薇拉",
+      "role": "劳工与社会保障部长",
+      "portrait": "arcadia_cab_labor",
+      "side": "right",
+      "tone": "macro",
+      "text": "大坝远水解不了眼下的饥荒。把工资底线、工时立法与生活补贴送进百万户家庭的钱袋，市井消费回暖了，民心与工厂才真正活得过来。"
+    },
+    {
+      "bg": "arcadia_ev_route_fiscal_bonds",
+      "speaker": "凯恩",
+      "role": "财政部长",
+      "portrait": "arcadia_cab_treasury",
+      "side": "left",
+      "tone": "macro",
+      "text": "若没有复兴公债与跨港清算机制重塑国家信用，任何支出都会撞上融资天花板。给我一条财政动员法令，我能替联邦把沉睡的民间储蓄重新接入国库。"
+    },
+    {
+      "bg": "arcadia_ev_recovery_direction",
+      "speaker": "塞琳",
+      "role": "首席经济顾问 · 智囊团",
+      "portrait": "arcadia_cab_braintrust",
+      "side": "right",
+      "tone": "macro",
+      "text": "执政官，这不只是一轮预算分配，而是决定阿卡迪亚未来五年产业结构与社会契约的国策总纲。全联邦都在等待你的裁决。"
+    }
+  ]
+}

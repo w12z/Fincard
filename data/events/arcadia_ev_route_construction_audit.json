@@ -1,37 +1,80 @@
 {
   "id": "arcadia_ev_route_construction_audit",
-  "title": "工程审计风暴",
+  "title": "国家工程审计风暴",
   "act": "第四幕 · 公共建设",
   "requires_route": "construction",
-  "description": "林澄在大坝工地数出七台变压器，签收簿上却有八台。少的那台原该供电给白鹭湾。再不清点，下月合闸时就得在钢厂和港口之间选一个。",
+  "description": "审计专员里昂核查国家大坝工地时发现重大资产黑洞：财政拨款签收了八套重型主变压器，现场实盘仅存七套。若不彻查去向，下月合闸时联邦必须在重工钢厂与白鹭湾主港之间强行断电二选一。",
   "choices": [
     {
-      "label": "全面停工清查，改组项目指挥部",
+      "label": "下令主工程全面停工整顿，改组项目指挥部",
       "effects": [
-        { "kind": "adjust_indicator", "params": { "target": "gdp", "amount": -3, "percent": true } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 4 } }
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "gdp",
+            "amount": -3,
+            "percent": true
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 4
+          }
+        }
       ],
-      "set_flags": ["story_clean_construction"],
-      "story_log": "工地停工复核。失踪的变压器在承包商的私人仓库里找到了。"
+      "set_flags": [
+        "story_clean_construction"
+      ],
+      "story_log": "工程停摆核账后在承包商私仓起获失踪设备，腐败链条暴露引发工期延误。"
     },
     {
-      "label": "请诺兰派驻特别督察组边干边查",
-      "requires_cabinets": ["arcadia_cab_interior"],
-      "effects": [
-        { "kind": "gain_political_capital", "params": { "amount": 1 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": 5 } }
+      "label": "请内政部长诺兰派驻特别督察组边建边查",
+      "requires_cabinets": [
+        "arcadia_cab_interior"
       ],
-      "set_flags": ["story_clean_construction"],
-      "story_log": "诺兰派出的督察组进驻一线追回虚报款项，重大工程未停一天。"
+      "effects": [
+        {
+          "kind": "gain_political_capital",
+          "params": {
+            "amount": 1
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": 5
+          }
+        }
+      ],
+      "set_flags": [
+        "story_clean_construction"
+      ],
+      "story_log": "诺兰率特别督察组进驻工地追回虚报款项，骨干工期得以昼夜连续推进。"
     },
     {
-      "label": "保住主干工期，暂缓港区供电",
+      "label": "优先保住重工主干工期，暂缓白鹭湾港区供电",
       "effects": [
-        { "kind": "gain_budget", "params": { "amount": 3 } },
-        { "kind": "adjust_indicator", "params": { "target": "confidence", "amount": -4 } }
+        {
+          "kind": "gain_budget",
+          "params": {
+            "amount": 3
+          }
+        },
+        {
+          "kind": "adjust_indicator",
+          "params": {
+            "target": "confidence",
+            "amount": -4
+          }
+        }
       ],
-      "set_flags": ["story_grid_shortage"],
-      "story_log": "海关夜里改用煤油灯。苏禾把港区那把闸刀锁了起来。"
+      "set_flags": [
+        "story_grid_shortage"
+      ],
+      "story_log": "上游高炉按期贯通，但港区塔吊入夜只能继续依赖临时照明维持低速运转。"
     }
   ]
 }

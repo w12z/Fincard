@@ -1,15 +1,15 @@
 {
   "id": "after_construction_boom_3",
-  "title": "停电的四十分钟",
+  "title": "热浪大跳闸后的听证问责",
   "act": "第六幕 · 跨海电网",
   "requires_route": "construction",
   "requires_flags": [
     "arc_boom"
   ],
-  "description": "热浪中，港区跳闸四十分钟。铝厂按合同索赔，鱼市却把一筐坏鱼抬进了听证厅。苏禾指着配电图问，下一次负荷过高，究竟该先拉哪道闸？",
+  "description": "持续热浪引发电网负荷崩塌，港区主网跳闸四十分钟。跨海铝厂依约向政府发起巨额违约索赔，沿海渔业同业会则直接将变质渔获呈上听证会现场。总工程师汉娜请求内阁确立电网紧急拉闸顺位法规。",
   "choices": [
     {
-      "label": "保住出口合同，给鱼商补偿券",
+      "label": "优先保住外销工业供电合同，向渔商发放财政补偿券",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -30,10 +30,10 @@
       "set_flags": [
         "works_furnace"
       ],
-      "story_log": "铝厂的炉子没有熄火。鱼商把补偿券贴在了涨价牌的背面。"
+      "story_log": "铝业高炉昼夜未熄，渔业公会只得将政府补偿券贴在暴涨的鱼价公告牌后。"
     },
     {
-      "label": "保住冷库，铝厂错峰停炉",
+      "label": "确立民生冷库为最高负荷红线，强令铝厂错峰停炉",
       "effects": [
         {
           "kind": "adjust_indicator",
@@ -61,10 +61,10 @@
       "set_flags": [
         "works_ice"
       ],
-      "story_log": "铝厂让出晚班电力，码头重新按箱卖鱼。"
+      "story_log": "电力法令强制铝厂让出晚高峰电力，白鹭湾渔港冷链得以保住整批渔获质量。"
     },
     {
-      "label": "按沿岸保留条款，向铝厂收取调峰费",
+      "label": "启动沿岸保留供电条款，向铝厂征缴高额高峰调峰费",
       "effects": [
         {
           "kind": "gain_budget",
@@ -83,7 +83,7 @@
       "set_flags": [
         "works_tariff"
       ],
-      "story_log": "听证员念出保留条款，鱼市头一次拿到了铝厂开出的支票。",
+      "story_log": "电业监管庭裁定执行调峰收费细则，铝厂开出的第一张罚单支票转入渔业赔付。",
       "requires_flags": [
         "works_shore"
       ],

@@ -1,15 +1,15 @@
 {
   "id": "after_construction_boom_2",
-  "title": "海图上的红线",
+  "title": "跨海高压电缆的登陆红线",
   "act": "第六幕 · 跨海电网",
   "requires_route": "construction",
   "requires_flags": [
     "arc_boom"
   ],
-  "description": "海缆必须从老码头上岸。图上的红线正穿过夜校，教室里还坐着一班学生。余岚挪开三角尺，底下露出一条废弃的旧航道。",
+  "description": "高耸的海底电缆必须择址在老港区登陆并网，工程图纸红线恰好切过沿岸夜校与社区建筑群。海事航线图审查中，同业会主席克莱尔指出红线正下方尚有一条已被遗忘的废弃旧航道可供借道。",
   "choices": [
     {
-      "label": "取直线，迁校至厂区",
+      "label": "按最短直线推进施工，动员搬迁夜校至新工业区",
       "effects": [
         {
           "kind": "gain_budget",
@@ -28,7 +28,7 @@
       "set_flags": [
         "works_straight"
       ],
-      "story_log": "夜校搬进铝厂空出的仓库。少走的海缆省下了整月工钱，走读生却少了一半。",
+      "story_log": "高压电缆按最短工期省钱贯通，但搬往工业区后的夜校在职就学率跌落一半。",
       "card_reward": {
         "cards": [
           "after_construction_boom_cable",
@@ -40,7 +40,7 @@
       }
     },
     {
-      "label": "绕过夜校，另建登陆井",
+      "label": "保护社区原有秩序，绕开学校另行开挖地下登陆井",
       "effects": [
         {
           "kind": "gain_budget",
@@ -59,7 +59,7 @@
       "set_flags": [
         "works_bypass"
       ],
-      "story_log": "苏禾给学生留了一截海缆。新井开挖那天，夜校来了不少学徒。",
+      "story_log": "工兵班绕开校区重凿深井，完工当天大批青年学徒沿着新敷电缆走进电工培训班。",
       "card_reward": {
         "cards": [
           "after_construction_boom_cable",
@@ -71,7 +71,7 @@
       }
     },
     {
-      "label": "按复航公约共用航道，交换夜间余电",
+      "label": "援引海峡复航公约共用航道，换取对岸夜间余电回送",
       "effects": [
         {
           "kind": "gain_budget",
@@ -90,7 +90,7 @@
       "set_flags": [
         "works_link"
       ],
-      "story_log": "两岸轮班看守航道。余岚把回送电流的时刻也写进了船期表。",
+      "story_log": "两岸联管委员会批复航道共用协议，克莱尔将跨海回送电力时刻正式写入航运公报。",
       "requires_flags": [
         "story_bay_charter"
       ],
